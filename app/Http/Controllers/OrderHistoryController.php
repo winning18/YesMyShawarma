@@ -125,7 +125,7 @@ class OrderHistoryController extends Controller
         return $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', 'string', Rule::in(Order::STATUSES)],
-            'fulfilment_type' => ['nullable', 'in:pickup,dine_in,delivery'],
+            'fulfilment_type' => ['nullable', 'in:pickup,dine_in,counter,delivery'],
             'payment_method' => ['nullable', 'in:cash,momo,paystack'.(app(ModuleService::class)->enabled(ModuleService::BOLT_FOOD) ? ',bolt_food' : '')],
             'location' => ['nullable', 'string', 'max:255'],
             'branch' => ['nullable', 'integer'],

@@ -49,7 +49,7 @@
             @csrf @method('PUT')
             <div><x-input-label for="account_name" :value="__('Account name')" /><x-text-input id="account_name" name="account_name" class="mt-1 block w-full" :value="$account->account_name" /></div>
             <div><x-input-label for="credit_limit" :value="__('Credit limit (GH₵)')" /><x-text-input id="credit_limit" name="credit_limit" type="number" step="0.01" min="0" class="mt-1 block w-full" :value="number_format($account->credit_limit / 100, 2, '.', '')" /></div>
-            <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_active" value="1" @checked($account->is_active) class="rounded border-gray-300"> {{ __('Open for sales on account') }}</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" data-switch name="is_active" value="1" @checked($account->is_active) class="rounded border-gray-300"> {{ __('Open for sales on account') }}</label>
             <textarea name="notes" rows="2" class="sm:col-span-2 rounded-md border-gray-300 text-sm" placeholder="{{ __('Notes') }}">{{ $account->notes }}</textarea>
             <x-primary-button>{{ __('Save') }}</x-primary-button>
         </form>

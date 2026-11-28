@@ -8,7 +8,7 @@
             <p class="center bold">{{ __('Bill :bill · round :round of :of', $data['bill']) }}</p>
         @endif
     @else
-        <p class="center bold">{{ match ($data['fulfilment']) { 'delivery' => __('DELIVERY'), 'dine_in' => __('DINE IN'), default => __('PICKUP') } }}@if ($data['counter']) · {{ $data['counter'] }}@endif</p>
+        <p class="center bold">{{ match ($data['fulfilment']) { 'delivery' => __('DELIVERY'), 'dine_in' => __('DINE IN'), 'counter' => __('COUNTER'), default => __('PICKUP') } }}@if ($data['counter']) · {{ $data['counter'] }}@endif</p>
     @endif
     <p class="center">{{ $data['placed_at']?->format('H:i') }}@if ($data['scheduled_for']) · {{ __('for :time', ['time' => $data['scheduled_for']->format('H:i')]) }}@endif</p>
     <div class="rule"></div>

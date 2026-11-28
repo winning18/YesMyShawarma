@@ -304,7 +304,7 @@ class OrderCreationService
             $initialPaymentStatus = match (true) {
                 // A table round is paid when the table's bill is settled (TableTabService).
                 $data->tableTabId !== null => 'pending',
-                $data->paymentMethod === 'cash' && in_array($data->fulfilmentType, ['pickup', 'dine_in'], true) => 'paid',
+                $data->paymentMethod === 'cash' && in_array($data->fulfilmentType, ['pickup', 'dine_in', 'counter'], true) => 'paid',
                 // MoMo: paid with its transaction ID, or at once when the owner doesn't check IDs (2026-11-20).
                 $data->paymentMethod === 'momo' && ($data->paymentReference !== null || ! $this->settings->checksMomoTransactionId()) => 'paid',
                 $data->paymentMethod === 'bolt_food' => 'paid',

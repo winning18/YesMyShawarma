@@ -6,7 +6,7 @@
     </x-slot>
 
     <div class="py-12">
-        <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     <x-auth-session-status class="mb-4" :status="session('status')" />
@@ -18,15 +18,19 @@
                     <form method="POST" action="{{ route('branches.select.store') }}" class="space-y-4">
                         @csrf
 
-                        @foreach ($branches as $branch)
-                            <label class="flex items-center gap-3 border rounded-lg p-3 cursor-pointer hover:bg-gray-50">
-                                <input type="radio" name="branch_id" value="{{ $branch->id }}" @checked($branch->id === $currentBranchId) required>
-                                <span>{{ $branch->name }}</span>
-                                @if ($branch->id === $currentBranchId)
-                                    <span class="ml-auto text-xs font-medium text-green-700">{{ __('Currently serving') }}</span>
-                                @endif
-                            </label>
-                        @endforeach
+                        {{-- Tiles (owner, 2026-11-28): the branch's photo and name; tap one, then Continue. --}}
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            @foreach ($branches as $branch)
+                                <label class="relative bg-white border border-gray-200 rounded-lg p-3 flex flex-col gap-2 cursor-pointer hover:border-gray-400 has-[:checked]:border-gray-800 has-[:checked]:ring-2 has-[:checked]:ring-gray-800">
+                                    <input type="radio" name="branch_id" value="{{ $branch->id }}" @checked($branch->id === $currentBranchId) required class="absolute top-3 right-3">
+                                    <x-branch-image :branch="$branch" class="w-full aspect-[4/3] rounded-md" />
+                                    <span class="text-sm font-semibold text-gray-800">{{ $branch->name }}</span>
+                                    @if ($branch->id === $currentBranchId)
+                                        <span class="text-xs font-medium text-green-700">{{ __('Currently serving') }}</span>
+                                    @endif
+                                </label>
+                            @endforeach
+                        </div>
 
                         <x-primary-button>{{ __('Continue') }}</x-primary-button>
                     </form>

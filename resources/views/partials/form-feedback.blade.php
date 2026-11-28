@@ -20,6 +20,8 @@
         'summaryMany' => __(':count things need fixing before this can be saved:'),
         'showPassword' => __('Show password'),
         'hidePassword' => __('Hide password'),
+        'switchOn' => __('On'),
+        'switchOff' => __('Off'),
     ]);
     @if (isset($errors) && $errors->any())
         window.xposFormErrors = @js($errors->getBag('default')->toArray());

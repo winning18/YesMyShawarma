@@ -25,6 +25,13 @@ use App\Services\Settings\SettingsService;
  * action 'counter_sale'). Its website and delivery orders are accepted and
  * marked ready on the Orders board as above.
  *
+ * A restaurant that keeps till orders off the Orders tab (owner,
+ * 2026-11-28; SettingsService::TILL_ORDERS_OFF_BOARD) has nobody to tap
+ * Ready or Picked up there for them, so its till orders other than
+ * delivery finish on their own: with a kitchen screen, as the kitchen marks
+ * them ready (meta action 'till_order'); without one, as they're paid, the
+ * same way as a counter sale.
+ *
  * Every automatic step is an ordinary transition, so it writes its own
  * order_events row (actor 'system', meta action 'no_kitchen_screen').
  */
@@ -40,10 +47,16 @@ class KitchenFlowService
         return $this->type->hasKitchen() && $this->settings->branchHasKitchenScreen($branchId);
     }
 
-    /** A pharmacy's or shop's sale at the counter: complete as it's paid. */
+    /** A pharmacy's or shop's sale at the counter (or a restaurant's off the Orders tab): complete as it's paid. */
     public function isCounterSale(Order $order): bool
     {
-        return ! $this->type->hasKitchen() && $this->finishesOnReady($order);
+        return (! $this->type->hasKitchen() || $this->settings->keepsTillOrdersOffBoard()) && $this->finishesOnReady($order);
+    }
+
+    /** A till order other than delivery that stays off the Orders tab. */
+    public function isTillOrderOffBoard(Order $order): bool
+    {
+        return $order->channel === 'pos' && $order->fulfilment_type !== 'delivery' && $this->settings->keepsTillOrdersOffBoard();
     }
 
     /** One tap finishes this order on a branch without a kitchen screen. */
@@ -68,6 +81,10 @@ class KitchenFlowService
     public function afterTransition(Order $order, string $to, OrderStateMachine $orders): void
     {
         if ($this->hasKitchenScreen($order->branch_id)) {
+            if ($to === 'ready' && $this->isTillOrderOffBoard($order)) {
+                $orders->transition($order, 'dispatched', 'system', null, ['action' => 'till_order']);
+            }
+
             return;
         }
 

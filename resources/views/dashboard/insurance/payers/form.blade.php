@@ -26,7 +26,7 @@
                 <textarea id="notes" name="notes" rows="2" class="mt-1 block w-full rounded-md border-gray-300 text-sm" placeholder="{{ __('e.g. claims email, deadline') }}">{{ old('notes', $payer?->notes) }}</textarea>
             </div>
             <input type="hidden" name="is_active" value="0">
-            <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $payer?->is_active ?? true)) class="rounded border-gray-300"> {{ __('We take this scheme') }}</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" data-switch name="is_active" value="1" @checked(old('is_active', $payer?->is_active ?? true)) class="rounded border-gray-300"> {{ __('We take this scheme') }}</label>
             <x-primary-button>{{ __('Save') }}</x-primary-button>
         </form>
 

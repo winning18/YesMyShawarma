@@ -55,7 +55,11 @@
                             <select id="fulfilment_type" name="fulfilment_type" class="w-full rounded-md border-gray-300 text-sm">
                                 <option value="">{{ __('Any fulfilment') }}</option>
                                 <option value="pickup" @selected(($filters['fulfilment_type'] ?? null) === 'pickup')>{{ __('Pickup') }}</option>
+                                @restaurant
                                 <option value="dine_in" @selected(($filters['fulfilment_type'] ?? null) === 'dine_in')>{{ __('Dine in') }}</option>
+                                @else
+                                <option value="counter" @selected(($filters['fulfilment_type'] ?? null) === 'counter')>{{ __('Counter') }}</option>
+                                @endrestaurant
                                 <option value="delivery" @selected(($filters['fulfilment_type'] ?? null) === 'delivery')>{{ __('Delivery') }}</option>
                             </select>
                         </div>

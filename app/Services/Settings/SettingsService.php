@@ -93,6 +93,21 @@ class SettingsService
     public const MOMO_CHECK_TRANSACTION_ID = 'momo_check_transaction_id';
 
     /**
+     * Cash confirmed at the till (owner, 2026-11-28): on (the default, as
+     * every install always has), the cashier confirms the cash is in hand
+     * before a cash sale or bill is saved; off, no question.
+     */
+    public const CONFIRM_CASH = 'confirm_cash_received';
+
+    /**
+     * Till orders off the Orders tab (owner, 2026-11-28): a restaurant's
+     * choice, off by default; on, its till sales other than delivery don't
+     * appear on the Orders tab (the kitchen screens still get them). A
+     * pharmacy or shop always works this way.
+     */
+    public const TILL_ORDERS_OFF_BOARD = 'till_orders_off_board';
+
+    /**
      * Per branch (owner, 2026-11-20): does it have a kitchen screen that
      * works the Orders board step by step? Yes unless switched off
      * (KitchenFlowService).
@@ -131,6 +146,16 @@ class SettingsService
     public function checksMomoTransactionId(): bool
     {
         return $this->getBool(self::MOMO_CHECK_TRANSACTION_ID, false);
+    }
+
+    public function confirmsCash(): bool
+    {
+        return $this->getBool(self::CONFIRM_CASH, true);
+    }
+
+    public function keepsTillOrdersOffBoard(): bool
+    {
+        return ! app(BusinessType::class)->isRestaurant() || $this->getBool(self::TILL_ORDERS_OFF_BOARD, false);
     }
 
     public const POS_MODES = ['tables', 'quick', 'both'];

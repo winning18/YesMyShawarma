@@ -10,6 +10,7 @@ use App\Services\Branches\BranchContext;
 use App\Services\Modules\ModuleService;
 use App\Services\Orders\OrderTransferService;
 use App\Services\Printing\PrintJobService;
+use App\Services\Settings\SettingsService;
 use App\Services\Shifts\CounterService;
 use App\Services\Shifts\ShiftService;
 use Illuminate\Http\RedirectResponse;
@@ -136,6 +137,12 @@ class OrderDashboardController extends Controller
         $orders = Order::with(['items.options', 'customer', 'rider', 'events', 'payments', 'tableTab.table'])
             ->whereIn('status', self::VISIBLE_STATUSES)
             ->where(fn ($query) => $query->whereNull('rider_id')->orWhere('status', 'ready'))
+            // Handed over is done (owner, 2026-11-28): a pickup, dine-in or
+            // counter order at 'dispatched' has been collected or served.
+            ->where(fn ($query) => $query->where('status', '!=', 'dispatched')->orWhere('fulfilment_type', 'delivery'))
+            // Till orders other than delivery stay off this tab for a
+            // pharmacy or shop, and for a restaurant that chose it.
+            ->when(app(SettingsService::class)->keepsTillOrdersOffBoard(), fn ($query) => $query->where(fn ($q) => $q->where('channel', '!=', 'pos')->orWhere('fulfilment_type', 'delivery')))
             ->orderBy('placed_at')
             ->get();
 

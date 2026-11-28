@@ -29,7 +29,7 @@ class ReviewService
     public function isEligible(Order $order): bool
     {
         return $order->status === 'delivered'
-            || ($order->fulfilment_type === 'pickup' && $order->status === 'dispatched');
+            || (in_array($order->fulfilment_type, ['pickup', 'counter'], true) && $order->status === 'dispatched');
     }
 
     public function submit(Order $order, int $rating, ?string $comment): Review

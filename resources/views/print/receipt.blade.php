@@ -21,7 +21,7 @@
             <p class="muted">{{ __('Bill :bill · round :round of :of', $data['bill']) }}</p>
         @endif
     @else
-        <p class="muted">{{ match ($data['fulfilment']) { 'delivery' => __('Delivery'), 'dine_in' => __('Dine in'), default => __('Pickup') } }}@if ($data['customer']) · {{ $data['customer'] }}@endif</p>
+        <p class="muted">{{ match ($data['fulfilment']) { 'delivery' => __('Delivery'), 'dine_in' => __('Dine in'), 'counter' => __('Counter'), default => __('Pickup') } }}@if ($data['customer']) · {{ $data['customer'] }}@endif</p>
     @endif
     <div class="rule"></div>
     @foreach ($data['lines'] as $line)

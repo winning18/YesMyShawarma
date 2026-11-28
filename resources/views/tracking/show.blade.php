@@ -312,7 +312,7 @@
                 // pickup, and "delivered" (rider drop-off only) is omitted
                 // rather than shown as a step that will never happen.
                 buildSteps(fulfilmentType) {
-                    const isPickup = fulfilmentType === 'pickup';
+                    const isPickup = ['pickup', 'counter'].includes(fulfilmentType);
 
                     const steps = [
                         { status: null, label: '{{ __('Order created') }}', timeKey: 'placed_at' },

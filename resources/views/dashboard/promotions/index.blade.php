@@ -18,7 +18,17 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             @endif
 
-            <div class="bg-white shadow rounded-lg p-4 flex flex-col gap-2">
+            {{-- Tiles like the till's (owner, 2026-11-28): the offer in big type where a product's photo would be. --}}
+            <div class="bg-white border border-gray-200 rounded-lg p-3 flex flex-col gap-2 {{ $promotion->is_active ? '' : 'opacity-75' }}">
+                <div class="aspect-[4/3] rounded-md bg-brand-gray-100 flex items-center justify-center text-center px-2">
+                    <span class="text-2xl font-bold text-gray-800 leading-tight">
+                        @switch($promotion->type)
+                            @case('percentage') {{ __(':value% off', ['value' => $promotion->value]) }} @break
+                            @case('fixed') {{ __('GH₵:amount off', ['amount' => number_format($promotion->value / 100, 2)]) }} @break
+                            @case('buy_x_get_y_free') {{ __('Buy :buy get :free free', ['buy' => $promotion->buy_quantity, 'free' => $promotion->free_quantity]) }} @break
+                        @endswitch
+                    </span>
+                </div>
                 <p class="font-semibold text-gray-800 font-mono">
                     {{ $promotion->code }}
                     @unless ($promotion->is_active)
@@ -28,21 +38,8 @@
                         <span class="text-xs px-2 py-0.5 rounded-md bg-green-100 text-green-700 align-middle font-sans">{{ __('Automatic') }}</span>
                     @endif
                 </p>
-                <p class="text-sm text-gray-500">
-                    @switch($promotion->type)
-                        @case('percentage')
-                            {{ $promotion->value.'% off' }}
-                            @break
-                        @case('fixed')
-                            {{ 'GH₵'.number_format($promotion->value / 100, 2).' off' }}
-                            @break
-                        @case('buy_x_get_y_free')
-                            {{ __('Buy :buy get :free free', ['buy' => $promotion->buy_quantity, 'free' => $promotion->free_quantity]) }}
-                            @break
-                    @endswitch
-                    · {{ __(':count uses', ['count' => $promotion->redemptions_count]) }}
-                </p>
-                <a href="{{ route('dashboard.promotions.edit', $promotion) }}" class="text-sm text-gray-600 hover:underline">
+                <p class="text-sm text-gray-500">{{ __(':count uses', ['count' => $promotion->redemptions_count]) }}</p>
+                <a href="{{ route('dashboard.promotions.edit', $promotion) }}" class="mt-auto block text-center px-3 py-1.5 border border-gray-300 rounded-md text-sm font-semibold text-gray-700 hover:bg-gray-50">
                     {{ __('Edit') }}
                 </a>
             </div>

@@ -308,20 +308,33 @@
                     <div x-show="!table">
                         <label class="block text-xs font-medium text-gray-500 mb-2">{{ __('Fulfilment') }} <span class="text-red-600">*</span></label>
                         <div class="flex gap-4 text-sm">
+                            @restaurant
                             <label class="flex items-center gap-1.5">
                                 <input type="radio" x-model="fulfilmentType" value="pickup"> {{ __('Pickup') }}
                             </label>
                             {{-- Dine in (owner, 2026-11-20); never for Bolt Food, whose courier collects it. A restaurant's only (R1). --}}
-                            @restaurant
                             <label class="flex items-center gap-1.5" x-show="paymentMethod !== 'bolt_food'">
                                 <input type="radio" x-model="fulfilmentType" value="dine_in"> {{ __('Dine in') }}
                             </label>
-                            @endrestaurant
                             @if ($deliveryAvailable)
                                 <label class="flex items-center gap-1.5" x-show="!pickupOnly()">
                                     <input type="radio" x-model="fulfilmentType" value="delivery"> {{ __('Delivery') }}
                                 </label>
                             @endif
+                            @else
+                            {{-- A shop's or pharmacy's (owner, 2026-11-28): Delivery, Pickup, Counter; Counter first chosen. --}}
+                            @if ($deliveryAvailable)
+                                <label class="flex items-center gap-1.5">
+                                    <input type="radio" x-model="fulfilmentType" value="delivery"> {{ __('Delivery') }}
+                                </label>
+                            @endif
+                            <label class="flex items-center gap-1.5">
+                                <input type="radio" x-model="fulfilmentType" value="pickup"> {{ __('Pickup') }}
+                            </label>
+                            <label class="flex items-center gap-1.5">
+                                <input type="radio" x-model="fulfilmentType" value="counter"> {{ __('Counter') }}
+                            </label>
+                            @endrestaurant
                         </div>
                         @module('bolt_food')
                         <p class="text-xs text-gray-500 mt-1" x-show="paymentMethod === 'bolt_food'">
@@ -561,7 +574,7 @@
                 freebieReason: '',
                 phone: phoneField(''),
                 name: '',
-                fulfilmentType: 'pickup',
+                fulfilmentType: @js($defaultFulfilment),
                 areaId: '',
                 areaOther: '',
                 landmark: '',
@@ -725,7 +738,7 @@
 
                 async settleBill() {
                     if (!this.bill || this.billBusy) return;
-                    if (this.bill.total > 0 && this.settleMethod === 'cash' && !confirm(@js(__('Confirm you have received the cash for this bill?')))) return;
+                    if (this.bill.total > 0 && this.settleMethod === 'cash' && @js($confirmsCash) && !confirm(@js(__('Confirm you have received the cash for this bill?')))) return;
                     this.billBusy = true;
                     this.billError = null;
                     try {
@@ -945,7 +958,7 @@
                     this.error = this.validationError();
                     if (this.error) return;
 
-                    if (!this.table && this.paymentMethod === 'cash' && !confirm(@js(__('Confirm you have received cash payment for this order?')))) {
+                    if (!this.table && this.paymentMethod === 'cash' && @js($confirmsCash) && !confirm(@js(__('Confirm you have received cash payment for this order?')))) {
                         return;
                     }
 
@@ -1053,7 +1066,7 @@
                     this.subtotal = 0;
                     this.phone = phoneField('');
                     this.name = '';
-                    this.fulfilmentType = 'pickup';
+                    this.fulfilmentType = @js($defaultFulfilment);
                     this.areaId = '';
                     this.areaOther = '';
                     this.landmark = '';

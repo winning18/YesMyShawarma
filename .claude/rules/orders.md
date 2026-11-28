@@ -308,3 +308,22 @@ a kitchen screen, and a POS sale that isn't a delivery needs no tap at all: plac
 no "ready for pickup" SMS goes out. Website and delivery orders work as above. No kitchen tickets
 print (`PrinterService::kitchenPrinters()` is empty).
 
+**Counter** (owner, 2026-11-28): a pharmacy's or shop's till offers Delivery, Pickup and Counter
+(`fulfilment_type` `counter`, the till's default for them; refused for a restaurant, whose till keeps
+Pickup and Dine in). Counter behaves as pickup everywhere (paid at once, no delivery fee, "dispatched"
+is done) except that it never gets a "ready" SMS.
+
+**The Orders tab** (owner, 2026-11-28; `OrderDashboardController::data()`):
+- Handed over is done: a pickup, dine-in or counter order at `dispatched` leaves the board, for every
+  business. A delivery at `dispatched` with no rider recorded stays, for staff to mark delivered.
+- Till orders other than delivery never show for a pharmacy or shop, and don't for a restaurant
+  that turns on Settings → "Keep till orders off the Orders tab" (`till_orders_off_board`, off by
+  default; `SettingsService::keepsTillOrdersOffBoard()`). With that on, nobody taps Ready or Picked up
+  for them there, so they finish on their own (`KitchenFlowService`): with a kitchen screen, `ready →
+  dispatched` as the kitchen marks them ready (meta action `till_order`); without one, as they're paid,
+  like a counter sale.
+
+**Cash question** (owner, 2026-11-28): the till asks the cashier to confirm cash is in hand before a
+cash sale or bill is saved unless the owner turns off Settings → "Ask the cashier to confirm the cash is
+received" (`confirm_cash_received`, on by default).
+

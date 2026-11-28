@@ -523,26 +523,30 @@ class OrderDashboardTest extends TestCase
     }
 
     /**
-     * A dispatched pickup order (customer already collected it — see
-     * orders.md's "Pickup orders skip the rider entirely: ready ->
-     * dispatched on collection") never has a rider_id at all, so it's
-     * unaffected by the rider pickup gate above — only the "has a rider
-     * actually collected it" case hides an order.
+     * Handed over is done (owner, 2026-11-28): a pickup order at
+     * 'dispatched' has been collected (orders.md: "ready -> dispatched on
+     * collection"), so it leaves the staff board. A delivery at
+     * 'dispatched' with no rider recorded still shows, for staff to mark
+     * delivered.
      */
-    public function test_a_dispatched_pickup_order_still_shows_on_the_staff_board(): void
+    public function test_a_collected_pickup_order_leaves_the_staff_board(): void
     {
         $staff = User::factory()->create();
         $this->assignRoleAt($staff, 'staff', $this->branchA);
 
-        $order = $this->makeOrder($this->branchA, 'dispatched');
-        $order->fulfilment_type = 'pickup';
-        $order->save();
+        $collected = $this->makeOrder($this->branchA, 'dispatched');
+        $collected->fulfilment_type = 'pickup';
+        $collected->save();
+        $onTheRoad = $this->makeOrder($this->branchA, 'dispatched');
+        $onTheRoad->fulfilment_type = 'delivery';
+        $onTheRoad->save();
 
         $response = $this->actingAs($staff)->getJson(route('dashboard.orders.data'));
 
         $response->assertOk();
         $ids = collect($response->json('data'))->pluck('id');
 
-        $this->assertTrue($ids->contains($order->id));
+        $this->assertFalse($ids->contains($collected->id));
+        $this->assertTrue($ids->contains($onTheRoad->id));
     }
 }

@@ -77,7 +77,7 @@
         <div class="border-t border-gray-100 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4" x-data="{ byWeight: @js((bool) old('sold_by_weight', $menuItem?->sold_by_weight)) }">
             <label class="flex items-start gap-2 text-sm sm:col-span-2">
                 <input type="hidden" name="sold_by_weight" value="0">
-                <input type="checkbox" name="sold_by_weight" value="1" x-model="byWeight" class="mt-0.5 rounded border-gray-300">
+                <input type="checkbox" data-switch name="sold_by_weight" value="1" x-model="byWeight" class="mt-0.5 rounded border-gray-300">
                 <span>{{ __('Sold by weight') }}<span class="block text-xs text-gray-500">{{ __('The price above is then per kg, stock is kept in kg, and the till takes a weight or a scale label.') }}</span></span>
             </label>
             <div x-show="byWeight">
@@ -94,7 +94,7 @@
         <div class="border-t border-gray-100 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label class="flex items-start gap-2 text-sm">
                 <input type="hidden" name="tracks_serials" value="0">
-                <input type="checkbox" name="tracks_serials" value="1" @checked(old('tracks_serials', $menuItem?->tracks_serials)) class="mt-0.5 rounded border-gray-300">
+                <input type="checkbox" data-switch name="tracks_serials" value="1" @checked(old('tracks_serials', $menuItem?->tracks_serials)) class="mt-0.5 rounded border-gray-300">
                 <span>{{ __('Has serial numbers (IMEI)') }}<span class="block text-xs text-gray-500">{{ __('Each unit\'s serial is scanned when it arrives and when it\'s sold.') }}</span></span>
             </label>
             <div>
@@ -140,7 +140,7 @@
 
 <div>
     <label class="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $menuItem?->is_active ?? true)) class="rounded border-gray-300">
+        <input type="checkbox" data-switch name="is_active" value="1" @checked(old('is_active', $menuItem?->is_active ?? true)) class="rounded border-gray-300">
         {{ __('Active') }}
     </label>
 </div>

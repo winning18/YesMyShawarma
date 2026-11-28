@@ -39,7 +39,7 @@ class OrderTrackingResource extends JsonResource
             // status to the customer — they only ever see submitted vs
             // not, never whether staff approved or rejected it.
             'review_eligible' => $this->status === 'delivered'
-                || ($this->fulfilment_type === 'pickup' && $this->status === 'dispatched'),
+                || (in_array($this->fulfilment_type, ['pickup', 'counter'], true) && $this->status === 'dispatched'),
             'review' => $this->whenLoaded('review', fn () => $this->review ? [
                 'rating' => $this->review->rating,
                 'comment' => $this->review->comment,

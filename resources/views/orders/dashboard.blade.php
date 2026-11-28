@@ -512,7 +512,7 @@
                     // collected for pickup, so one click here ("Picked up")
                     // completes the order in full rather than leaving it
                     // stranded (only 'delivered' leaves the live board).
-                    if (order.fulfilment_type === 'pickup' && to === 'dispatched') {
+                    if (['pickup', 'counter'].includes(order.fulfilment_type) && to === 'dispatched') {
                         await this.advance(order.id, 'delivered');
                     }
                 },
@@ -582,7 +582,7 @@
                 // 'dispatched' — staff's "Mark delivered" here is the
                 // fallback for when a rider can't/doesn't do it themselves.
                 nextStatus(order) {
-                    const flow = ['pickup', 'dine_in'].includes(order.fulfilment_type)
+                    const flow = ['pickup', 'dine_in', 'counter'].includes(order.fulfilment_type)
                         ? { accepted: 'preparing', preparing: 'ready', ready: 'dispatched' }
                         : { accepted: 'preparing', preparing: 'ready', ready: 'dispatched', dispatched: 'delivered' };
 
@@ -602,7 +602,7 @@
                     // A branch without a kitchen screen: one tap finishes a POS order (2026-11-20).
                     if (order.finishes_on_ready && to === 'ready') return @js(__('Ready / Done'));
 
-                    if (order.fulfilment_type === 'pickup') {
+                    if (['pickup', 'counter'].includes(order.fulfilment_type)) {
                         return {
                             preparing: @js(__('Start preparing')),
                             ready: @js(__('Ready for pickup')),

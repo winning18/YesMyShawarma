@@ -48,7 +48,7 @@
                                     <input name="price" type="number" step="0.01" min="0.01" value="{{ $cedis($variant->base_price) }}" class="rounded-md border-gray-300 text-sm">
                                     <input name="barcode" value="{{ $variant->barcode }}" maxlength="64" inputmode="numeric" class="rounded-md border-gray-300 text-sm font-mono">
                                     <input name="sku" value="{{ $variant->sku }}" maxlength="64" class="rounded-md border-gray-300 text-sm font-mono">
-                                    <label class="flex items-center gap-1 text-xs"><input type="checkbox" name="is_active" value="1" @checked($variant->is_active) class="rounded border-gray-300"> {{ __('On sale') }}</label>
+                                    <label class="flex items-center gap-1 text-xs"><input type="checkbox" data-switch name="is_active" value="1" @checked($variant->is_active) class="rounded border-gray-300"> {{ __('On sale') }}</label>
                                     <button class="text-xs text-indigo-600 hover:underline text-left">{{ __('Save') }}</button>
                                 </form>
                             </td>

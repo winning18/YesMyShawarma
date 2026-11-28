@@ -40,7 +40,7 @@
                             class="w-24 rounded-md border-gray-300 text-sm"
                         >
                         <label class="flex items-center gap-1.5 text-xs text-gray-500 shrink-0">
-                            <input type="checkbox" name="is_active" value="1" @checked($option->is_active) class="rounded border-gray-300">
+                            <input type="checkbox" data-switch name="is_active" value="1" @checked($option->is_active) class="rounded border-gray-300">
                             {{ __('Active') }}
                         </label>
                         <button type="submit" class="shrink-0 px-3 py-1.5 bg-gray-800 text-white text-xs font-semibold rounded-md hover:bg-gray-900">

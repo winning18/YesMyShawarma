@@ -47,7 +47,7 @@
                         </div>
                     @endif
                     <label class="flex items-center gap-2 text-sm pb-2">
-                        <input type="checkbox" name="is_active" value="1" @checked($counter->is_active) class="rounded border-gray-300">
+                        <input type="checkbox" data-switch name="is_active" value="1" @checked($counter->is_active) class="rounded border-gray-300">
                         {{ __('In use') }}
                     </label>
                     <button type="submit" class="px-3 py-2 bg-gray-800 text-white text-xs font-semibold rounded-md">{{ __('Save') }}</button>

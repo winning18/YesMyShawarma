@@ -98,7 +98,7 @@
 
     <div class="border-t border-gray-100 pt-4">
         <label class="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="is_automatic" value="1" x-model="isAutomatic" class="rounded border-gray-300">
+            <input type="checkbox" data-switch name="is_automatic" value="1" x-model="isAutomatic" class="rounded border-gray-300">
             {{ __('Applies automatically, no code needed') }}
         </label>
         <p class="text-xs text-gray-500 mt-1">{{ __("Hides the discount-code field at checkout/POS on any day this applies — it always takes the order's one promotion slot over a customer-entered code.") }}</p>
@@ -186,7 +186,7 @@
     </div>
 
     <label class="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $promotion?->is_active ?? true)) class="rounded border-gray-300">
+        <input type="checkbox" data-switch name="is_active" value="1" @checked(old('is_active', $promotion?->is_active ?? true)) class="rounded border-gray-300">
         {{ __('Active') }}
     </label>
 </div>

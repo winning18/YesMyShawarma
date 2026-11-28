@@ -48,7 +48,7 @@ class EscPosRenderer
         $this->text(($data['table'] ?? null)
             ? __('Dine in - Table :table', ['table' => $data['table']]).($data['customer'] ? ' - '.$data['customer'] : '')
             : (match ($data['fulfilment']) {
-                'delivery' => __('Delivery'), 'dine_in' => __('Dine in'), default => __('Pickup')
+                'delivery' => __('Delivery'), 'dine_in' => __('Dine in'), 'counter' => __('Counter'), default => __('Pickup')
             }.($data['customer'] ? ' - '.$data['customer'] : '')));
         if ($data['bill'] ?? null) {
             $this->text(__('Bill :bill - round :round of :of', $data['bill']));
@@ -116,7 +116,7 @@ class EscPosRenderer
             }
         } else {
             $this->bold(true)->text(match ($data['fulfilment']) {
-                'delivery' => __('DELIVERY'), 'dine_in' => __('DINE IN'), default => __('PICKUP')
+                'delivery' => __('DELIVERY'), 'dine_in' => __('DINE IN'), 'counter' => __('COUNTER'), default => __('PICKUP')
             }.($data['counter'] ? ' - '.$data['counter'] : ''))->bold(false);
         }
         $this->text(($data['placed_at']?->format('H:i') ?? '').($data['scheduled_for'] ? ' - '.__('for :time', ['time' => $data['scheduled_for']->format('H:i')]) : ''));

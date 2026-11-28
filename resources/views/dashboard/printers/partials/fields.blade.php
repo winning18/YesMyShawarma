@@ -32,7 +32,7 @@
         <p class="text-xs text-gray-400 mt-1" x-text="connection === 'network' ? @js(__('The print agent sends to this address. Find it on the printer\'s network status slip.')) : @js(__('Exactly as Windows lists it under Settings, Printers & scanners, on the PC with the print agent.'))"></p>
     </div>
     <label class="flex items-center gap-2 text-sm" x-show="role === 'receipt'">
-        <input type="checkbox" name="opens_drawer" value="1" @checked($printer?->opens_drawer) class="rounded border-gray-300">
+        <input type="checkbox" data-switch name="opens_drawer" value="1" @checked($printer?->opens_drawer) class="rounded border-gray-300">
         {{ __('A cash drawer is plugged into this printer') }}
     </label>
 </div>

@@ -60,7 +60,7 @@
                             @include('dashboard.printers.partials.fields', ['printer' => $printer, 'f' => ['paper_width' => $printer->paper_width]])
                             <div class="flex items-center justify-between">
                                 <label class="flex items-center gap-2 text-sm">
-                                    <input type="checkbox" name="is_active" value="1" @checked($printer->is_active) class="rounded border-gray-300">
+                                    <input type="checkbox" data-switch name="is_active" value="1" @checked($printer->is_active) class="rounded border-gray-300">
                                     {{ __('In use') }}
                                 </label>
                                 <button type="submit" class="px-3 py-2 bg-gray-800 text-white text-xs font-semibold rounded-md">{{ __('Save') }}</button>

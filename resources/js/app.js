@@ -1,6 +1,7 @@
 import Alpine from 'alpinejs';
 import './form-feedback';
 import './password-reveal';
+import './switch-labels';
 import './image-upload';
 
 window.Alpine = Alpine;

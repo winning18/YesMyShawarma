@@ -42,6 +42,8 @@ class SettingsController extends Controller
             'deliveryFeeHandling' => $settings->get(SettingsService::DELIVERY_FEE_HANDLING, 'handed_in'),
             'posMode' => $settings->get(SettingsService::POS_MODE, 'both'),
             'checksMomo' => $settings->checksMomoTransactionId(),
+            'confirmsCash' => $settings->confirmsCash(),
+            'tillOrdersOffBoard' => $settings->getBool(SettingsService::TILL_ORDERS_OFF_BOARD, false),
             'returnsDays' => app(CounterReturnService::class)->returnDays(),
             'expiryWarningDays' => app(BatchService::class)->warningDays(),
             'scaleLabelMode' => app(ScaleLabelService::class)->mode(),
@@ -82,6 +84,14 @@ class SettingsController extends Controller
         // MoMo checked by transaction ID (owner, 2026-11-20): the owner's call only.
         if ($request->has('momo_check_transaction_id') && $request->user()->can('business.manage')) {
             $settings->setBool(SettingsService::MOMO_CHECK_TRANSACTION_ID, $request->boolean('momo_check_transaction_id'));
+        }
+        // Cash confirmed at the till (owner, 2026-11-28): the owner's call only.
+        if ($request->has('confirm_cash_received') && $request->user()->can('business.manage')) {
+            $settings->setBool(SettingsService::CONFIRM_CASH, $request->boolean('confirm_cash_received'));
+        }
+        // Till orders off the Orders tab (owner, 2026-11-28): a restaurant's choice, the owner's call.
+        if ($request->has('till_orders_off_board') && $request->user()->can('business.manage') && app(BusinessType::class)->isRestaurant()) {
+            $settings->setBool(SettingsService::TILL_ORDERS_OFF_BOARD, $request->boolean('till_orders_off_board'));
         }
         // How the POS works (owner, 2026-11-20): the owner's call only.
         if (isset($validated['pos_mode']) && $request->user()->can('business.manage')) {

@@ -97,13 +97,40 @@
                 <h3 class="font-semibold text-gray-800">{{ __('MoMo payments') }}</h3>
                 <input type="hidden" name="momo_check_transaction_id" value="0">
                 <label class="flex items-start gap-3 mt-2">
-                    <input type="checkbox" name="momo_check_transaction_id" value="1" @checked(old('momo_check_transaction_id', $checksMomo)) class="mt-1 rounded border-gray-300">
+                    <input type="checkbox" data-switch name="momo_check_transaction_id" value="1" @checked(old('momo_check_transaction_id', $checksMomo)) class="mt-1 rounded border-gray-300">
                     <span>
                         <span class="block text-sm font-medium text-gray-800">{{ __('Check MoMo payments with the transaction ID') }}</span>
                         <span class="block text-xs text-gray-500">{{ __('On: a MoMo sale stays "payment pending" until staff enter the transaction ID from the customer\'s confirmation SMS, and each ID can be used only once. Off: MoMo is marked paid at once; staff can still note the ID.') }}</span>
                     </span>
                 </label>
             </div>
+
+            {{-- Owner, 2026-11-28: the cash question at the till, and (a restaurant's) till orders off the Orders tab. --}}
+            <div class="border-t border-gray-100 pt-6">
+                <h3 class="font-semibold text-gray-800">{{ __('Cash payments') }}</h3>
+                <input type="hidden" name="confirm_cash_received" value="0">
+                <label class="flex items-start gap-3 mt-2">
+                    <input type="checkbox" data-switch name="confirm_cash_received" value="1" @checked(old('confirm_cash_received', $confirmsCash)) class="mt-1 rounded border-gray-300">
+                    <span>
+                        <span class="block text-sm font-medium text-gray-800">{{ __('Ask the cashier to confirm the cash is received') }}</span>
+                        <span class="block text-xs text-gray-500">{{ __('On: before a cash sale or bill is saved, the till asks the cashier to confirm the cash is in hand. Off: no question.') }}</span>
+                    </span>
+                </label>
+            </div>
+
+            @restaurant
+            <div class="border-t border-gray-100 pt-6">
+                <h3 class="font-semibold text-gray-800">{{ __('Orders tab') }}</h3>
+                <input type="hidden" name="till_orders_off_board" value="0">
+                <label class="flex items-start gap-3 mt-2">
+                    <input type="checkbox" data-switch name="till_orders_off_board" value="1" @checked(old('till_orders_off_board', $tillOrdersOffBoard)) class="mt-1 rounded border-gray-300">
+                    <span>
+                        <span class="block text-sm font-medium text-gray-800">{{ __('Keep till orders off the Orders tab') }}</span>
+                        <span class="block text-xs text-gray-500">{{ __('On: orders taken at the till (pickup, dine in) don\'t show on the Orders tab, which then shows website and delivery orders only. The kitchen screens still get every order, and a till order is marked done when the kitchen marks it ready (or as it\'s paid, at a branch without a kitchen screen). Off: every order shows on the Orders tab.') }}</span>
+                    </span>
+                </label>
+            </div>
+            @endrestaurant
             @endcan
 
             @module('tables')

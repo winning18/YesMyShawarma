@@ -130,6 +130,9 @@ class PosController extends Controller
             'categories' => $categories,
             'deliveryAreas' => $deliveryAreas,
             'deliveryAvailable' => $deliveryAreas->isNotEmpty(),
+            // Counter (owner, 2026-11-28): a shop's or pharmacy's usual till sale.
+            'confirmsCash' => app(SettingsService::class)->confirmsCash(),
+            'defaultFulfilment' => app(BusinessType::class)->isRestaurant() ? 'pickup' : 'counter',
             'ratePerKmPesewas' => app(DeliveryFeeCalculator::class)->ratePerKm(),
             'cart' => self::cartPayload($cart, $promotions),
             'posMode' => app(SettingsService::class)->posMode(),
@@ -275,8 +278,9 @@ class PosController extends Controller
             'phone' => ['nullable', 'string'],
             'name' => ['nullable', 'string', 'max:255'],
             'fulfilment_type' => [
-                // Dine in (owner, 2026-11-20): eating in, at a table or not.
-                'required', Rule::in(array_filter(['pickup', app(BusinessType::class)->isRestaurant() ? 'dine_in' : null, $deliveryAvailable ? 'delivery' : null])),
+                // Dine in (owner, 2026-11-20): eating in, at a table or not; a restaurant's.
+                // Counter (owner, 2026-11-28): sold and handed over at the till; a shop's or pharmacy's.
+                'required', Rule::in(array_filter(['pickup', app(BusinessType::class)->isRestaurant() ? 'dine_in' : 'counter', $deliveryAvailable ? 'delivery' : null])),
                 // Bolt's own courier handles delivery for a Bolt Food
                 // order — never ours, so there's nothing for our rider
                 // flow to do with one placed as 'delivery'.

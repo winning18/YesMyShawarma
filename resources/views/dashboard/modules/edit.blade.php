@@ -18,7 +18,7 @@
                 <label class="flex items-start gap-3 px-5 py-4 {{ $module['ready'] ? 'cursor-pointer' : 'opacity-60' }}">
                     @if ($module['ready'])
                         <input type="hidden" name="modules[{{ $module['key'] }}]" value="0">
-                        <input type="checkbox" name="modules[{{ $module['key'] }}]" value="1" @checked($module['on']) class="mt-1 rounded border-gray-300">
+                        <input type="checkbox" data-switch name="modules[{{ $module['key'] }}]" value="1" @checked($module['on']) class="mt-1 rounded border-gray-300">
                     @else
                         <input type="checkbox" checked disabled class="mt-1 rounded border-gray-300">
                     @endif
