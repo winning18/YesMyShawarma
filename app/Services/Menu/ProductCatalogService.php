@@ -68,6 +68,13 @@ class ProductCatalogService
             }
         }
 
+        // Serial numbers and warranty (R9).
+        if (app(ModuleService::class)->enabled(ModuleService::SERIALS)) {
+            $fields['tracks_serials'] = (bool) ($input['tracks_serials'] ?? false);
+            $months = $input['warranty_months'] ?? null;
+            $fields['warranty_months'] = $months === null || $months === '' ? null : (int) $months;
+        }
+
         // A pharmacy's medicine details (R5).
         if (app(BusinessType::class)->current() === BusinessType::PHARMACY) {
             foreach (['generic_name', 'strength', 'dosage_form', 'fda_number', 'medicine_class'] as $field) {

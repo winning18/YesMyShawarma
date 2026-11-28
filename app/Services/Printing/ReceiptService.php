@@ -5,6 +5,7 @@ namespace App\Services\Printing;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderItemOption;
+use App\Models\SerialNumber;
 use App\Models\TableTab;
 use App\Models\User;
 use App\Services\Settings\BusinessProfile;
@@ -148,7 +149,12 @@ class ReceiptService
             'total' => (int) $item->line_total,
             'free' => (bool) $item->is_free,
             'notes' => $item->notes,
-            'options' => $item->options->map(fn (OrderItemOption $option) => ($option->quantity > 1 ? $option->quantity.'× ' : '').$option->name_snapshot)->values()->all(),
+            'options' => [
+                ...$item->options->map(fn (OrderItemOption $option) => ($option->quantity > 1 ? $option->quantity.'× ' : '').$option->name_snapshot)->values()->all(),
+                // Phones and electronics (R9): each unit's serial and warranty.
+                ...SerialNumber::withoutGlobalScopes()->where('order_item_id', $item->id)->orderBy('serial')->get()
+                    ->map(fn (SerialNumber $s) => __('S/N :serial', ['serial' => $s->serial]).($s->warranty_until ? ' · '.__('warranty to :date', ['date' => $s->warranty_until->format('d/m/Y')]) : ''))->all(),
+            ],
         ])->values()->all();
     }
 

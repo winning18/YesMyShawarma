@@ -300,6 +300,28 @@ order_items  + weight_grams nullable               -- the weight a weighed line 
 - Website: a weighed item is bought in fixed weights (`CartService::WEIGHT_STEPS`, 0.5–5 kg, owner);
   the order is charged at the chosen weight, never adjusted after packing. No quick Add on cards.
 
+### Serial numbers and warranty (plan step R9, owner-approved 2026-11-28; the `serials` module)
+
+```
+menu_items      + tracks_serials bool default false, warranty_months nullable
+serial_numbers  id, menu_item_id, branch_id, serial varchar(60) unique, status (in_stock | in_transit |
+                sold | written_off), purchase_order_item_id nullable, order_item_id nullable (the sale
+                line), sold_at, warranty_until (date), timestamps
+```
+
+- Shops and pharmacies only (`SerialService`). Received: one serial per unit, scanned (count must
+  match). Units on the shelf from before: added once from the product's Serials page (owner);
+  until then they can't be sold.
+- **Sold only by scanning the serial** (owner: never without): the till's scan finds an in-stock
+  serial here and adds that unit (`CartService::addSerial()`, one line per product, a unit per
+  serial, never twice); `MenuPricingService` refuses a line whose serials don't match its quantity;
+  `OrderCreationService` marks each sold with `warranty_until` (sale date + months). The receipt
+  prints "S/N … · warranty to …".
+- Returns: back in stock, or written off if damaged. Transfers: the receiving branch scans the
+  units that arrived, which move to it (`in_transit` unused: a phone is only sold by scanning it).
+- Warranty look-up (Warranty look-up page, anyone at the counter): a serial's sale, customer and
+  warranty, any branch.
+
 ## Customers
 
 ```

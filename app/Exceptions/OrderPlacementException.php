@@ -55,6 +55,12 @@ class OrderPlacementException extends Exception
         return new self(__('That scheme isn\'t taken any more. Choose another, or bill the patient.'));
     }
 
+    /** R9: a product with serials, added without scanning each unit. */
+    public static function serialsNeeded(string $name): self
+    {
+        return new self(__(':name has serial numbers: scan each unit\'s serial or IMEI to sell it.', ['name' => $name]));
+    }
+
     /** R8: a weighed item with no weight. */
     public static function weightNeeded(string $name): self
     {

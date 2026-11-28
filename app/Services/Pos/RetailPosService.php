@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\ProductPack;
 use App\Services\Menu\ProductCatalogService;
 use App\Services\Stock\ProductStockService;
+use App\Services\Stock\SerialService;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -87,6 +88,8 @@ class RetailPosService
             'unit' => $item->unit_name,
             // Sold by weight (R8): the till asks for kg; price is per kg.
             'by_weight' => (bool) $item->sold_by_weight,
+            // Serials (R9): sold only by scanning the unit.
+            'serials' => app(SerialService::class)->tracks($item),
             'packs' => $item->packs->map(fn (ProductPack $p) => ['id' => $p->id, 'name' => $p->name, 'units' => $p->units, 'price' => $p->price])->values()->all(),
         ];
     }

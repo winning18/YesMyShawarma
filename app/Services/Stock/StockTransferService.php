@@ -57,12 +57,13 @@ class StockTransferService
     /**
      * @param  array<int, int|string>  $received  stock_transfer_item_id => units that arrived
      * @param  array<int, array{batch_number?: ?string, expiry_date?: ?string}>  $batches  a medicine's batch, from the boxes (R5)
+     * @param  array<int, string|list<string>>  $serials  the serials that arrived (R9)
      */
-    public function receive(StockTransfer $transfer, array $received, User $by, array $batches = []): StockTransfer
+    public function receive(StockTransfer $transfer, array $received, User $by, array $batches = [], array $serials = []): StockTransfer
     {
         $this->assertSent($transfer);
 
-        return DB::transaction(function () use ($transfer, $received, $by, $batches) {
+        return DB::transaction(function () use ($transfer, $received, $by, $batches, $serials) {
             $from = $transfer->fromBranch->name;
             foreach ($transfer->items()->with('menuItem')->get() as $line) {
                 $units = (int) ($received[$line->id] ?? $line->units);
@@ -72,6 +73,11 @@ class StockTransferService
                 $line->update(['received_units' => $units]);
                 if ($units > 0) {
                     $item = $this->stock->itemFor($line->menuItem, $transfer->to_branch_id, $by);
+                    // Phones and electronics (R9): the units that arrived, scanned.
+                    if (app(SerialService::class)->tracks($line->menuItem)) {
+                        $list = app(SerialService::class)->parse($serials[$line->id] ?? '', $units, 'received', $line->menuItem->name);
+                        app(SerialService::class)->arrive($line->menuItem, $transfer->from_branch_id, $transfer->to_branch_id, $list);
+                    }
                     if (app(BatchService::class)->tracks($line->menuItem)) {
                         $batch = $batches[$line->id] ?? [];
                         if (! ($batch['expiry_date'] ?? null)) {

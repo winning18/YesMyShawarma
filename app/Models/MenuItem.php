@@ -22,6 +22,8 @@ use Illuminate\Support\Facades\Storage;
     'parent_id', 'variant_attributes', 'variant_values',
     // Weighed items (R8): base_price is per kg.
     'sold_by_weight', 'scale_code',
+    // Serial numbers and warranty (R9).
+    'tracks_serials', 'warranty_months',
 ])]
 class MenuItem extends Model
 {
@@ -94,6 +96,8 @@ class MenuItem extends Model
             'variant_attributes' => 'array',
             'variant_values' => 'array',
             'sold_by_weight' => 'boolean',
+            'tracks_serials' => 'boolean',
+            'warranty_months' => 'integer',
         ];
     }
 

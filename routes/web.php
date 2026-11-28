@@ -35,6 +35,7 @@ use App\Http\Controllers\Insurance\PayerController;
 use App\Http\Controllers\Inventory\InventoryController;
 use App\Http\Controllers\Inventory\PharmacyController;
 use App\Http\Controllers\Inventory\PurchaseOrderController;
+use App\Http\Controllers\Inventory\SerialController;
 use App\Http\Controllers\Inventory\StockCountController;
 use App\Http\Controllers\Inventory\StockTransferController;
 use App\Http\Controllers\Inventory\SupplierController;
@@ -508,6 +509,12 @@ Route::middleware(['auth', 'verified', 'branch', 'password.change_required', 'st
         Route::get('/transfers/{transfer}', [StockTransferController::class, 'show'])->name('transfers.show');
         Route::post('/transfers/{transfer}/receive', [StockTransferController::class, 'receive'])->name('transfers.receive');
         Route::post('/transfers/{transfer}/cancel', [StockTransferController::class, 'cancel'])->name('transfers.cancel');
+        // Serial numbers and warranty (R9).
+        Route::middleware('module:serials')->group(function () {
+            Route::get('/warranty', [SerialController::class, 'lookup'])->name('serials.lookup');
+            Route::get('/products/{menuItem}/serials', [SerialController::class, 'index'])->name('serials.index');
+            Route::post('/products/{menuItem}/serials', [SerialController::class, 'store'])->name('serials.store');
+        });
         // A pharmacy's (R5).
         Route::get('/expiry', [PharmacyController::class, 'expiry'])->name('expiry');
         Route::post('/batches/{batch}/write-off', [PharmacyController::class, 'writeOff'])->name('batches.write-off');

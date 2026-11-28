@@ -86,8 +86,9 @@ class PurchaseOrderController extends Controller
         $v = $request->validate([
             'received' => ['required', 'array'], 'received.*' => ['nullable', 'integer', 'min:0'],
             'batches' => ['array'], 'batches.*.batch_number' => ['nullable', 'string', 'max:60'], 'batches.*.expiry_date' => ['nullable', 'date'],
+            'serials' => ['array'], 'serials.*' => ['nullable', 'string', 'max:20000'],
         ]);
-        $orders->receive($purchaseOrder, array_map('intval', array_filter($v['received'], fn ($q) => $q !== null)), $request->user(), $v['batches'] ?? []);
+        $orders->receive($purchaseOrder, array_map('intval', array_filter($v['received'], fn ($q) => $q !== null)), $request->user(), $v['batches'] ?? [], $v['serials'] ?? []);
 
         return back()->with('status', __('Received: stock added.'));
     }
@@ -113,6 +114,7 @@ class PurchaseOrderController extends Controller
             'lines.*.unit_cost' => ['required', 'numeric', 'min:0', 'max:10000000'],
             'lines.*.batch_number' => ['nullable', 'string', 'max:60'],
             'lines.*.expiry_date' => ['nullable', 'date'],
+            'lines.*.serials' => ['nullable', 'string', 'max:20000'],
         ], [
             'lines.required' => __('Add at least one product.'),
             'lines.*.quantity.min' => __('Each line needs a quantity of 1 or more.'),

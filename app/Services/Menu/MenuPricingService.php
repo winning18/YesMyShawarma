@@ -8,6 +8,7 @@ use App\Models\MenuItem;
 use App\Models\Option;
 use App\Services\Modules\ModuleService;
 use App\Services\Orders\Data\PlaceOrderItemData;
+use App\Services\Stock\SerialService;
 use Illuminate\Support\Collection;
 
 /**
@@ -108,6 +109,11 @@ class MenuPricingService
             $cost = $menuItem->cost_price === null ? null : (int) round($menuItem->cost_price * $weight / 1000);
         }
 
+        // A product with serials (R9): each unit sold is scanned.
+        if (app(SerialService::class)->tracks($menuItem) && count($itemData->serials) !== $itemData->quantity) {
+            throw OrderPlacementException::serialsNeeded($menuItem->name);
+        }
+
         // A price changed at the till (R3), approved by a manager: the list price is kept.
         $listPrice = null;
         if ($itemData->unitPriceOverride !== null && $itemData->unitPriceOverride !== $unitPrice) {
@@ -145,6 +151,7 @@ class MenuPricingService
             'list_price_snapshot' => $listPrice,
             'cost_snapshot' => $cost,
             'weight_grams' => $weight,
+            'serials' => $itemData->serials,
             'price_changed_by' => $listPrice !== null ? $itemData->priceChangedBy : null,
             'unit_name' => $menuItem->unit_name,
             // Display only (the till): a pharmacy's medicine class (R5).

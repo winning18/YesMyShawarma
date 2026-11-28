@@ -56,7 +56,10 @@
                                     <button class="text-xs text-indigo-600 hover:underline">{{ __('Save') }}</button>
                                 </form>
                             </td>
-                            <td class="px-4 py-2 text-right"><a href="{{ route('dashboard.inventory.history', $product) }}" class="text-xs text-indigo-600 hover:underline">{{ __('History') }}</a></td>
+                            <td class="px-4 py-2 text-right whitespace-nowrap">
+                                @if (app(\App\Services\Stock\SerialService::class)->tracks($product))<a href="{{ route('dashboard.inventory.serials.index', $product) }}" class="text-xs text-indigo-600 hover:underline mr-2">{{ __('Serials') }}</a>@endif
+                                <a href="{{ route('dashboard.inventory.history', $product) }}" class="text-xs text-indigo-600 hover:underline">{{ __('History') }}</a>
+                            </td>
                         </tr>
                     @empty
                         <tr><td colspan="4" class="px-4 py-10 text-center text-gray-500">{{ __('No products match.') }}</td></tr>

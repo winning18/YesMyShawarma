@@ -76,9 +76,10 @@ class StockTransferController extends Controller
         $v = $request->validate([
             'received' => ['required', 'array'], 'received.*' => ['required', 'integer', 'min:0'],
             'batches' => ['array'], 'batches.*.batch_number' => ['nullable', 'string', 'max:60'], 'batches.*.expiry_date' => ['nullable', 'date'],
+            'serials' => ['array'], 'serials.*' => ['nullable', 'string', 'max:20000'],
         ]);
 
-        $transfers->receive($transfer, $v['received'], $request->user(), $v['batches'] ?? []);
+        $transfers->receive($transfer, $v['received'], $request->user(), $v['batches'] ?? [], $v['serials'] ?? []);
 
         return back()->with('status', __('Received: stock added to this branch.'));
     }

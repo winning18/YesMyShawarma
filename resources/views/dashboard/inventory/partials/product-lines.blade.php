@@ -28,7 +28,7 @@
             <th class="py-1 font-medium">{{ __('Product') }}</th>
             <th class="py-1 font-medium" x-text="mode === 'buy' ? @js(__('Quantity')) : @js(__('Units to send'))"></th>
             <th class="py-1 font-medium" x-show="mode === 'buy'">{{ __('Cost each (GH₵)') }}</th>
-            <th class="py-1 font-medium" x-show="receiving && lines.some(l => l.medicine)">{{ __('Batch and expiry') }}</th>
+            <th class="py-1 font-medium" x-show="receiving && lines.some(l => l.medicine || l.serials)">{{ __('Batch, expiry or serials') }}</th>
             <th></th>
         </tr></thead>
         <tbody>
@@ -41,7 +41,10 @@
                     </td>
                     <td class="py-2 pr-2"><input type="number" min="1" required x-model.number="line.quantity" :name="mode === 'buy' ? `lines[${i}][quantity]` : `lines[${i}][units]`" class="w-24 rounded-md border-gray-300 text-sm"></td>
                     <td class="py-2 pr-2" x-show="mode === 'buy'"><input type="number" min="0" step="0.01" :required="mode === 'buy'" x-model="line.unit_cost" :name="`lines[${i}][unit_cost]`" class="w-28 rounded-md border-gray-300 text-sm"></td>
-                    <td class="py-2 pr-2" x-show="receiving && lines.some(l => l.medicine)">
+                    <td class="py-2 pr-2" x-show="receiving && lines.some(l => l.medicine || l.serials)">
+                        <template x-if="receiving && line.serials">
+                            <textarea :name="`lines[${i}][serials]`" rows="3" required placeholder="{{ __('Each unit\'s serial or IMEI, one per line') }}" class="w-48 rounded-md border-gray-300 text-xs font-mono"></textarea>
+                        </template>
                         <template x-if="receiving && line.medicine">
                             <span class="flex gap-1">
                                 <input :name="`lines[${i}][batch_number]`" placeholder="{{ __('Batch no.') }}" maxlength="60" class="w-24 rounded-md border-gray-300 text-xs">
@@ -72,7 +75,7 @@
             pickFirst() { if (this.results.length === 1) this.add(this.results[0], null); },
             add(p, pack) {
                 const cost = pack ? pack.cost : p.cost;
-                this.lines.push({ key: this.next++, medicine: p.medicine, menu_item_id: p.id, pack_id: pack ? pack.id : null, label: p.name + (pack ? ' (' + pack.name + ')' : ' (' + p.unit + ')'), quantity: 1, unit_cost: cost === null ? '' : (cost / 100).toFixed(2) });
+                this.lines.push({ key: this.next++, medicine: p.medicine, serials: p.serials, menu_item_id: p.id, pack_id: pack ? pack.id : null, label: p.name + (pack ? ' (' + pack.name + ')' : ' (' + p.unit + ')'), quantity: 1, unit_cost: cost === null ? '' : (cost / 100).toFixed(2) });
                 this.query = ''; this.results = [];
             },
             total() { return this.lines.reduce((s, l) => s + (parseFloat(l.unit_cost) || 0) * (l.quantity || 0), 0); },

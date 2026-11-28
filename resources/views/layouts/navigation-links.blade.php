@@ -306,6 +306,15 @@
     deduction" section), so staff/manager/general_manager have no stock
     screen of their own left to reach at all.
 --}}
+{{-- Warranty look-up (R9): anyone at the counter. --}}
+@module('serials')
+@can('orders.create')
+    <x-sidebar-link :href="route('dashboard.inventory.serials.lookup')" :active="request()->routeIs('dashboard.inventory.serials.lookup')">
+        {{ __('Warranty look-up') }}
+    </x-sidebar-link>
+@endcan
+@endmodule
+
 {{-- A pharmacy's NHIS and insurance claims (R6): the owner and managers. --}}
 @pharmacy
 @can('orders.refund')

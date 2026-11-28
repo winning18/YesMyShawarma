@@ -21,11 +21,13 @@ use App\Services\Pos\ScaleLabelService;
 use App\Services\Promotions\PromotionService;
 use App\Services\Shifts\ShiftService;
 use App\Services\Stock\BatchService;
+use App\Services\Stock\SerialService;
 use App\Services\Users\PinService;
 use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 /**
  * The pharmacy and shop till (owner-approved 2026-11-27; plan step R3), on
@@ -59,8 +61,19 @@ class RetailPosController extends Controller
             return response()->json([...$payload, 'added' => $label['item']->name.' '.number_format($label['grams'] / 1000, 3).' kg', 'stock_warning' => null]);
         }
 
+        // A phone's serial or IMEI (R9): that exact unit.
+        if ($unit = app(SerialService::class)->inStock($code, $branch->id)) {
+            $cart->addSerial($branch->id, $unit->menu_item_id, $unit->serial);
+            $payload = PosController::cartPayload($cart, $promotions);
+
+            return response()->json([...$payload, 'added' => $unit->menuItem->name.' · '.$unit->serial, 'stock_warning' => null]);
+        }
+
         $found = $pos->scan($branch, $code);
         app(VariantService::class)->assertSellable($found['item']);
+        if (app(SerialService::class)->tracks($found['item'])) {
+            throw ValidationException::withMessages(['code' => __(':name has serial numbers: scan the serial or IMEI on the unit, not the box barcode.', ['name' => $found['item']->name])]);
+        }
         app(BatchService::class)->assertSellable($found['item'], $branch->id);
         $cart->add($branch->id, $found['item']->id, 1, null, [], $found['pack']?->id);
         $payload = PosController::cartPayload($cart, $promotions);
@@ -85,6 +98,9 @@ class RetailPosController extends Controller
 
         if ($product = MenuItem::find($v['menu_item_id'])) {
             app(BatchService::class)->assertSellable($product, $branch->id);
+            if (app(SerialService::class)->tracks($product)) {
+                return response()->json(['message' => __(':name has serial numbers: scan the serial or IMEI on the unit you\'re selling.', ['name' => $product->name])], 422);
+            }
         }
 
         try {

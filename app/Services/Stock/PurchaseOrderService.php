@@ -83,14 +83,15 @@ class PurchaseOrderService
      *
      * @param  array<int, int|string>  $received  purchase_order_item_id => quantity arrived now
      * @param  array<int, array{batch_number?: ?string, expiry_date?: ?string}>  $batches  purchase_order_item_id => its batch (medicines at a pharmacy)
+     * @param  array<int, string|list<string>>  $serials  purchase_order_item_id => each unit's serial (R9)
      */
-    public function receive(PurchaseOrder $order, array $received, User $by, array $batches = []): PurchaseOrder
+    public function receive(PurchaseOrder $order, array $received, User $by, array $batches = [], array $serials = []): PurchaseOrder
     {
         if (! $order->isOpen()) {
             throw ValidationException::withMessages(['received' => __('This order is :status; nothing more can be received on it.', ['status' => $this->statusLabel($order->status)])]);
         }
 
-        return DB::transaction(function () use ($order, $received, $by, $batches) {
+        return DB::transaction(function () use ($order, $received, $by, $batches, $serials) {
             $any = false;
             foreach ($order->items()->with(['menuItem', 'pack'])->lockForUpdate()->get() as $line) {
                 $quantity = (int) ($received[$line->id] ?? 0);
@@ -109,6 +110,11 @@ class PurchaseOrderService
                 $this->movements->record($item, $by, StockMovement::TYPE_RECEIVED, $quantity * $line->units, [StockMovement::SOURCE_PURCHASE_ORDER, $order->id], __('Received on :reference', ['reference' => $order->reference]).(($batch['batch_number'] ?? null) ? ' · '.__('batch :batch', ['batch' => $batch['batch_number']]) : ''));
                 if (app(BatchService::class)->tracks($line->menuItem)) {
                     app(BatchService::class)->receive($item, $quantity * $line->units, $batch['batch_number'] ?? null, $batch['expiry_date'] ?? null, $line->id);
+                }
+                // Phones and electronics (R9): one serial per unit, scanned in.
+                if (app(SerialService::class)->tracks($line->menuItem)) {
+                    $list = app(SerialService::class)->parse($serials[$line->id] ?? '', $quantity * $line->units, 'received', $this->lineName($line));
+                    app(SerialService::class)->register($line->menuItem, $order->branch_id, $list, $line->id, 'received');
                 }
                 $line->increment('quantity_received', $quantity);
                 $this->updateCost($line);
@@ -149,6 +155,7 @@ class PurchaseOrderService
                 $items->mapWithKeys(fn (PurchaseOrderItem $l) => [$l->id => $l->quantity])->all(),
                 $by,
                 $items->mapWithKeys(fn (PurchaseOrderItem $l, int $i) => [$l->id => ['batch_number' => $lines[$i]['batch_number'] ?? null, 'expiry_date' => $lines[$i]['expiry_date'] ?? null]])->all(),
+                $items->mapWithKeys(fn (PurchaseOrderItem $l, int $i) => [$l->id => $lines[$i]['serials'] ?? ''])->all(),
             );
         });
     }

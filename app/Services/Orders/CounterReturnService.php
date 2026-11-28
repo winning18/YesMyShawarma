@@ -10,6 +10,7 @@ use App\Models\RefundItem;
 use App\Models\User;
 use App\Services\Settings\SettingsService;
 use App\Services\Stock\ProductStockService;
+use App\Services\Stock\SerialService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -120,6 +121,8 @@ class CounterReturnService
                 if ($restock) {
                     app(ProductStockService::class)->returnToShelf($line['item'], $line['quantity'], $refund, $approver, $shiftId);
                 }
+                // Phones and electronics (R9): the units back in stock, or written off.
+                app(SerialService::class)->giveBack($line['item'], $line['quantity'], $restock);
             }
 
             return $refund->fresh('items');

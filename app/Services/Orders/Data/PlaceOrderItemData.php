@@ -20,5 +20,7 @@ final class PlaceOrderItemData
         public readonly ?int $priceChangedBy = null,
         // A weighed item's weight (R8).
         public readonly ?int $weightGrams = null,
+        // Each unit's serial, for a product with serials (R9).
+        public readonly array $serials = [],
     ) {}
 }

@@ -30,6 +30,9 @@ class StoreMenuItemRequest extends FormRequest
             // Weighed items (R8).
             'sold_by_weight' => ['nullable', 'boolean'],
             'scale_code' => ['nullable', 'digits_between:1,5'],
+            // Serial numbers and warranty (R9).
+            'tracks_serials' => ['nullable', 'boolean'],
+            'warranty_months' => ['nullable', 'integer', 'min:0', 'max:120'],
             // Medicines (pharmacies, R5).
             'generic_name' => ['nullable', 'string', 'max:255'],
             'strength' => ['nullable', 'string', 'max:60'],

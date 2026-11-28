@@ -25,6 +25,7 @@ use App\Services\Promotions\PromotionService;
 use App\Services\Settings\SettingsService;
 use App\Services\Shifts\CounterService;
 use App\Services\Shifts\ShiftService;
+use App\Services\Stock\SerialService;
 use App\Services\Tax\TaxService;
 use App\Support\SafeBroadcast;
 use Illuminate\Support\Facades\DB;
@@ -363,6 +364,10 @@ class OrderCreationService
                     'weight_grams' => $row['weight_grams'] ?? null,
                 ]);
                 $created[] = [$orderItem, $row];
+                // Phones and electronics (R9): each unit sold, with its warranty.
+                if (! empty($row['serials'])) {
+                    app(SerialService::class)->sell($orderItem, $branch->id, $row['serials']);
+                }
 
                 foreach ($row['options'] as $option) {
                     $orderItem->options()->create([

@@ -11,6 +11,7 @@ use App\Services\Promotions\PromotionService;
 use App\Services\Settings\BusinessType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Session-based — no login required for guest checkout. A cart belongs to
@@ -130,11 +131,43 @@ class CartService
         return $a === $b;
     }
 
+    /**
+     * A unit with a serial (R9): onto that product's line, one unit per
+     * serial, never the same serial twice.
+     */
+    public function addSerial(int $branchId, int $menuItemId, string $serial): void
+    {
+        $cart = $this->raw();
+        $cart['branch_id'] ??= $branchId;
+        foreach ($cart['items'] as $item) {
+            if (in_array($serial, $item['serials'] ?? [], true)) {
+                throw ValidationException::withMessages(['code' => __(':serial is already in this sale.', ['serial' => $serial])]);
+            }
+        }
+        foreach ($cart['items'] as &$item) {
+            if ($item['menu_item_id'] === $menuItemId && ($item['serials'] ?? []) !== []) {
+                $item['serials'][] = $serial;
+                $item['quantity'] = count($item['serials']);
+                $this->save($cart);
+
+                return;
+            }
+        }
+        unset($item);
+
+        $cart['items'][] = ['id' => (string) Str::uuid(), 'menu_item_id' => $menuItemId, 'quantity' => 1, 'notes' => null, 'options' => [], 'pack_id' => null, 'weight_grams' => null, 'serials' => [$serial], 'price' => null, 'price_changed_by' => null];
+        $this->save($cart);
+    }
+
     public function updateQuantity(string $lineId, int $quantity): void
     {
         $cart = $this->raw();
 
         foreach ($cart['items'] as &$item) {
+            // A line of serial units changes by scanning or removing, never by number (R9).
+            if ($item['id'] === $lineId && ($item['serials'] ?? []) !== []) {
+                continue;
+            }
             if ($item['id'] === $lineId) {
                 $item['quantity'] = max(1, min(self::maxLineQuantity(), $quantity));
             }
@@ -314,6 +347,7 @@ class CartService
             unitPriceOverride: $item['price'] ?? null,
             priceChangedBy: $item['price_changed_by'] ?? null,
             weightGrams: $item['weight_grams'] ?? null,
+            serials: $item['serials'] ?? [],
         );
     }
 

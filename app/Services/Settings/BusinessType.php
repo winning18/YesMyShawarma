@@ -59,6 +59,7 @@ class BusinessType
     public const RETAIL_ONLY_MODULES = [
         ModuleService::VARIANTS,
         ModuleService::WEIGHED_ITEMS,
+        ModuleService::SERIALS,
     ];
 
     private ?string $type = null;

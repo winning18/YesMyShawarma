@@ -22,6 +22,10 @@
                                 <td class="py-2 pl-3">
                                     <input type="number" min="0" max="{{ $line->outstanding() }}" name="received[{{ $line->id }}]" value="{{ $line->outstanding() }}" @disabled($line->outstanding() === 0) class="w-24 rounded-md border-gray-300 text-sm">
                                     {{-- A medicine: its batch from the box (R5). --}}
+                                    {{-- Phones and electronics (R9): a serial per unit, scanned one per line. --}}
+                                    @if (app(\App\Services\Stock\SerialService::class)->tracks($line->menuItem) && $line->outstanding() > 0)
+                                        <textarea name="serials[{{ $line->id }}]" rows="3" placeholder="{{ __('Scan each unit\'s serial or IMEI, one per line') }}" class="mt-1 w-56 rounded-md border-gray-300 text-xs font-mono">{{ old('serials.'.$line->id) }}</textarea>
+                                    @endif
                                     @if ($batches->tracks($line->menuItem) && $line->outstanding() > 0)
                                         <div class="mt-1 flex gap-1">
                                             <input name="batches[{{ $line->id }}][batch_number]" value="{{ old('batches.'.$line->id.'.batch_number') }}" placeholder="{{ __('Batch no.') }}" maxlength="60" class="w-24 rounded-md border-gray-300 text-xs">

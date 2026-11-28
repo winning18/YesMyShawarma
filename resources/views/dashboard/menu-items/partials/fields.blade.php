@@ -89,6 +89,22 @@
         </div>
     @endmodule
 
+    {{-- Serial numbers and warranty (R9). --}}
+    @module('serials')
+        <div class="border-t border-gray-100 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="flex items-start gap-2 text-sm">
+                <input type="hidden" name="tracks_serials" value="0">
+                <input type="checkbox" name="tracks_serials" value="1" @checked(old('tracks_serials', $menuItem?->tracks_serials)) class="mt-0.5 rounded border-gray-300">
+                <span>{{ __('Has serial numbers (IMEI)') }}<span class="block text-xs text-gray-500">{{ __('Each unit\'s serial is scanned when it arrives and when it\'s sold.') }}</span></span>
+            </label>
+            <div>
+                <x-input-label for="warranty_months" :value="__('Warranty (months, optional)')" />
+                <x-text-input id="warranty_months" name="warranty_months" type="number" min="0" max="120" class="mt-1 w-28" :value="$value('warranty_months')" />
+                <p class="text-xs text-gray-500 mt-1">{{ __('From the day it\'s sold; printed on the receipt.') }}</p>
+            </div>
+        </div>
+    @endmodule
+
     {{-- A pharmacy's medicine details (R5). --}}
     @pharmacy
         <div class="border-t border-gray-100 pt-4 space-y-4">
