@@ -15,6 +15,7 @@
             results: [],
             searching: false,
             scanError: null,
+            scanErrorCode: null,
             scanAdded: null,
             stockWarning: null,
             tillMessage: null,
@@ -108,8 +109,10 @@
             },
 
             async searchProducts() {
-                this.scanError = null;
                 const q = this.query.trim();
+                // A scanner's typing also starts a search, landing after the
+                // scan: keep a refused scan's message until the code changes.
+                if (q !== this.scanErrorCode) this.scanError = null;
                 if (!q) { this.results = []; return; }
                 this.searching = true;
                 try {
@@ -126,6 +129,7 @@
                 const code = this.query.trim();
                 if (!code) return;
                 this.scanError = null;
+                this.scanErrorCode = null;
                 try {
                     const payload = await this.tillRequest(urls.scan, 'POST', { code });
                     this.applyPayload(payload);
@@ -133,6 +137,7 @@
                 } catch (e) {
                     if (this.results.length === 1) return this.addProduct(this.results[0], null);
                     this.scanError = window.explainError(e);
+                    this.scanErrorCode = code;
                 }
             },
 

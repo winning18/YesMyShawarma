@@ -154,9 +154,9 @@ class DemoDataService
 
         $path = tempnam(sys_get_temp_dir(), 'demo').'.csv';
         $out = fopen($path, 'w');
-        fputcsv($out, $data['headings']);
+        fputcsv($out, $data['headings'], escape: '');
         foreach ($data[$type]['rows'] as $row) {
-            fputcsv($out, $row);
+            fputcsv($out, $row, escape: '');
         }
         fclose($out);
 

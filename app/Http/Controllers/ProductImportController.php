@@ -59,7 +59,7 @@ class ProductImportController extends Controller
         return response()->streamDownload(function () use ($import) {
             $out = fopen('php://output', 'w');
             foreach ($import->templateRows() as $row) {
-                fputcsv($out, $row);
+                fputcsv($out, $row, escape: '');
             }
             fclose($out);
         }, 'products-template.csv', ['Content-Type' => 'text/csv']);
