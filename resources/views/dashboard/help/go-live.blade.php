@@ -9,6 +9,16 @@
             @module('tax')
                 <li>{{ __('Tax rates confirmed with the owner\'s accountant, and whether prices include tax.') }}</li>
             @endmodule
+            @unlessrestaurant
+                <li>{{ __('Product list imported and checked: names, prices, barcodes, pack sizes.') }}</li>
+                <li>{{ __('Opening stock entered (received, or a stock count) at every branch.') }}</li>
+                @pharmacy
+                    <li>{{ __('Medicine classes checked with the pharmacist, and stock on hand received with batch numbers and expiry dates.') }}</li>
+                    <li>{{ __('NHIS and insurers added with their price lists, if the pharmacy takes them.') }}</li>
+                @endpharmacy
+                @module('serials')<li>{{ __('Serials added for every phone already on the shelf.') }}</li>@endmodule
+                <li>{{ __('Managers have a PIN: they approve price changes, returns and medicines at the till.') }}</li>
+            @endrestaurant
             <li>{{ __('Every staff member added with the right role and branch; till staff have a PIN.') }}</li>
             <li>{{ __('The owner has signed in and set their own password.') }}</li>
         </ul>
@@ -35,6 +45,10 @@
             <li>{{ __('Receipt and kitchen printers added; a test page prints on each.') }}</li>
             <li>{{ __('Print agent installed on the branch PC and showing as connected.') }}</li>
             <li>{{ __('The cash drawer opens with a cash sale (if there is one).') }}</li>
+            @unlessrestaurant
+                <li>{{ __('The barcode scanner adds a product at the till, and a receipt\'s barcode finds the sale under Return.') }}</li>
+                @module('weighed_items')<li>{{ __('A label from the scale scans in with the right weight and price.') }}</li>@endmodule
+            @endrestaurant
             <li>{{ __('Internet at the branch checked; a mobile data hotspot ready as backup.') }}</li>
         </ul>
     </section>

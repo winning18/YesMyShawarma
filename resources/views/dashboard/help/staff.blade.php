@@ -22,9 +22,20 @@
         <h3>{{ __('3. Take an order') }}</h3>
         <ol>
             <li>{{ __('Open') }} <b>{{ __('POS') }}</b>.</li>
+            @restaurant
             <li>{{ __('Tap each item. If it has choices (size, sauce, extras), pick them, set the') }} <b>{{ __('Qty') }}</b>, {{ __('then tap') }} <b>{{ __('Add') }}</b>.</li>
+            @else
+            <li>{{ __('Scan the barcode, or type the name or product code in the box at the top. Set how many, then tap the product (or its pack, e.g. Box of 100).') }}</li>
+            @module('variants')<li>{{ __('Sizes and colours: tap the right one; each shows how many are in stock.') }}</li>@endmodule
+            @module('weighed_items')<li>{{ __('Sold by weight: scan the scale\'s label, or type the weight in kg.') }}</li>@endmodule
+            @module('serials')<li>{{ __('Phones and electronics: scan the serial or IMEI on the unit itself, not the box barcode.') }}</li>@endmodule
+            <li>{{ __('If the till says stock shows less than you\'re selling, sell it anyway and tell a manager: the count needs checking.') }}</li>
+            @endrestaurant
             <li>{{ __('Check the list and the') }} <b>{{ __('Total') }}</b>. {{ __('Tap') }} <b>{{ __('Remove') }}</b> {{ __('to take something off.') }}</li>
             <li>{{ __('Choose how the customer pays:') }} <b>{{ __('Cash') }}</b>@module('bolt_food'), <b>{{ __('Momo') }}</b> {{ __('or') }} <b>{{ __('Bolt Food') }}</b>@else {{ __('or') }} <b>{{ __('Momo') }}</b>@endmodule.</li>
+            @module('customer_credit')
+                <li>{{ __('A customer with an account:') }} <b>{{ __('On account') }}</b>{{ __(', then find their account. If it goes over their limit, a manager types their Staff ID and PIN. To take a payment on an account, tap') }} <b>{{ __('Take an account payment') }}</b>.</li>
+            @endmodule
             <li>{{ __('For Momo, type the transaction ID from the customer\'s confirmation SMS. If it hasn\'t come yet, tap') }} <b>{{ __('Skip') }}</b> {{ __('and add it later on the order.') }}</li>
             @module('delivery')
                 <li>{{ __('For a delivery, choose') }} <b>{{ __('Delivery') }}</b> {{ __('and fill in the area and a landmark. The delivery fee is set when the rider arrives.') }}</li>
@@ -39,6 +50,32 @@
             <p class="tip">{{ __('If the business charges VAT and levies, the POS shows them in the total. You don\'t work anything out yourself.') }}</p>
         @endmodule
     </section>
+
+    {{-- A pharmacy's and shop's till (R3 to R9). --}}
+    @unlessrestaurant
+    <section>
+        <h3>{{ __('At the till: hold, return, change a price') }}</h3>
+        <ul>
+            <li><b>{{ __('Hold sale') }}</b>: {{ __('park the sale (e.g. the customer went to get money) and serve the next person. Any cashier can') }} <b>{{ __('Recall') }}</b> {{ __('it from') }} <b>{{ __('Held sales') }}</b>. {{ __('Held sales are cleared when the till closes.') }}</li>
+            <li><b>{{ __('Return') }}</b>: {{ __('scan the barcode on the receipt (or type its number), choose what came back and why, tick') }} <b>{{ __('Damaged') }}</b> {{ __('for anything that can\'t be sold again, and a manager approves with their Staff ID and PIN. Give back what the screen says.') }}</li>
+            <li><b>{{ __('Change price') }}</b>: {{ __('on a line, with a manager\'s Staff ID and PIN. The receipt keeps both prices.') }}</li>
+            @module('serials')<li><b>{{ __('Warranty look-up') }}</b>: {{ __('scan a serial to see when it was sold and if it\'s still under warranty.') }}</li>@endmodule
+        </ul>
+    </section>
+    @endrestaurant
+
+    @pharmacy
+    <section>
+        <h3>{{ __('Medicines') }}</h3>
+        <ul>
+            <li>{{ __('A pharmacy medicine, prescription-only or controlled drug turns the box red. Tap') }} <b>{{ __('Approve') }}</b>: {{ __('for prescription-only and controlled, record the patient, the prescriber and the date on the prescription; then a manager types their Staff ID and PIN.') }}</li>
+            <li>{{ __('Expired stock can\'t be sold. If the till says so, tell a manager: it\'s written off under Stock, Expiry.') }}</li>
+            @if (app(\App\Services\Pos\PosPayerService::class)->applies() && \App\Models\Payer::where('is_active', true)->exists())
+                <li><b>{{ __('Bill to NHIS / insurance') }}</b>: {{ __('choose the scheme, type the member\'s name and number (and the CCC for NHIS). The till shows what the scheme pays and what the patient pays now.') }}</li>
+            @endif
+        </ul>
+    </section>
+    @endpharmacy
 
     @restaurant
     <section>

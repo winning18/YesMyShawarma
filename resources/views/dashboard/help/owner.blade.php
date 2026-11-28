@@ -23,6 +23,16 @@
             <li><b>{{ __('Menu Editor') }}</b>: {{ __('each item\'s name, price, picture and modifiers.') }}</li>
             <li><b>{{ __('Item availability') }}</b>: {{ __('switch an item off at a branch when it runs out, and back on later.') }}</li>
         </ol>
+        @unlessrestaurant
+            <ul>
+                <li><b>{{ __('Import') }}</b> {{ __('(on Products): add or update your whole list from a spreadsheet. Download the template, fill it in, upload. Nothing is saved until every row is right.') }}</li>
+                <li>{{ __('Each product: a product code (made for you if blank), its barcode (scan it into the field), what it\'s sold by, its cost price, and pack sizes with their own price and barcode.') }}</li>
+                @module('variants')<li><b>{{ __('Sizes and colours') }}</b>: {{ __('on a product, list its sizes and colours; each one gets its own price, barcode and stock.') }}</li>@endmodule
+                @module('weighed_items')<li><b>{{ __('Sold by weight') }}</b>: {{ __('the price is per kg; give it the code it has on your label scale, and set what the labels carry under Settings.') }}</li>@endmodule
+                @module('serials')<li><b>{{ __('Has serial numbers') }}</b>: {{ __('phones and electronics; set the warranty in months. Units already on the shelf: add their serials on Stock levels, Serials.') }}</li>@endmodule
+                @pharmacy<li>{{ __('Medicines: set the medicine class (OTC, Pharmacy medicine, Prescription only, Controlled), generic name, strength, form and FDA number.') }}</li>@endpharmacy
+            </ul>
+        @endrestaurant
         <p class="tip">{{ __('Prices are in cedis. If you charge tax, decide first whether your prices include it (see Tax below).') }}</p>
     </section>
 
@@ -56,6 +66,39 @@
             <li>{{ __('Pick each counter\'s receipt printer on the Counters page.') }}</li>
         </ol>
     </section>
+
+    @unlessrestaurant
+        <section>
+            <h3>{{ __('Stock') }}</h3>
+            <ul>
+                <li><b>{{ __('Receive stock') }}</b>: {{ __('when a delivery comes, add what arrived and what it cost. With a purchase order, receive it from Purchase orders (in parts if it comes in parts). The latest cost becomes the cost price.') }}</li>
+                <li><b>{{ __('Stock levels') }}</b>: {{ __('what each branch has, and the level to warn you at by SMS.') }}</li>
+                <li><b>{{ __('Stock counts') }}</b>: {{ __('count the shelf and enter it; stock is put right when you finish.') }}</li>
+                <li><b>{{ __('Transfers') }}</b>: {{ __('send stock to another branch; it arrives when they confirm.') }}</li>
+                <li><b>{{ __('Stock reports') }}</b>: {{ __('profit by product, the value of your stock, and what isn\'t selling.') }}</li>
+                @pharmacy
+                    <li>{{ __('Medicines are received with their batch number and expiry date, and the soonest to expire is sold first.') }} <b>{{ __('Expiry') }}</b> {{ __('shows what\'s due to expire (you get a text every Monday);') }} <b>{{ __('Controlled drugs register') }}</b> {{ __('prints the register.') }}</li>
+                @endpharmacy
+                <li>{{ __('Managers handle stock at their branch, as well as you.') }}</li>
+            </ul>
+            <p>{{ __('Settings: how many days after a sale items can be returned (0 for no returns at the till).') }}</p>
+        </section>
+    @endrestaurant
+
+    @pharmacy
+        <section>
+            <h3>{{ __('NHIS and insurance') }}</h3>
+            <p><b>{{ __('Claims') }}</b> → <b>{{ __('Schemes and prices') }}</b>: {{ __('add NHIS and each insurer you take (with any co-pay), and import each one\'s price list. Only items with a scheme price are covered.') }}</p>
+            <p><b>{{ __('Claims') }}</b>: {{ __('each sale billed to a scheme is a claim. Export a scheme\'s month to submit, mark them submitted, then record payments or rejections. The top shows what each scheme still owes.') }}</p>
+        </section>
+    @endpharmacy
+
+    @module('customer_credit')
+        <section>
+            <h3>{{ __('Customer credit') }}</h3>
+            <p><b>{{ __('Customer credit') }}</b> → <b>{{ __('Open an account') }}</b>: {{ __('for a regular customer or company, with a credit limit. Staff sell On account at the till; you see who owes what and how long, print statements, and record bank or cheque payments.') }}</p>
+        </section>
+    @endmodule
 
     @module('tax')
         <section>
