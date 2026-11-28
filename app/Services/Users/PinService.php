@@ -5,6 +5,7 @@ namespace App\Services\Users;
 use App\Models\Terminal;
 use App\Models\User;
 use App\Services\Branches\BranchContext;
+use App\Services\Modules\ModuleService;
 use App\Services\Settings\BusinessType;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -36,7 +37,8 @@ class PinService
     /** A manager's PIN approves price changes and returns (pharmacies and shops). */
     public function approvesAtTheTill(User $user): bool
     {
-        return ! app(BusinessType::class)->isRestaurant()
+        // Any business with Customer credit too: a manager approves going over a limit (R10).
+        return (! app(BusinessType::class)->isRestaurant() || app(ModuleService::class)->enabled(ModuleService::CUSTOMER_CREDIT))
             && collect(['owner', 'general_manager', 'manager'])->contains(fn (string $role) => $this->context->hasRoleAtAnyBranch($user, $role));
     }
 

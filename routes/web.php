@@ -11,6 +11,8 @@ use App\Http\Controllers\CategoryManagementController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CounterController;
+use App\Http\Controllers\Credit\CreditAccountController;
+use App\Http\Controllers\Credit\CreditTillController;
 use App\Http\Controllers\Customer\Account\AddressesController as AccountAddressesController;
 use App\Http\Controllers\Customer\Account\DetailsController as AccountDetailsController;
 use App\Http\Controllers\Customer\Account\OrdersController as AccountOrdersController;
@@ -520,6 +522,20 @@ Route::middleware(['auth', 'verified', 'branch', 'password.change_required', 'st
         Route::post('/batches/{batch}/write-off', [PharmacyController::class, 'writeOff'])->name('batches.write-off');
         Route::get('/register', [PharmacyController::class, 'register'])->name('register');
         Route::get('/prescriptions/{prescription}/photo', [PharmacyController::class, 'photo'])->name('prescriptions.photo');
+    });
+
+    // Customer credit (R10): any business with the module.
+    Route::middleware('module:customer_credit')->group(function () {
+        Route::get('/dashboard/pos/credit-accounts', [CreditTillController::class, 'accounts'])->name('dashboard.pos.credit-accounts');
+        Route::post('/dashboard/pos/credit-payments', [CreditTillController::class, 'payment'])->middleware('throttle:30,1')->name('dashboard.pos.credit-payments');
+        Route::get('/dashboard/credit', [CreditAccountController::class, 'index'])->name('dashboard.credit.index');
+        Route::get('/dashboard/credit/create', [CreditAccountController::class, 'create'])->name('dashboard.credit.create');
+        Route::post('/dashboard/credit', [CreditAccountController::class, 'store'])->name('dashboard.credit.store');
+        Route::get('/dashboard/credit/{account}', [CreditAccountController::class, 'show'])->name('dashboard.credit.show');
+        Route::put('/dashboard/credit/{account}', [CreditAccountController::class, 'update'])->name('dashboard.credit.update');
+        Route::post('/dashboard/credit/{account}/payments', [CreditAccountController::class, 'payment'])->name('dashboard.credit.payment');
+        Route::post('/dashboard/credit/{account}/adjustments', [CreditAccountController::class, 'adjust'])->name('dashboard.credit.adjust');
+        Route::post('/dashboard/credit/{account}/sms', [CreditAccountController::class, 'sendStatement'])->middleware('throttle:10,1')->name('dashboard.credit.sms');
     });
 
     // A pharmacy's NHIS and insurance (R6): schemes, their prices, and claims.

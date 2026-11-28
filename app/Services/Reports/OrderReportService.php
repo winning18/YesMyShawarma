@@ -8,6 +8,7 @@ use App\Models\PromotionRedemption;
 use App\Models\Refund;
 use App\Models\Scopes\BranchScope;
 use App\Models\Shift;
+use App\Services\Credit\CreditService;
 use App\Services\Delivery\RiderCashupService;
 use App\Services\Tax\TaxService;
 use Carbon\CarbonPeriod;
@@ -141,9 +142,10 @@ class OrderReportService
 
         $salesValue = fn (Order $order) => $taxService->netFood($order, $tax);
         $tillValue = fn (Order $order) => $taxService->grossFood($order, $tax);
-        $tillRefunded = fn (Refund $refund) => $refund->order
-            ? min((int) $refund->amount, max(0, $tillValue($refund->order)))
-            : (int) $refund->amount;
+        // A return of an account sale goes back on the account, not out of a till (R10).
+        $tillRefunded = fn (Refund $refund) => $refund->order && $refund->order->payment_method === Order::ON_ACCOUNT
+            ? 0
+            : ($refund->order ? min((int) $refund->amount, max(0, $tillValue($refund->order))) : (int) $refund->amount);
         $salesRefunded = function (Refund $refund) use ($tillRefunded, $tillValue, $salesValue) {
             $refunded = $tillRefunded($refund);
             $gross = $refund->order ? $tillValue($refund->order) : 0;
@@ -154,7 +156,9 @@ class OrderReportService
         $grossRevenueTotal = (int) $revenueOrders->sum($salesValue);
         // A pharmacy's NHIS or insurance share is owed, not in the till (R6);
         // it's still a sale, so revenue keeps it.
-        $tillTotal = (int) $revenueOrders->sum($tillValue) - (int) $revenueOrders->sum('claim_total');
+        $tillTotal = (int) $revenueOrders->sum($tillValue) - (int) $revenueOrders->sum('claim_total')
+            // A sale on a customer's account (R10): owed by the account, not in the till.
+            - (int) $revenueOrders->where('payment_method', Order::ON_ACCOUNT)->sum(fn (Order $o) => $tillValue($o) - (int) $o->claim_total);
 
         $refundTotal = (int) $refunds->sum('amount');
         $salesRefundedTotal = (int) $refunds->sum($salesRefunded);
@@ -189,7 +193,9 @@ class OrderReportService
     public function tillSales(Shift $shift): int
     {
         return $this->financialSummary($shift->started_at, now(), shiftId: $shift->id)['till_total']
-            + app(RiderCashupService::class)->tillAdjustment($shift, $this->ordersInRange($shift->started_at, now(), shiftId: $shift->id));
+            + app(RiderCashupService::class)->tillAdjustment($shift, $this->ordersInRange($shift->started_at, now(), shiftId: $shift->id))
+            // Account payments taken at this till (R10).
+            + app(CreditService::class)->tillPayments($shift);
     }
 
     /**
@@ -200,7 +206,8 @@ class OrderReportService
     public function sharedTillSales(Shift $shift): int
     {
         return $this->financialSummary($shift->started_at, now())['till_total']
-            + app(RiderCashupService::class)->tillAdjustment($shift, $this->ordersInRange($shift->started_at, now()));
+            + app(RiderCashupService::class)->tillAdjustment($shift, $this->ordersInRange($shift->started_at, now()))
+            + app(CreditService::class)->tillPayments($shift);
     }
 
     /**
@@ -235,12 +242,12 @@ class OrderReportService
                 ->where(fn ($q) => $q
                     ->where(fn ($q) => $q->whereNull('shift_id')->whereIn('order_id', $tillOrders()))
                     ->orWhere(fn ($q) => $q->where('shift_id', $shiftId)->whereIn('order_id', $anyOrder())))
-                ->with(['order' => fn ($q) => $q->withoutGlobalScope(BranchScope::class)->select('id', 'subtotal', 'discount_total', 'tax_total', 'total', 'delivery_fee')])
+                ->with(['order' => fn ($q) => $q->withoutGlobalScope(BranchScope::class)->select('id', 'subtotal', 'discount_total', 'tax_total', 'total', 'delivery_fee', 'payment_method')])
                 ->get();
         }
 
         $query = Refund::where('status', Refund::STATUS_COMPLETED)
-            ->with(['order' => fn ($q) => $q->withoutGlobalScope(BranchScope::class)->select('id', 'subtotal', 'discount_total', 'tax_total', 'total', 'delivery_fee')])
+            ->with(['order' => fn ($q) => $q->withoutGlobalScope(BranchScope::class)->select('id', 'subtotal', 'discount_total', 'tax_total', 'total', 'delivery_fee', 'payment_method')])
             ->whereBetween('completed_at', [$from, $to])
             ->when(
                 $channel || $paymentMethod,

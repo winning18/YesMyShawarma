@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exceptions\OrderPlacementException;
 use App\Models\Category;
 use App\Models\ComplimentaryOrder;
+use App\Models\CreditAccount;
 use App\Models\DeliveryArea;
 use App\Models\DiningTable;
 use App\Models\Order;
@@ -31,6 +32,7 @@ use App\Services\Shifts\CounterService;
 use App\Services\Shifts\ShiftService;
 use App\Services\Tables\TableTabService;
 use App\Services\Tax\TaxService;
+use App\Services\Users\PinService;
 use App\Support\CustomerUrl;
 use Closure;
 use Illuminate\Http\JsonResponse;
@@ -290,7 +292,12 @@ class PosController extends Controller
                 'momo' => true,
                 Order::BOLT_FOOD => $modules->enabled(ModuleService::BOLT_FOOD),
                 Order::COMPLIMENTARY => $modules->enabled(ModuleService::FREEBIES),
+                Order::ON_ACCOUNT => $modules->enabled(ModuleService::CUSTOMER_CREDIT),
             ])))],
+            // On account (R10): the customer's account, and a manager's PIN when it goes over the limit.
+            'credit_account_id' => ['required_if:payment_method,'.Order::ON_ACCOUNT, 'nullable', 'integer', 'exists:credit_accounts,id'],
+            'credit_staff_code' => ['nullable', 'string', 'max:20'],
+            'credit_pin' => ['nullable', 'digits_between:4,6'],
             // WhatsApp group: GH₵10 off the food, paid by cash or MoMo.
             'source' => [
                 'nullable', Rule::in($modules->enabled(ModuleService::WHATSAPP_REWARD) ? [Order::SOURCE_WHATSAPP] : []),
@@ -390,7 +397,17 @@ class PosController extends Controller
             : null;
 
         $customerPhone = ! empty($validated['phone']) ? $customers->normalizeGhanaPhone($validated['phone']) : null;
-        $customerName = $validated['name'] ?? null;
+
+        // On account (R10): the sale is the account holder's; a manager's PIN, if given, approves going over the limit.
+        $creditAccount = $validated['payment_method'] === Order::ON_ACCOUNT ? CreditAccount::with('customer')->find($validated['credit_account_id']) : null;
+        $creditApprovedBy = null;
+        if ($creditAccount) {
+            $customerPhone = $creditAccount->customer->phone;
+            if (filled($validated['credit_staff_code'] ?? null)) {
+                $creditApprovedBy = app(PinService::class)->approver($validated['credit_staff_code'], (string) ($validated['credit_pin'] ?? ''), $branch->id)->id;
+            }
+        }
+        $customerName = $creditAccount ? $creditAccount->customer->name : ($validated['name'] ?? null);
         // A table keeps its customer (2026-11-20): new details are saved on its bill; none given, the bill's are used.
         if ($tab) {
             if ($customerPhone || filled($customerName)) {
@@ -431,6 +448,8 @@ class PosController extends Controller
                 // A round: recorded as cash until the bill is settled (TableTabService::settle()).
                 tableTabId: $tab?->id,
                 payer: app(PosPayerService::class)->data(),
+                creditAccountId: $creditAccount?->id,
+                creditApprovedBy: $creditApprovedBy,
             ));
         } catch (OrderPlacementException $e) {
             // A bill opened just now for this round, with nothing on it, goes again.

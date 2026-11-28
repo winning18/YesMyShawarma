@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Refund;
 use App\Models\Scopes\BranchScope;
 use App\Models\User;
+use App\Services\Credit\CreditService;
 use App\Services\Notifications\CustomerOrderNotifier;
 use App\Services\Payments\PaystackClient;
 use Illuminate\Support\Facades\DB;
@@ -215,6 +216,9 @@ class RefundService
             $this->logEvent($order, $actorType, $actor->id, $shiftId, [
                 'action' => 'refund_completed', 'refund_id' => $refund->id, 'amount' => $refund->amount,
             ]);
+
+            // A sale on a customer's account (R10): the refund comes off the balance.
+            app(CreditService::class)->refund($refund, $actor);
 
             return $refund->fresh();
         });

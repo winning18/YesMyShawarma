@@ -278,7 +278,9 @@ class RetailPosController extends Controller
         return response()->json([
             'amount' => $refund->amount,
             'method' => $order->payment_method,
-            'message' => __('Return done: give back :amount (:method).', ['amount' => 'GH₵'.number_format($refund->amount / 100, 2), 'method' => $order->payment_method === 'cash' ? __('cash from the till') : __('by MoMo')]),
+            'message' => $order->payment_method === Order::ON_ACCOUNT
+                ? __('Return done: :amount taken off the customer\'s account.', ['amount' => 'GH₵'.number_format($refund->amount / 100, 2)])
+                : __('Return done: give back :amount (:method).', ['amount' => 'GH₵'.number_format($refund->amount / 100, 2), 'method' => $order->payment_method === 'cash' ? __('cash from the till') : __('by MoMo')]),
         ]);
     }
 }

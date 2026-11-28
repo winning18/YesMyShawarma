@@ -253,7 +253,8 @@
                         quantities: this.returnQuantities, damaged: this.returnDamaged, reason: this.returnReason, ...this.approval,
                     });
                     this.returnOpen = false;
-                    this.returnCredit = result.amount;
+                    // An account sale's return goes on the account: nothing to give back (R10).
+                    this.returnCredit = result.method === 'account' ? 0 : result.amount;
                     this.tillMessage = result.message;
                 } catch (e) {
                     this.tillError = window.explainError(e);

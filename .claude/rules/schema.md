@@ -322,6 +322,30 @@ serial_numbers  id, menu_item_id, branch_id, serial varchar(60) unique, status (
 - Warranty look-up (Warranty look-up page, anyone at the counter): a serial's sale, customer and
   warranty, any branch.
 
+### Customer credit (plan step R10, owner-approved 2026-11-28; the `customer_credit` module, any business)
+
+```
+credit_accounts  id, customer_id unique, account_name nullable, credit_limit, balance (owed, signed),
+                 is_active, notes, created_by, timestamps   -- shared by every branch
+credit_entries   id, credit_account_id, branch_id, type (sale|payment|refund|adjustment), amount (signed:
+                 + owes more), order_id nullable, method (cash|momo|bank|cheque) nullable, shift_id
+                 nullable (the till that took a payment), reference, recorded_by, note, created_at
+orders.payment_method  + 'account' (Order::ON_ACCOUNT): manually settled, payment_status paid
+```
+
+- `CreditService`: `balance` changes only through an entry (locked), like stock. The owner and
+  managers open accounts (by normalised phone; one per customer) and set limits (`orders.refund`).
+- **On account at the till**: the account holder is the order's customer; over the limit needs a
+  manager's Staff ID + PIN (owner) — `PinService::approvesAtTheTill()` gives managers an approval
+  PIN wherever this module is on, restaurants included. Checked in `OrderCreationService` against
+  the final total (less any NHIS/insurance share).
+- **Till cash** (`OrderReportService`): account sales are revenue but not till takings; payments
+  taken at a till (cash/MoMo, `shift_id`) are added to it (`tillPayments()`); back-office payments
+  (bank/cheque) touch no till. A refund of an account sale goes on the account
+  (`RefundService::complete()` → `CreditService::refund()`), never out of a till.
+- Statements (printable, or the balance by SMS with Customer SMS) and ageing (payments clear the
+  oldest sales first: 0–30, 31–60, 61–90, over 90 days).
+
 ## Customers
 
 ```

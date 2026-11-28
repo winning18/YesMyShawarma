@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\Setting;
 use App\Models\Terminal;
 use App\Models\User;
+use App\Services\Modules\ModuleService;
 use App\Services\Settings\BusinessProfile;
 use App\Services\Shifts\CounterService;
 use App\Services\Users\PinService;
@@ -118,8 +119,20 @@ class PinSignInTest extends TestCase
 
         $this->onCounter()->post(route('login.pin'), ['staff_code' => $manager->staff_code, 'pin' => '4821'])->assertSessionHasErrors('staff_code');
         $this->assertGuest();
-        $this->actingAs($this->makeUser('owner'))->withSession(['current_branch_id' => $this->branch->id])
+        $owner = $this->makeUser('owner');
+
+        // A restaurant without Customer credit: a manager has no PIN at all.
+        app(ModuleService::class)->set(ModuleService::CUSTOMER_CREDIT, false);
+        $this->actingAs($owner)->withSession(['current_branch_id' => $this->branch->id])
             ->put(route('dashboard.users.pin.set', $manager), ['pin' => '1111', 'pin_confirmation' => '1111'])->assertStatus(422);
+
+        // With it (R10, 2026-11-28): an approval PIN for going over a credit limit, never a sign-in.
+        app(ModuleService::class)->set(ModuleService::CUSTOMER_CREDIT, true);
+        $this->actingAs($owner)->withSession(['current_branch_id' => $this->branch->id])
+            ->put(route('dashboard.users.pin.set', $manager), ['pin' => '1111', 'pin_confirmation' => '1111'])->assertRedirect();
+        auth()->logout();
+        $this->onCounter()->post(route('login.pin'), ['staff_code' => $manager->staff_code, 'pin' => '1111'])->assertSessionHasErrors('staff_code');
+        $this->assertGuest();
     }
 
     public function test_five_wrong_pins_lock_the_staff_id_for_fifteen_minutes(): void

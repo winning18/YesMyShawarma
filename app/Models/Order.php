@@ -55,7 +55,10 @@ class Order extends Model
      *
      * @var list<string>
      */
-    public const MANUALLY_SETTLED_PAYMENT_METHODS = ['cash', 'momo', 'bolt_food', self::COMPLIMENTARY];
+    public const MANUALLY_SETTLED_PAYMENT_METHODS = ['cash', 'momo', 'bolt_food', self::COMPLIMENTARY, self::ON_ACCOUNT];
+
+    /** A sale on a customer's credit account (R10): a sale, but no money in the till. */
+    public const ON_ACCOUNT = 'account';
 
     public const BOLT_FOOD = 'bolt_food';
 

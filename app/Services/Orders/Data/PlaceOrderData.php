@@ -59,5 +59,8 @@ final class PlaceOrderData
         public readonly ?int $tableTabId = null,
         // A pharmacy sale billed to NHIS or an insurer (R6).
         public readonly ?PayerData $payer = null,
+        // A sale on a customer's credit account (R10), and the manager who approved going over its limit.
+        public readonly ?int $creditAccountId = null,
+        public readonly ?int $creditApprovedBy = null,
     ) {}
 }

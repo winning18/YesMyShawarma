@@ -306,6 +306,15 @@
     deduction" section), so staff/manager/general_manager have no stock
     screen of their own left to reach at all.
 --}}
+{{-- Customer credit (R10): the owner and managers. --}}
+@module('customer_credit')
+@can('orders.refund')
+    <x-sidebar-link :href="route('dashboard.credit.index')" :active="request()->routeIs('dashboard.credit.*')">
+        {{ __('Customer credit') }}
+    </x-sidebar-link>
+@endcan
+@endmodule
+
 {{-- Warranty look-up (R9): anyone at the counter. --}}
 @module('serials')
 @can('orders.create')

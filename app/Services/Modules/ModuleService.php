@@ -64,6 +64,9 @@ class ModuleService
     /** Serial numbers and warranty (R9): shops and pharmacies only. */
     public const SERIALS = 'serials';
 
+    /** Customer credit accounts (R10): any business. */
+    public const CUSTOMER_CREDIT = 'customer_credit';
+
     /**
      * label/description: shown on the Modules page. requires: modules
      * that must be on for this one to work. ready: false while its switch
@@ -89,6 +92,7 @@ class ModuleService
         self::VARIANTS => ['label' => 'Variants (sizes and colours)', 'description' => 'Products that come in sizes or colours, each with its own barcode, price and stock; a picker on the website.', 'requires' => [], 'ready' => true],
         self::WEIGHED_ITEMS => ['label' => 'Weighed items', 'description' => 'Products sold by weight at a price per kg; scale barcode labels read at the till; fixed weights on the website.', 'requires' => [], 'ready' => true],
         self::SERIALS => ['label' => 'Serial numbers and warranty', 'description' => 'Phones and electronics: each unit\'s serial or IMEI from receiving to sale, warranty on the receipt, warranty look-up.', 'requires' => [], 'ready' => true],
+        self::CUSTOMER_CREDIT => ['label' => 'Customer credit', 'description' => 'Accounts for regular customers and companies: sell on account up to a limit, take payments, statements and who owes what.', 'requires' => [], 'ready' => true],
         self::TAX => ['label' => 'VAT and levies', 'description' => 'Charge VAT, NHIL, GETFund or other levies on sales, shown on receipts, with a tax report for filing.', 'requires' => [], 'ready' => true],
     ];
 

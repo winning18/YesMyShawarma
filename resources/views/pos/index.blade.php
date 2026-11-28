@@ -168,7 +168,17 @@
                             <input type="radio" x-model="paymentMethod" value="complimentary" @change="whatsapp = false"> {{ __('Freebie') }}
                         </label>
                         @endmodule
+                        {{-- On a customer's credit account (R10). --}}
+                        @module('customer_credit')
+                        <label class="flex items-center gap-1.5">
+                            <input type="radio" x-model="paymentMethod" value="account" @change="whatsapp = false"> {{ __('On account') }}
+                        </label>
+                        @endmodule
                     </div>
+                    @module('customer_credit')
+                        @include('pos.partials.credit')
+                        @include('pos.partials.credit-payment')
+                    @endmodule
                     @module('bolt_food')
                     <p class="text-xs text-gray-500 mt-1" x-show="paymentMethod === 'bolt_food'">
                         {{ __('For an order placed through Bolt Food and brought here to prepare — not counted as this till\'s sales.') }}
@@ -531,10 +541,14 @@
     @unlessrestaurant
         @include('pos.partials.retail-script')
     @endrestaurant
+    @module('customer_credit')
+        @include('pos.partials.credit-script')
+    @endmodule
     <script>
         function posTerminal() {
             return {
                 @unlessrestaurant ...retailTillState(), @endrestaurant
+                @module('customer_credit') ...creditTillState(), @endmodule
                 lines: @json($cart['lines']),
                 subtotal: {{ $cart['subtotal'] }},
                 discount: {{ $cart['discount'] }},
@@ -951,6 +965,7 @@
                                 landmark: this.landmark,
                                 ghanapost_code: this.ghanapostCode,
                                 payment_method: this.paymentMethod,
+                                ...(this.paymentMethod === 'account' ? { credit_account_id: this.creditAccount?.id, credit_staff_code: this.creditOverLimit() ? this.creditStaffCode : null, credit_pin: this.creditOverLimit() ? this.creditPin : null } : {}),
                                 payment_reference: this.paymentMethod === 'momo' ? this.paymentReference : null,
                                 delivery_fee_paid_by: this.asksFeePayer() ? this.deliveryFeePaidBy : null,
                                 instructions: this.instructions,
@@ -1014,6 +1029,12 @@
                         if (!this.freebieReason.trim()) return @js(__('Say why the freebie is being given.'));
                     }
 
+                    // On account (R10): an account chosen, and a manager's PIN when over the limit.
+                    if (this.paymentMethod === 'account') {
+                        if (!this.creditAccount) return @js(__('Choose the customer\'s account.'));
+                        if (this.creditOverLimit() && (!this.creditStaffCode || !this.creditPin)) return @js(__('This goes over their credit limit: a manager types their Staff ID and PIN.'));
+                    }
+
                     if (this.fulfilmentType === 'delivery') {
                         if (!this.areaId) return '{{ __('Delivery area is required.') }}';
                         if (this.areaId === 'other' && !this.areaOther.trim()) return '{{ __('Area name is required.') }}';
@@ -1028,6 +1049,7 @@
                     this.lines = [];
                     if ('pharmacy' in this) this.pharmacy = null;
                     if ('payer' in this) this.payer = null;
+                    if ('creditAccount' in this) { this.creditAccount = null; this.creditStaffCode = ''; this.creditPin = ''; }
                     this.subtotal = 0;
                     this.phone = phoneField('');
                     this.name = '';

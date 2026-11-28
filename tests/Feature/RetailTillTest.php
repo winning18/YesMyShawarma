@@ -14,6 +14,7 @@ use App\Models\Shift;
 use App\Models\Terminal;
 use App\Models\User;
 use App\Services\Menu\ProductCatalogService;
+use App\Services\Modules\ModuleService;
 use App\Services\Printing\EscPosRenderer;
 use App\Services\Printing\ReceiptService;
 use App\Services\Reports\OrderReportService;
@@ -231,6 +232,8 @@ class RetailTillTest extends TestCase
         $this->till()->getJson(route('dashboard.pos.products', ['q' => 'para']))->assertNotFound();
         $this->till()->postJson(route('dashboard.pos.scan'), ['code' => 'PARA500'])->assertNotFound();
         $this->till()->get(route('dashboard.pos.index'))->assertOk()->assertDontSee('Scan a barcode')->assertDontSee('Hold sale');
+        // (Customer credit, R10, gives any business's managers an approval PIN; here it's off.)
+        app(ModuleService::class)->set(ModuleService::CUSTOMER_CREDIT, false);
         $this->assertFalse(app(PinService::class)->approvesAtTheTill($this->manager));
     }
 

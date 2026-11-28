@@ -5,12 +5,14 @@ namespace App\Services\Orders;
 use App\Events\OrderPlaced;
 use App\Exceptions\OrderPlacementException;
 use App\Models\Branch;
+use App\Models\CreditAccount;
 use App\Models\DeliveryArea;
 use App\Models\MenuItem;
 use App\Models\Order;
 use App\Models\Payer;
 use App\Models\Payment;
 use App\Models\User;
+use App\Services\Credit\CreditService;
 use App\Services\Customers\CustomerService;
 use App\Services\Delivery\DeliveryFeeCalculator;
 use App\Services\Freebies\FreebieService;
@@ -272,6 +274,16 @@ class OrderCreationService
             $total = $subtotal - $discountTotal + $deliveryFee + $tax['added'];
             $claimTotal = min($total, $schemeOwes);
 
+            // On account (R10): the customer's open account, within its limit unless a manager approved.
+            $creditAccount = null;
+            if ($data->paymentMethod === Order::ON_ACCOUNT) {
+                if (! app(CreditService::class)->enabled()) {
+                    throw OrderPlacementException::moduleOff(__('Customer credit'));
+                }
+                $creditAccount = CreditAccount::find($data->creditAccountId) ?? throw new OrderPlacementException(__('Choose the customer\'s account.'));
+                app(CreditService::class)->assertCanCharge($creditAccount, $total - $claimTotal, $data->creditApprovedBy);
+            }
+
             $manuallySettled = in_array($data->paymentMethod, Order::MANUALLY_SETTLED_PAYMENT_METHODS, true);
             $initialStatus = $manuallySettled ? 'paid' : 'pending_payment';
 
@@ -296,6 +308,8 @@ class OrderCreationService
                 // MoMo: paid with its transaction ID, or at once when the owner doesn't check IDs (2026-11-20).
                 $data->paymentMethod === 'momo' && ($data->paymentReference !== null || ! $this->settings->checksMomoTransactionId()) => 'paid',
                 $data->paymentMethod === 'bolt_food' => 'paid',
+                // On account (R10): settled by the account, paid later.
+                $data->paymentMethod === Order::ON_ACCOUNT => 'paid',
                 // A delivered freebie whose fee the rider collects is settled at the door, like cash.
                 $data->paymentMethod === Order::COMPLIMENTARY && $data->fulfilmentType === 'delivery' && ($data->deliveryFeePaidBy ?? 'rider_cash') === 'rider_cash' => 'pending',
                 $data->paymentMethod === Order::COMPLIMENTARY => 'paid',
@@ -381,6 +395,9 @@ class OrderCreationService
 
             if ($payer) {
                 app(ClaimService::class)->createFor($order, $payer, $data->payer, $created, $data->actorId);
+            }
+            if ($creditAccount) {
+                app(CreditService::class)->charge($order, $creditAccount, $total - $claimTotal, (int) $data->actorId, $data->creditApprovedBy);
             }
 
             if ($manuallySettled) {
