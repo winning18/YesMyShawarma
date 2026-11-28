@@ -10,6 +10,7 @@
  */
 import Alpine from 'alpinejs';
 import './form-feedback';
+import './password-reveal';
 
 window.Alpine = Alpine;
 

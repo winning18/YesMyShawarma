@@ -24,13 +24,14 @@
         @if ($branchId)
             <form
                 method="POST" action="{{ route('dashboard.working-hours.update') }}" class="bg-white shadow rounded-lg p-6 space-y-4"
-                x-data="{ error: null }"
+                x-data="{ error: null, copied: false }"
                 @submit="error = validateWorkingHours($event.target); if (error) $event.preventDefault();"
             >
                 @csrf
                 @method('PUT')
 
                 <div x-show="error" x-cloak class="rounded-md bg-red-50 text-red-700 text-sm px-4 py-2" x-text="error"></div>
+                <div x-show="copied && !error" x-cloak class="rounded-md bg-green-50 text-green-700 text-sm px-4 py-2">{{ __("Monday's hours copied to every day. Change any day that differs, then save.") }}</div>
                 @if ($isOwner)
                     <input type="hidden" name="branch" value="{{ $branchId }}">
                 @endif
@@ -71,8 +72,13 @@
                     @endforeach
                 </div>
 
-                <div class="pt-2">
+                <div class="pt-2 flex flex-wrap items-center gap-3">
                     <x-primary-button>{{ __('Save working hours') }}</x-primary-button>
+                    {{-- Owner, 2026-11-28: one tap to give every day Monday's hours; still saved with the button. --}}
+                    <button type="button" @click="error = copyMondayHours($el.form); copied = !error"
+                        class="px-3 py-2 border border-gray-300 rounded-md text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                        {{ __("Copy Monday's hours to every day") }}
+                    </button>
                 </div>
             </form>
         @else
@@ -95,6 +101,23 @@
                 if (closes.value <= opens.value) {
                     return `${row.dataset.dayLabel}: finish time must be after the start time.`;
                 }
+            }
+
+            return null;
+        }
+
+        // Monday's start and finish into every other day's boxes; saving
+        // is still the Save button. Monday blank: nothing to copy.
+        function copyMondayHours(form) {
+            const [monday, ...others] = form.querySelectorAll('[data-day-row]');
+            const [opens, closes] = monday.querySelectorAll('input[type=time]');
+            if (!opens.value || !closes.value) {
+                return @js(__("Set Monday's start and finish times first, then copy them."));
+            }
+            for (const row of others) {
+                const [o, c] = row.querySelectorAll('input[type=time]');
+                o.value = opens.value;
+                c.value = closes.value;
             }
 
             return null;

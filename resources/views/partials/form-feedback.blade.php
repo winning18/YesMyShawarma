@@ -18,6 +18,8 @@
         'unavailable' => __('The system is being updated. Wait a minute, then try again.'),
         'summaryOne' => __('1 thing needs fixing before this can be saved:'),
         'summaryMany' => __(':count things need fixing before this can be saved:'),
+        'showPassword' => __('Show password'),
+        'hidePassword' => __('Hide password'),
     ]);
     @if (isset($errors) && $errors->any())
         window.xposFormErrors = @js($errors->getBag('default')->toArray());

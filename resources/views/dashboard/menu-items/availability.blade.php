@@ -12,14 +12,15 @@
             <div class="rounded-md bg-green-50 text-green-700 text-sm px-4 py-2">{{ session('status') }}</div>
         @endif
 
+        <x-list-search :placeholder="__('Search by name')" :empty="__('No items match. Check the spelling, or search by category.')" class="space-y-8">
         @forelse ($categories as $group)
-            <section class="space-y-3">
+            <section class="space-y-3" data-search-group="{{ mb_strtolower($group['category']->name) }}">
                 <h3 class="font-semibold text-gray-800">{{ $group['category']->name }}</h3>
 
                 <div class="bg-white shadow rounded-lg divide-y divide-gray-100">
                     @foreach ($group['items'] as $row)
                         @php $item = $row['item']; $pivot = $row['pivot']; @endphp
-                        <div class="p-4 flex items-center justify-between gap-4">
+                        <div data-search="{{ mb_strtolower($item->name) }}" class="p-4 flex items-center justify-between gap-4">
                             <p class="text-gray-800">{{ $item->name }}</p>
 
                             <form method="POST" action="{{ route('dashboard.menu-items.toggle-availability', $item) }}">
@@ -36,5 +37,6 @@
         @empty
             <p class="text-sm text-gray-500">{{ __('No menu items yet.') }}</p>
         @endforelse
+        </x-list-search>
     </div>
 </x-app-layout>

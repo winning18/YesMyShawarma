@@ -29,7 +29,7 @@
     <div>
         <label for="password" class="block text-sm font-semibold">{{ __('Password') }}</label>
         <div class="relative" x-data="{ show: false }">
-            <input id="password" name="password" type="password" x-ref="passwordField" required autocomplete="current-password" class="{{ $field }} pr-12">
+            <input id="password" name="password" type="password" x-ref="passwordField" data-reveal="off" required autocomplete="current-password" class="{{ $field }} pr-12">
             <button
                 type="button"
                 @click="show = !show; $refs.passwordField.type = show ? 'text' : 'password'"
