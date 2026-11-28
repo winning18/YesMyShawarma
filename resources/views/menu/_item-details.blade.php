@@ -21,7 +21,19 @@
     <form method="POST" action="{{ route('cart.add') }}" class="space-y-3" @submit="submit($event)">
         @csrf
         <input type="hidden" name="branch_id" value="{{ $branch->id }}">
-        <input type="hidden" name="menu_item_id" value="{{ $item->id }}">
+        {{-- Sizes and colours (R7): the customer picks the variant; sold-out ones can't be picked. --}}
+        @if (($variants ?? collect())->isNotEmpty())
+            <div class="mb-4">
+                <label for="variant-{{ $item->id }}" class="block text-sm font-semibold mb-1">{{ implode(' / ', array_keys($item->variant_attributes ?? [])) }}</label>
+                <select id="variant-{{ $item->id }}" name="menu_item_id" required class="w-full rounded-md border-brand-gray-300">
+                    @foreach ($variants as $variant)
+                        <option value="{{ $variant->id }}" @disabled(! $variant->pivot->is_available)>{{ $variant->variantLabel() }} · GH₵{{ number_format($variant->base_price / 100, 2) }}{{ $variant->pivot->is_available ? '' : ' · '.__('sold out') }}</option>
+                    @endforeach
+                </select>
+            </div>
+        @else
+            <input type="hidden" name="menu_item_id" value="{{ $item->id }}">
+        @endif
 
         @foreach ($item->optionGroups as $optionGroup)
             <fieldset

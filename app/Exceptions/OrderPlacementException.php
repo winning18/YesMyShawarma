@@ -55,6 +55,12 @@ class OrderPlacementException extends Exception
         return new self(__('That scheme isn\'t taken any more. Choose another, or bill the patient.'));
     }
 
+    /** R7: a product with sizes or colours, added without choosing one. */
+    public static function chooseVariant(string $name): self
+    {
+        return new self(__('Choose which :name: its size or colour.', ['name' => $name]));
+    }
+
     public static function prescriptionNeeded(string $name): self
     {
         return new self(__(':name is sold only against a prescription. Visit us with it, and our pharmacist will help.', ['name' => $name]));

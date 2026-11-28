@@ -55,6 +55,11 @@ class BusinessType
         ModuleService::WHATSAPP_REWARD,
     ];
 
+    /** Modules only a pharmacy or shop can have (R7). */
+    public const RETAIL_ONLY_MODULES = [
+        ModuleService::VARIANTS,
+    ];
+
     private ?string $type = null;
 
     private ?string $wordingFor = null;
@@ -92,7 +97,9 @@ class BusinessType
 
     public static function typeAllowsModule(string $type, string $module): bool
     {
-        return $type === self::RESTAURANT || ! in_array($module, self::RESTAURANT_ONLY_MODULES, true);
+        return $type === self::RESTAURANT
+            ? ! in_array($module, self::RETAIL_ONLY_MODULES, true)
+            : ! in_array($module, self::RESTAURANT_ONLY_MODULES, true);
     }
 
     /**

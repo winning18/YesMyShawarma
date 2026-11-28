@@ -92,6 +92,7 @@ use App\Http\Controllers\TaxReportController;
 use App\Http\Controllers\TodayReportController;
 use App\Http\Controllers\TrackingController;
 use App\Http\Controllers\UserManagementController;
+use App\Http\Controllers\VariantController;
 use App\Http\Controllers\WebsiteThemeController;
 use App\Http\Controllers\WeeklyReportController;
 use App\Http\Controllers\WorkingHoursController;
@@ -536,6 +537,9 @@ Route::middleware(['auth', 'verified', 'branch', 'password.change_required', 'st
     Route::post('/dashboard/products/import', [ProductImportController::class, 'store'])->middleware(['retail', 'throttle:10,1'])->name('dashboard.products.import.store');
     Route::get('/dashboard/products/import/template', [ProductImportController::class, 'template'])->middleware('retail')->name('dashboard.products.import.template');
     Route::post('/dashboard/menu-items/{menuItem}/packs', [ProductPackController::class, 'store'])->middleware('retail')->name('dashboard.menu-items.packs.store');
+    // Sizes and colours (R7).
+    Route::post('/dashboard/menu-items/{menuItem}/variants', [VariantController::class, 'options'])->middleware(['retail', 'module:variants'])->name('dashboard.menu-items.variants.options');
+    Route::put('/dashboard/menu-items/{menuItem}/variants/{variant}', [VariantController::class, 'update'])->middleware(['retail', 'module:variants'])->name('dashboard.menu-items.variants.update');
     Route::put('/dashboard/menu-items/{menuItem}/packs/{pack}', [ProductPackController::class, 'update'])->middleware('retail')->name('dashboard.menu-items.packs.update');
     Route::delete('/dashboard/menu-items/{menuItem}/packs/{pack}', [ProductPackController::class, 'destroy'])->middleware('retail')->name('dashboard.menu-items.packs.destroy');
 

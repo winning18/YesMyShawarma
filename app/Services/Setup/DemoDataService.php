@@ -57,7 +57,8 @@ class DemoDataService
                 'branch' => [...$first, 'opens_at' => $data['hours']['opens_at'], 'closes_at' => $data['hours']['closes_at']],
                 'owner' => ['name' => $owner['name'], 'email' => $owner['email'], 'phone' => null],
                 'support_email' => null,
-                'modules' => array_keys(ModuleService::MODULES),
+                // Every module a restaurant can have (the demo is one).
+                'modules' => array_values(array_filter(array_keys(ModuleService::MODULES), fn (string $m) => BusinessType::typeAllowsModule(BusinessType::RESTAURANT, $m))),
                 'theme' => 'classic',
             ]);
         } finally {

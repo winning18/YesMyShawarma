@@ -66,6 +66,11 @@ class MenuPricingService
             throw OrderPlacementException::menuItemUnavailable('Selected item');
         }
 
+        // A product with sizes or colours: one of them is sold, never the parent (R7).
+        if ($menuItem->hasVariants() && $menuItem->variants()->exists()) {
+            throw OrderPlacementException::chooseVariant($menuItem->name);
+        }
+
         $branchPivot = $branch->menuItems()->find($menuItem->id);
 
         if (! $branchPivot || ! $branchPivot->pivot->is_available) {

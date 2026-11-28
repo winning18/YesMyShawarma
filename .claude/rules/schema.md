@@ -262,6 +262,27 @@ orders        + claim_total default 0   -- the scheme's share; the customer paid
 3. Which insurers they take, each one's co-pay and claim format, pre-authorisation.
 4. Returns and refunds of a scheme sale: what goes back to the patient, how the claim changes.
 
+### Variants (plan step R7, owner-approved 2026-11-28; the `variants` module)
+
+```
+menu_items  + parent_id (nullable FK menu_items, cascade)  -- a variant's parent (family)
+            + variant_attributes json nullable            -- on the parent: {"Size":["S","M"],"Colour":["Black"]}
+            + variant_values json nullable                -- on a variant: {"Size":"M","Colour":"Black"}
+```
+
+- Shops and pharmacies only (`BusinessType::RETAIL_ONLY_MODULES`); a restaurant has Modifiers.
+- A variant is an ordinary product row ("Shirt — M / Black") with its own SKU, barcode, price and
+  stock, so the till, stock, purchase orders, counts, transfers, returns and reports need nothing
+  more. `VariantService::setOptions()` makes one per new combination (up to 3 options, 200
+  variants); a dropped combination is switched off, never deleted.
+- **The parent is never sold** (`MenuPricingService` refuses it: choose a size or colour). Lists
+  show the parent (Products, the till's search with a button per variant and its stock, the
+  website); stock pages list the variants, not the parent.
+- Website: the parent's page has a picker (sold-out variants shown, not pickable); a variant's own
+  address redirects to the parent; sitemaps and menus list parents only.
+- Import: a "Variant of" column (the parent's SKU, earlier in the file or in Products) with Size,
+  Colour or Style columns; name, category and price default to the parent's.
+
 ## Customers
 
 ```

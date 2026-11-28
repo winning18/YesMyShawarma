@@ -56,6 +56,9 @@ class ProductImportService
         'form' => 'dosage_form', 'dosage form' => 'dosage_form',
         'fda number' => 'fda_number', 'fda no' => 'fda_number', 'fda registration' => 'fda_number',
         'class' => 'medicine_class', 'medicine class' => 'medicine_class',
+        // Variants (R7): the parent's SKU, and the variant's values.
+        'variant of' => 'variant_of', 'parent sku' => 'variant_of',
+        'size' => 'opt_Size', 'colour' => 'opt_Colour', 'color' => 'opt_Colour', 'style' => 'opt_Style',
     ];
 
     /** What a Class column may say => medicine_class. */
@@ -127,6 +130,17 @@ class ProductImportService
                     $counts['created']++;
                 }
                 $this->products->assignSku($item);
+
+                // A variant (R7): under its parent, whose options gain its values.
+                if ($product['variant_of'] !== null) {
+                    $parent = MenuItem::where('sku', $product['variant_of'])->whereNull('parent_id')->firstOrFail();
+                    $item->update(['parent_id' => $parent->id, 'variant_values' => $product['variant_values']]);
+                    $options = $parent->variant_attributes ?? [];
+                    foreach ($product['variant_values'] as $name => $value) {
+                        $options[$name] = array_values(array_unique([...($options[$name] ?? []), $value]));
+                    }
+                    $parent->update(['variant_attributes' => $options]);
+                }
 
                 foreach ($product['packs'] as $pack) {
                     $existing = $item->packs()->where('name', $pack['name'])->first();
@@ -244,6 +258,33 @@ class ProductImportService
             $existing = $sku !== null ? MenuItem::withTrashed()->where('sku', $sku)->first() : null;
             $existing ??= ($v['barcode'] ?? null) !== null ? MenuItem::withTrashed()->where('barcode', $v['barcode'])->first() : null;
 
+            // A variant (R7): its parent by SKU, earlier in the file or in
+            // Products; name, category and price default to the parent's.
+            $variantOf = $v['variant_of'] ?? null;
+            $variantValues = [];
+            foreach ($v as $field => $value) {
+                if (str_starts_with($field, 'opt_') && $value !== null) {
+                    $variantValues[substr($field, 4)] = $value;
+                }
+            }
+            if ($variantOf !== null) {
+                $inFile = isset($bySku[$variantOf]) ? $products[$bySku[$variantOf]] : null;
+                $inProducts = $inFile ? null : MenuItem::with('category')->where('sku', $variantOf)->whereNull('parent_id')->first();
+                if (! app(VariantService::class)->enabled()) {
+                    $fail(__('this row is a variant, but Variants is switched off. Switch it on under Modules first.'));
+                } elseif (! $inFile && ! $inProducts) {
+                    $fail(__('"Variant of" :sku: no product has that SKU earlier in the file or in Products. Put the parent product\'s row first.', ['sku' => $variantOf]));
+                } elseif ($variantValues === []) {
+                    $fail(__('a variant row needs its Size, Colour or Style.'));
+                } else {
+                    $parentName = $inFile['name'] ?? $inProducts->name;
+                    $v['name'] ??= $parentName.' — '.implode(' / ', $variantValues);
+                    $v['category'] ??= $inFile['category'] ?? $inProducts?->category?->name;
+                    $v['price'] ??= $inFile['price'] ?? number_format($inProducts->base_price / 100, 2, '.', '');
+                    $existing ??= MenuItem::where('name', $v['name'])->whereNotNull('parent_id')->first();
+                }
+            }
+
             if (($v['name'] ?? null) === null) {
                 $fail(__('the Name is empty. Every product needs a name.'));
             }
@@ -294,6 +335,8 @@ class ProductImportService
                 'description' => $v['description'] ?? null,
                 'medicine' => array_filter(['generic_name' => $v['generic_name'] ?? null, 'strength' => $v['strength'] ?? null, 'dosage_form' => $v['dosage_form'] ?? null, 'fda_number' => $v['fda_number'] ?? null, 'medicine_class' => $class], fn ($x) => $x !== null),
                 'packs' => $pack ? [$pack] : [],
+                'variant_of' => $variantOf,
+                'variant_values' => $variantValues,
             ];
             if ($sku !== null) {
                 $bySku[$sku] = array_key_last($products);

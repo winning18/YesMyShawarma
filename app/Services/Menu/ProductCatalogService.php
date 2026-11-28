@@ -161,7 +161,9 @@ class ProductCatalogService
 
         return MenuItem::query()
             ->with(['category', 'branches' => fn ($q) => $q->where('branches.id', $branch->id)])
-            ->withCount('packs')
+            ->withCount(['packs', 'variants'])
+            // Variants sit under their parent, unless searched for (R7).
+            ->when($query === '', fn ($q) => $q->whereNull('parent_id'))
             ->when($categoryId, fn ($q) => $q->where('category_id', $categoryId))
             ->when($query !== '', fn ($q) => $q->where(fn ($q) => $q
                 ->where('name', 'like', '%'.addcslashes($query, '%_\\').'%')

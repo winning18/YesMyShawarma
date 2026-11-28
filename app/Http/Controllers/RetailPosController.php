@@ -10,6 +10,7 @@ use App\Models\Payer;
 use App\Services\Branches\BranchContext;
 use App\Services\Cart\PosCartService;
 use App\Services\Menu\MenuPricingService;
+use App\Services\Menu\VariantService;
 use App\Services\Orders\CounterReturnService;
 use App\Services\Orders\Data\PlaceOrderItemData;
 use App\Services\Pos\HeldSaleService;
@@ -50,6 +51,7 @@ class RetailPosController extends Controller
         $code = (string) $request->validate(['code' => ['required', 'string', 'max:64']])['code'];
 
         $found = $pos->scan($branch, $code);
+        app(VariantService::class)->assertSellable($found['item']);
         app(BatchService::class)->assertSellable($found['item'], $branch->id);
         $cart->add($branch->id, $found['item']->id, 1, null, [], $found['pack']?->id);
         $payload = PosController::cartPayload($cart, $promotions);

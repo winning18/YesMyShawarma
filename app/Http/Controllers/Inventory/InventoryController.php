@@ -35,6 +35,8 @@ class InventoryController extends Controller
 
         $q = trim((string) $request->query('q'));
         $products = MenuItem::query()
+            // A parent with sizes or colours has no stock; its variants do (R7).
+            ->whereDoesntHave('variants')
             ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->where('name', 'like', '%'.addcslashes($q, '%_\\').'%')->orWhere('sku', $q)->orWhere('barcode', $q)))
             ->when($request->integer('category'), fn ($query, $id) => $query->where('category_id', $id))
             ->orderBy('name')->paginate(50)->withQueryString();
@@ -86,7 +88,7 @@ class InventoryController extends Controller
             return response()->json(['products' => []]);
         }
 
-        return response()->json(['products' => MenuItem::where('is_active', true)
+        return response()->json(['products' => MenuItem::where('is_active', true)->whereDoesntHave('variants')
             ->where(fn ($w) => $w->where('name', 'like', '%'.addcslashes($q, '%_\\').'%')->orWhere('sku', $q)->orWhere('barcode', $q)
                 ->orWhereHas('packs', fn ($p) => $p->where('barcode', $q)))
             ->with('packs')->orderBy('name')->limit(20)->get()

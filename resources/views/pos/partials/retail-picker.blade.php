@@ -22,7 +22,12 @@
                         · <span :class="product.stock > 0 ? 'text-gray-500' : 'text-red-600 font-semibold'" x-text="@js(__('In stock:')) + ' ' + product.stock"></span></p>
                 </div>
                 <input type="number" min="1" x-model.number="product.qty" class="w-20 rounded-md border-gray-300 text-sm" aria-label="{{ __('Quantity') }}">
-                <button type="button" @click="addProduct(product, null)" class="px-3 py-1.5 bg-gray-800 text-white text-xs font-semibold rounded-md hover:bg-gray-900"
+                {{-- Sizes and colours (R7): a button per variant, with its stock. --}}
+                <template x-for="v in product.variants" :key="v.id">
+                    <button type="button" @click="addProduct({ ...product, id: v.id, name: product.name + ' — ' + v.label }, null)" class="px-3 py-1.5 border border-gray-300 text-xs font-semibold rounded-md hover:bg-gray-50"
+                        :class="v.stock > 0 ? '' : 'text-red-700'" x-text="v.label + ' (' + v.stock + ')'"></button>
+                </template>
+                <button type="button" x-show="!product.variants.length" @click="addProduct(product, null)" class="px-3 py-1.5 bg-gray-800 text-white text-xs font-semibold rounded-md hover:bg-gray-900"
                     x-text="product.packs.length ? (product.unit || @js(__('Single'))) : @js(__('Add'))"></button>
                 <template x-for="pack in product.packs" :key="pack.id">
                     <button type="button" @click="addProduct(product, pack)" class="px-3 py-1.5 border border-gray-300 text-xs font-semibold rounded-md hover:bg-gray-50"

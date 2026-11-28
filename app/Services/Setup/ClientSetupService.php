@@ -72,7 +72,7 @@ class ClientSetupService
         }
         $notForType = array_filter($input['modules'], fn (string $module) => ! BusinessType::typeAllowsModule($type, $module));
         if ($notForType !== []) {
-            throw new RuntimeException('Not for a '.strtolower(BusinessType::TYPES[$type]).': '.implode(', ', $notForType).'. These modules are a restaurant\'s only.');
+            throw new RuntimeException('Not for a '.strtolower(BusinessType::TYPES[$type]).': '.implode(', ', $notForType).'. Leave '.(count($notForType) === 1 ? 'it' : 'them').' off for this kind of business.');
         }
 
         Artisan::call('db:seed', ['--class' => RolesAndPermissionsSeeder::class, '--force' => true]);

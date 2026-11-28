@@ -33,7 +33,7 @@ class StockCountService
         return DB::transaction(function () use ($branchId, $by, $categoryId, $note) {
             $count = StockCount::create(['branch_id' => $branchId, 'status' => StockCount::OPEN, 'started_by' => $by->id, 'note' => $note]);
 
-            MenuItem::where('is_active', true)->when($categoryId, fn ($q) => $q->where('category_id', $categoryId))->orderBy('name')
+            MenuItem::where('is_active', true)->whereDoesntHave('variants')->when($categoryId, fn ($q) => $q->where('category_id', $categoryId))->orderBy('name')
                 ->each(function (MenuItem $product) use ($count, $branchId, $by) {
                     $item = $this->stock->itemFor($product, $branchId, $by);
                     $count->items()->create(['stock_item_id' => $item->id, 'expected' => $item->quantity]);

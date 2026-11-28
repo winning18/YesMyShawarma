@@ -32,18 +32,24 @@ class RetailPosService
         }
 
         $found = $this->sellable($branch)
+            // A variant shows under its parent, unless its own code was typed (R7).
             ->where(fn ($q) => $q
-                ->where('menu_items.name', 'like', '%'.addcslashes($query, '%_\\').'%')
+                ->where(fn ($q) => $q->whereNull('menu_items.parent_id')->where('menu_items.name', 'like', '%'.addcslashes($query, '%_\\').'%'))
                 ->orWhere('menu_items.sku', $query)
                 ->orWhere('menu_items.barcode', $query))
-            ->with('packs')
+            ->with(['packs', 'variants' => fn ($q) => $q->where('is_active', true)->whereHas('branches', fn ($b) => $b->where('branches.id', $branch->id)->where('branch_menu_item.is_available', true))])
             ->orderByRaw('menu_items.name like ? desc', [addcslashes($query, '%_\\').'%'])
             ->orderBy('menu_items.name')
             ->limit(self::RESULTS)
             ->get();
-        $stock = app(ProductStockService::class)->onHand($branch->id, $found->pluck('id')->all());
+        $stock = app(ProductStockService::class)->onHand($branch->id, $found->pluck('id')->merge($found->flatMap->variants->pluck('id'))->all());
 
-        return $found->map(fn (MenuItem $item) => [...$this->present($item), 'stock' => $stock[$item->id] ?? 0.0])->all();
+        return $found->map(fn (MenuItem $item) => [
+            ...$this->present($item),
+            'stock' => $stock[$item->id] ?? 0.0,
+            // Sizes and colours (R7): the parent isn't sold, its variants are.
+            'variants' => $item->hasVariants() ? $item->variants->map(fn (MenuItem $v) => ['id' => $v->id, 'label' => $v->variantLabel(), 'price' => (int) $v->base_price, 'stock' => $stock[$v->id] ?? 0.0])->values()->all() : [],
+        ])->all();
     }
 
     /**

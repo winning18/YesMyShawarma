@@ -163,6 +163,7 @@ class HomeController extends Controller
 
         $items = MenuItem::whereIn('category_id', $slugById->keys())
             ->where('is_active', true)
+            ->whereNull('parent_id')
             ->orderBy('sort_order')
             ->get()
             ->each(function (MenuItem $item) use ($slugById) {

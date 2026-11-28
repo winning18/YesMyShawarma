@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Storage;
     'sku', 'barcode', 'unit_name', 'cost_price',
     // Medicines (pharmacies, R5).
     'generic_name', 'strength', 'dosage_form', 'fda_number', 'medicine_class',
+    // Variants (R7): a parent's options, or a variant's values and its parent.
+    'parent_id', 'variant_attributes', 'variant_values',
 ])]
 class MenuItem extends Model
 {
@@ -44,6 +46,30 @@ class MenuItem extends Model
         self::CONTROLLED => 'Controlled drug',
     ];
 
+    /** The family a variant belongs to (R7). */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    /** A parent's variants (R7). */
+    public function variants(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id')->orderBy('id');
+    }
+
+    /** A parent with sizes or colours: never sold itself, its variants are (R7). */
+    public function hasVariants(): bool
+    {
+        return ! empty($this->variant_attributes);
+    }
+
+    /** "M / Black" (R7). */
+    public function variantLabel(): string
+    {
+        return implode(' / ', array_values($this->variant_values ?? []));
+    }
+
     public function isMedicine(): bool
     {
         return $this->medicine_class !== null;
@@ -63,6 +89,8 @@ class MenuItem extends Model
     {
         return [
             'is_active' => 'boolean',
+            'variant_attributes' => 'array',
+            'variant_values' => 'array',
         ];
     }
 

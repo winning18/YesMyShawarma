@@ -56,7 +56,7 @@ class SitemapController extends Controller
         $defaultBranch = Branch::where('is_active', true)->orderBy('id')->first();
 
         if ($defaultBranch) {
-            $defaultBranch->menuItems()->where('menu_items.is_active', true)->get()->each(
+            $defaultBranch->menuItems()->where('menu_items.is_active', true)->whereNull('menu_items.parent_id')->get()->each(
                 fn (MenuItem $item) => $urls->push([
                     'url' => route('menu.show', $item),
                     'priority' => '0.7',

@@ -35,6 +35,8 @@ class CustomerMenuService
                 'items' => $branch->menuItems()
                     ->where('menu_items.category_id', $category->id)
                     ->where('menu_items.is_active', true)
+                    // A variant is chosen on its parent's page (R7).
+                    ->whereNull('menu_items.parent_id')
                     ->wherePivot('is_available', true)
                     ->with(['optionGroups.options' => fn ($query) => $query->where('is_active', true)])
                     ->orderBy('menu_items.sort_order')

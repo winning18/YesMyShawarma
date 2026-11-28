@@ -10,6 +10,7 @@ use App\Services\Content\WebsiteThemeService;
 use App\Services\Customers\CustomerBranchSelection;
 use App\Services\Menu\CustomerMenuService;
 use App\Services\Menu\PopularItemsService;
+use App\Services\Menu\VariantService;
 use App\Services\Modules\ModuleService;
 use App\Services\Settings\BusinessProfile;
 use Illuminate\Http\RedirectResponse;
@@ -42,6 +43,11 @@ class MenuController extends Controller
 
     public function show(MenuItem $menuItem, CustomerBranchSelection $selection, PopularItemsService $popular, SitePageService $pages, WebsiteThemeService $themes): View|RedirectResponse
     {
+        // A variant's own address opens its parent's page, where it's picked (R7).
+        if ($menuItem->parent_id) {
+            return redirect()->route('menu.show', $menuItem->parent, 301);
+        }
+
         $branch = $this->resolveBranch($selection);
 
         if ($branch instanceof RedirectResponse) {
@@ -84,6 +90,10 @@ class MenuController extends Controller
             'item' => $item,
             'drinks' => $drinks,
             'isAvailable' => $isAvailable,
+            // Sizes and colours (R7): the variants on sale here, sold-out ones shown but not pickable.
+            'variants' => $item->hasVariants() && app(VariantService::class)->enabled()
+                ? $branch->menuItems()->where('menu_items.parent_id', $item->id)->where('menu_items.is_active', true)->orderBy('menu_items.id')->get()
+                : collect(),
             'popularRank' => $popular->rank($item->id),
             'metaDescription' => $this->metaDescription($item),
             'productSchema' => $this->productSchema($item, $isAvailable),

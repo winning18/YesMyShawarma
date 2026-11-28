@@ -62,7 +62,7 @@
                                     <span class="font-semibold text-gray-800">{{ $item->name }}</span>
                                 @endif
                                 @unless ($item->is_active)<span class="ml-1 text-xs px-2 py-0.5 rounded-md bg-gray-100 text-gray-500">{{ __('Inactive') }}</span>@endunless
-                                <span class="block text-xs text-gray-500">{{ $item->category?->name }}@if ($item->unit_name) · {{ __('per :unit', ['unit' => $item->unit_name]) }}@endif</span>
+                                <span class="block text-xs text-gray-500">{{ $item->category?->name }}@if ($item->unit_name) · {{ __('per :unit', ['unit' => $item->unit_name]) }}@endif @if ($item->variants_count) · {{ trans_choice('{1} 1 variant|[2,*] :count variants', $item->variants_count) }}@endif</span>
                             </td>
                             <td class="px-4 py-2 font-mono text-xs">{{ $item->sku }}</td>
                             <td class="px-4 py-2 font-mono text-xs">{{ $item->barcode }}</td>
