@@ -1030,6 +1030,16 @@ directly by a controller:
   go negative and relies on the existing low-stock alert to surface it, rather than refusing to
   accept a real order because this system's own count might be stale.
 
+## Pages per user (owner, 2026-11-28)
+
+```
+user_page_access  id, user_id (FK cascade), page varchar(40), allowed bool, set_by (nullable FK users),
+                  timestamps; unique (user_id, page)
+```
+
+Only where a person differs from their role: a page added (`allowed`) or taken away. No row, the role
+decides. See permissions.md's "Pages per user".
+
 ## Settings
 
 ```

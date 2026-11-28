@@ -317,6 +317,30 @@ mirroring `order_events`) carries no `branch_id` of its own — it's reached onl
 **Never authenticate a customer against the `users` table or vice versa.** Any permission
 check reached by a customer-guard request is a bug.
 
+## Pages per user (owner, 2026-11-28)
+
+`App\Services\Users\PageAccessService`. Owners and managers tick which sidebar pages each person has
+(Users → a person → Pages). The role still decides; `user_page_access` records only a difference, so a
+user nobody has ticked works exactly as their role says. The same at every branch.
+
+- **The pages** (`PageAccessService::PAGES`): Order History, Rider cash-up, Item availability, Menu
+  Editor, Hero Slider, Promotions, Customers, Reviews, Reports and invoices, Refunds, Damage Reports,
+  Freebies, Market list, Working Hours, Customer credit, Warranty look-up, Claims, Stock — each with its
+  route-name patterns, the permissions that mean "the role gives it", and those a tick grants. Never
+  ticked: Dashboard, Help, Switch branch (everyone's), Users, Branches and the Settings pages (owner
+  and managers').
+- **Taken away**: gone from the sidebar (`@haspage`, not `@page`, which is CSS's print rule) and its
+  addresses answer 403 (`EnsurePageAllowed`, web group).
+- **Added**: in the sidebar, and its grant permissions are the person's **on that page's own
+  addresses only** (`Gate::before` in `AppServiceProvider`). Adding Promotions to a cashier opens
+  Promotions; `can('promotions.manage')` stays false everywhere else, and pages sharing a permission
+  (Refunds, Customer credit and Claims all use `orders.refund`) aren't opened with it.
+- **Who ticks** (`canTick()`): the owner, anyone but an owner or a rider; a manager or general manager,
+  the staff of a branch they manage. Never yourself, and never a page you don't have yourself.
+- **New staff** (`UserManagementService::create()`, role staff) start with Dashboard, Order History,
+  Refunds, Help, Item availability, Reports and invoices and Rider cash-up (`NEW_STAFF_PAGES`); any
+  other page their role gives (Market list, Damage Reports, Warranty look-up) starts taken away.
+
 ## Adding permissions
 
 New permissions go in a seeder, not a migration, so they can be re-run. Update the matrix

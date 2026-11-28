@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureAccountNotSuspended;
 use App\Http\Middleware\EnsureModuleEnabled;
+use App\Http\Middleware\EnsurePageAllowed;
 use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsurePharmacy;
 use App\Http\Middleware\EnsureRestaurant;
@@ -34,7 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Paystack's confirmations, so a payment already made is never lost.
         $middleware->preventRequestsDuringMaintenance(except: ['api/webhooks/paystack']);
         // After StartSession (web group), so every guard's session user is readable.
-        $middleware->web(prepend: [WebsiteDomain::class], append: [EnsureAccountNotSuspended::class, PreviewWebsiteTheme::class]);
+        $middleware->web(prepend: [WebsiteDomain::class], append: [EnsureAccountNotSuspended::class, EnsurePageAllowed::class, PreviewWebsiteTheme::class]);
 
         $middleware->alias([
             'branch' => ResolveCurrentBranch::class,

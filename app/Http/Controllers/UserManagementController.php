@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\Accounts\AccountSuspensionService;
 use App\Services\Branches\BranchContext;
 use App\Services\Modules\ModuleService;
+use App\Services\Users\PageAccessService;
 use App\Services\Users\PinService;
 use App\Services\Users\UserManagementService;
 use Illuminate\Http\RedirectResponse;
@@ -121,11 +122,13 @@ class UserManagementController extends Controller
             ->with('temporary_password', $temporaryPassword);
     }
 
-    public function edit(Request $request, User $user, UserManagementService $users, BranchContext $context, AccountSuspensionService $suspensions): View
+    public function edit(Request $request, User $user, UserManagementService $users, BranchContext $context, AccountSuspensionService $suspensions, PageAccessService $pages): View
     {
         $canManage = $this->authorizeView($request, $context);
 
         return view('dashboard.users.edit', [
+            // Pages per user (owner, 2026-11-28): null when this person's can't be ticked by you.
+            'pageTicks' => $pages->canTick($request->user(), $user) ? $pages->ticksFor($request->user(), $user) : null,
             'canManage' => $canManage,
             'canSuspend' => $suspensions->canSuspendUser($request->user(), $user),
             'suspendedBy' => $user->suspended_by ? User::withTrashed()->find($user->suspended_by)?->name : null,
@@ -134,6 +137,22 @@ class UserManagementController extends Controller
             'availableRoles' => $this->offered(self::ROLES),
             'branches' => Branch::orderBy('name')->get(),
         ]);
+    }
+
+    /**
+     * Saves the pages ticked for this person (owner, 2026-11-28;
+     * PageAccessService): owners for anyone but an owner, managers for
+     * the staff of their branches.
+     */
+    public function updatePages(Request $request, User $user, BranchContext $context, PageAccessService $pages): RedirectResponse
+    {
+        $this->authorizeView($request, $context);
+        abort_unless($pages->canTick($request->user(), $user), 403);
+
+        $validated = $request->validate(['pages' => ['array'], 'pages.*' => ['boolean']]);
+        $pages->save($request->user(), $user, $validated['pages'] ?? []);
+
+        return back()->with('status', __("Pages saved for :name. They'll see the change on their next page.", ['name' => $user->name]));
     }
 
     /**

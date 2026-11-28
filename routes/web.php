@@ -331,6 +331,7 @@ Route::middleware(['auth', 'verified', 'branch', 'password.change_required', 'st
     Route::post('/dashboard/users/{user}/roles', [UserManagementController::class, 'addRole'])->name('dashboard.users.roles.add');
     Route::put('/dashboard/users/{user}/pin', [UserManagementController::class, 'setPin'])->middleware('throttle:20,1')->name('dashboard.users.pin.set');
     Route::delete('/dashboard/users/{user}/pin', [UserManagementController::class, 'clearPin'])->name('dashboard.users.pin.clear');
+    Route::put('/dashboard/users/{user}/pages', [UserManagementController::class, 'updatePages'])->name('dashboard.users.pages.update');
     Route::delete('/dashboard/users/{user}/roles', [UserManagementController::class, 'removeRole'])->name('dashboard.users.roles.remove');
     Route::post('/dashboard/users/{user}/change-branch', [UserManagementController::class, 'changeBranch'])->name('dashboard.users.change_branch');
     Route::delete('/dashboard/users/{user}', [UserManagementController::class, 'destroy'])->name('dashboard.users.destroy');

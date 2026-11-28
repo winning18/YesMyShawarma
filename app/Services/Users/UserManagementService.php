@@ -53,6 +53,11 @@ class UserManagementService
 
         $this->assignRole($user, $role, $branchId);
 
+        // New staff start with the owner's default pages (2026-11-28).
+        if ($role === 'staff') {
+            app(PageAccessService::class)->applyNewStaffDefaults($user);
+        }
+
         return ['user' => $user, 'temporary_password' => $temporaryPassword];
     }
 

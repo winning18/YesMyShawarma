@@ -175,6 +175,42 @@
             @endif
         </div>
 
+        {{-- Pages (owner, 2026-11-28; PageAccessService): which sidebar pages this person has, at every branch. --}}
+        @if ($pageTicks !== null)
+            <div class="bg-white shadow rounded-lg p-6">
+                <h3 class="font-semibold text-gray-800 mb-1">{{ __('Pages') }}</h3>
+                <p class="text-sm text-gray-500 mb-4">{{ __("The pages in :name's menu, at every branch they work at. Their role gives them the ones marked \"from their role\"; change any here. Dashboard and Help are always there; Settings, Users and Branches stay with the owner and managers.", ['name' => $targetUser->name]) }}</p>
+
+                <form method="POST" action="{{ route('dashboard.users.pages.update', $targetUser) }}" class="space-y-4">
+                    @csrf
+                    @method('PUT')
+                    <div class="grid gap-2 sm:grid-cols-2">
+                        @foreach ($pageTicks as $tick)
+                            <label class="flex items-start gap-3 rounded-md border border-gray-200 p-3 {{ ! $tick['on'] && ! $tick['can_add'] ? 'opacity-60' : '' }}">
+                                <input type="hidden" name="pages[{{ $tick['key'] }}]" value="0">
+                                <input type="checkbox" data-switch name="pages[{{ $tick['key'] }}]" value="1" @checked($tick['on']) @disabled(! $tick['on'] && ! $tick['can_add']) class="mt-0.5 rounded border-gray-300">
+                                <span>
+                                    <span class="block text-sm font-medium text-gray-800">{{ $tick['label'] }}</span>
+                                    <span class="block text-xs text-gray-500">
+                                        @if ($tick['changed'])
+                                            {{ $tick['on'] ? __('Added for this person') : __('Taken away from this person') }}
+                                        @elseif ($tick['on'])
+                                            {{ __('From their role') }}
+                                        @elseif (! $tick['can_add'])
+                                            {{ __("You don't have this page, so you can't give it") }}
+                                        @else
+                                            {{ __('Not in their role') }}
+                                        @endif
+                                    </span>
+                                </span>
+                            </label>
+                        @endforeach
+                    </div>
+                    <x-primary-button>{{ __('Save pages') }}</x-primary-button>
+                </form>
+            </div>
+        @endif
+
         @if ($canManage && $targetUser->id !== auth()->id())
             <div class="bg-white shadow rounded-lg p-6 border border-red-100">
                 <h3 class="font-semibold text-red-700 mb-1">{{ __('Delete account') }}</h3>

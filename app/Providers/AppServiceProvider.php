@@ -24,6 +24,7 @@ use App\Services\Settings\BusinessType;
 use App\Services\Settings\SettingsService;
 use App\Services\Shifts\CounterService;
 use App\Services\Shifts\ShiftService;
+use App\Services\Users\PageAccessService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -49,6 +50,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(BusinessType::class);
         // Which counter this device is, read once per request.
         $this->app->scoped(CounterService::class);
+        // Each person's page ticks (2026-11-28), read once per request: every permission check asks.
+        $this->app->scoped(PageAccessService::class);
 
         // Its settings are optional only so unit tests can build it bare;
         // the app always gives it the business's delivery fee settings.
@@ -158,6 +161,15 @@ class AppServiceProvider extends ServiceProvider
         Gate::before(function (User $user, string $ability) {
             return app(BranchContext::class)->hasRoleAtAnyBranch($user, 'owner') ? true : null;
         });
+
+        // A page added for one person (owner, 2026-11-28; PageAccessService):
+        // its permissions are theirs on that page's own addresses only.
+        Gate::before(fn (User $user, string $ability) => app(PageAccessService::class)->grants($user, $ability, request()->route()?->getName()) ? true : null);
+
+        // @haspage('market_list') … @endhaspage (not @page: that's CSS's print rule) — a sidebar page this person has
+        // (their role's, as ticked on the Users page).
+        Blade::if('haspage', fn (string ...$pages) => ($user = auth()->user()) !== null
+            && collect($pages)->contains(fn (string $page) => app(PageAccessService::class)->canSee($user, $page)));
 
         // A theme's own views know which theme they're drawn in (One-page
         // shares Photo-led's item page, with its own back link).

@@ -60,11 +60,11 @@
 
 {{-- Rider cash-up (2026-11-20): cashiers and managers take riders' end-of-day hand-ins at their till. --}}
 @module('delivery')
-@can('delivery_fees.collect')
+@haspage('rider_cashup')
     <x-sidebar-link :href="route('dashboard.rider-cashups.index')" :active="request()->routeIs('dashboard.rider-cashups.*')">
         {{ __('Rider cash-up') }}
     </x-sidebar-link>
-@endcan
+@endhaspage
 @endmodule
 
 {{--
@@ -77,6 +77,7 @@
     SPA), so this re-evaluates fresh each time rather than trying to
     persist.
 --}}
+@haspage('order_history')
 <div x-data="{ historyOpen: {{ request()->routeIs('dashboard.orders.history') ? 'true' : 'false' }} }">
     <button
         type="button"
@@ -112,6 +113,8 @@
     </div>
 </div>
 
+@endhaspage
+
 {{--
     Menu Editor > Menu / Categories / Modifiers / Item availability —
     everything to do with what's sellable lives under one dropdown,
@@ -124,7 +127,7 @@
     than one branch to pick from, and branch selection isn't a menu-editor
     concern specifically now that any branch-gated page can trigger it.
 --}}
-@canany(['menu.toggle_availability', 'menu.edit_content'])
+@haspage('menu', 'availability')
     @php
         $onMenuEditorSection = request()->routeIs('dashboard.menu-items.*', 'dashboard.categories.*', 'dashboard.option-groups.*');
     @endphp
@@ -141,14 +144,14 @@
         </button>
 
         <div x-show="menuEditorOpen" x-cloak class="mt-1 ml-3 pl-3 border-l border-gray-100 space-y-1">
-            @can('menu.edit_content')
+            @haspage('menu')
                 <a
                     href="{{ route('dashboard.menu-items.index') }}"
                     class="block px-3 py-1.5 rounded-md text-sm transition duration-150 ease-in-out {{ request()->routeIs('dashboard.menu-items.index') || request()->routeIs('dashboard.menu-items.create') || request()->routeIs('dashboard.menu-items.edit') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}"
                 >{{ __('Menu') }}</a>
-            @endcan
+            @endhaspage
 
-            @can('menu.edit_content')
+            @haspage('menu')
                 <a
                     href="{{ route('dashboard.categories.index') }}"
                     class="block px-3 py-1.5 rounded-md text-sm transition duration-150 ease-in-out {{ request()->routeIs('dashboard.categories.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}"
@@ -159,33 +162,33 @@
                     class="block px-3 py-1.5 rounded-md text-sm transition duration-150 ease-in-out {{ request()->routeIs('dashboard.option-groups.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}"
                 >{{ __('Modifiers') }}</a>
                 @endrestaurant
-            @endcan
+            @endhaspage
 
-            @can('menu.toggle_availability')
+            @haspage('availability')
                 <a
                     href="{{ route('dashboard.menu-items.availability') }}"
                     class="block px-3 py-1.5 rounded-md text-sm transition duration-150 ease-in-out {{ request()->routeIs('dashboard.menu-items.availability') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}"
                 >{{ __('Item availability') }}</a>
-            @endcan
+            @endhaspage
 
             @restaurant
-            @can('menu.edit_content')
+            @haspage('menu')
                 <a
                     href="{{ route('dashboard.menu-items.timetable') }}"
                     class="block px-3 py-1.5 rounded-md text-sm transition duration-150 ease-in-out {{ request()->routeIs('dashboard.menu-items.timetable') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}"
                 >{{ __('Time table') }}</a>
-            @endcan
+            @endhaspage
             @endrestaurant
         </div>
     </div>
-@endcanany
+@endhaspage
 
 @module('website')
-@can('menu.edit_content')
+@haspage('hero_slider')
     <x-sidebar-link :href="route('dashboard.hero-slider.index')" :active="request()->routeIs('dashboard.hero-slider.*')">
         {{ __('Hero Slider') }}
     </x-sidebar-link>
-@endcan
+@endhaspage
 @endmodule
 
 @can('branches.manage')
@@ -195,32 +198,32 @@
 @endcan
 
 @module('promotions')
-@can('promotions.manage')
+@haspage('promotions')
     <x-sidebar-link :href="route('dashboard.promotions.index')" :active="request()->routeIs('dashboard.promotions.*')">
         {{ __('Promotions') }}
     </x-sidebar-link>
-@endcan
+@endhaspage
 @endmodule
 
-@can('customers.view')
+@haspage('customers')
     <x-sidebar-link :href="route('dashboard.customers.index')" :active="request()->routeIs('dashboard.customers.*')">
         {{ __('Customers') }}
     </x-sidebar-link>
-@endcan
+@endhaspage
 
 @module('reviews')
-@can('reviews.moderate')
+@haspage('reviews')
     <x-sidebar-link :href="route('dashboard.reviews.index')" :active="request()->routeIs('dashboard.reviews.*')">
         {{ __('Reviews') }}
     </x-sidebar-link>
-@endcan
+@endhaspage
 @endmodule
 
-@can('reports.view_operational')
+@haspage('reports')
     <x-sidebar-link :href="route('dashboard.reports.index')" :active="request()->routeIs('dashboard.reports.*')">
         {{ __('Reports and invoices') }}
     </x-sidebar-link>
-@endcan
+@endhaspage
 
 {{--
     orders.refund (owner/manager/general_manager — full rights) or
@@ -231,11 +234,11 @@
     orders.refund.
 --}}
 @module('refunds')
-@canany(['orders.refund', 'orders.refund_request'])
+@haspage('refunds')
     <x-sidebar-link :href="route('dashboard.refunds.index')" :active="request()->routeIs('dashboard.refunds.*')">
         {{ __('Refunds') }}
     </x-sidebar-link>
-@endcanany
+@endhaspage
 @endmodule
 
 {{--
@@ -246,11 +249,11 @@
     on their own rider dashboard instead.
 --}}
 @module('refunds')
-@canany(['damage_reports.file', 'damage_reports.review'])
+@haspage('damage_reports')
     <x-sidebar-link :href="route('dashboard.damage-reports.index')" :active="request()->routeIs('dashboard.damage-reports.*')">
         {{ __('Damage Reports') }}
     </x-sidebar-link>
-@endcanany
+@endhaspage
 @endmodule
 
 {{--
@@ -259,14 +262,14 @@
     person could approve right now (FreebieService::awaitingApprovalCount).
 --}}
 @if (($navModules ??= app(\App\Services\Modules\ModuleService::class))->enabled('freebies') || $navModules->enabled('whatsapp_reward'))
-@can('freebies.approve')
+@haspage('freebies')
     <x-sidebar-link :href="route('dashboard.freebies.index')" :active="request()->routeIs('dashboard.freebies.*')">
         {{ $navModules->enabled('freebies') && $navModules->enabled('whatsapp_reward') ? __('Freebies & rewards') : ($navModules->enabled('freebies') ? __('Freebies') : __('WhatsApp rewards')) }}
         @if (($navFreebiesAwaiting ?? 0) > 0)
             <span class="ms-auto text-xs font-semibold bg-red-600 text-white rounded-full px-2 py-0.5" title="{{ __('Waiting for your approval') }}">{{ $navFreebiesAwaiting }}</span>
         @endif
     </x-sidebar-link>
-@endcan
+@endhaspage
 @endif
 
 {{--
@@ -275,14 +278,14 @@
     approve right now (MarketListService::awaitingApprovalCount).
 --}}
 @module('market_list')
-@canany(['market_lists.record', 'market_lists.approve'])
+@haspage('market_list')
     <x-sidebar-link :href="route('dashboard.market-lists.index')" :active="request()->routeIs('dashboard.market-lists.*')">
         {{ __('Market list') }}
         @if (($navMarketListsAwaiting ?? 0) > 0)
             <span class="ms-auto text-xs font-semibold bg-red-600 text-white rounded-full px-2 py-0.5" title="{{ __('Waiting for your approval') }}">{{ $navMarketListsAwaiting }}</span>
         @endif
     </x-sidebar-link>
-@endcanany
+@endhaspage
 @endmodule
 
 {{--
@@ -294,11 +297,11 @@
     the Reports and invoices link above light up as active on this page
     too, since its :active check is a wildcard.
 --}}
-@can('reports.view_financial')
+@haspage('working_hours')
     <x-sidebar-link :href="route('dashboard.working-hours.index')" :active="request()->routeIs('dashboard.working-hours.*')">
         {{ __('Working Hours') }}
     </x-sidebar-link>
-@endcan
+@endhaspage
 
 {{--
     stock.manage (owner + stock_manager) only — stock moves entirely off
@@ -308,34 +311,34 @@
 --}}
 {{-- Customer credit (R10): the owner and managers. --}}
 @module('customer_credit')
-@can('orders.refund')
+@haspage('customer_credit')
     <x-sidebar-link :href="route('dashboard.credit.index')" :active="request()->routeIs('dashboard.credit.*')">
         {{ __('Customer credit') }}
     </x-sidebar-link>
-@endcan
+@endhaspage
 @endmodule
 
 {{-- Warranty look-up (R9): anyone at the counter. --}}
 @module('serials')
-@can('orders.create')
+@haspage('warranty')
     <x-sidebar-link :href="route('dashboard.inventory.serials.lookup')" :active="request()->routeIs('dashboard.inventory.serials.lookup')">
         {{ __('Warranty look-up') }}
     </x-sidebar-link>
-@endcan
+@endhaspage
 @endmodule
 
 {{-- A pharmacy's NHIS and insurance claims (R6): the owner and managers. --}}
 @pharmacy
-@can('orders.refund')
+@haspage('claims')
     <x-sidebar-link :href="route('dashboard.insurance.claims.index')" :active="request()->routeIs('dashboard.insurance.*')">
         {{ __('Claims') }}
     </x-sidebar-link>
-@endcan
+@endhaspage
 @endpharmacy
 
 {{-- A pharmacy's or shop's stock (R4): levels, buying, counts, transfers, reports. --}}
 @unlessrestaurant
-@can('stock.manage')
+@haspage('stock')
     @php $onInventory = request()->routeIs('dashboard.inventory.*'); @endphp
     <div x-data="{ inventoryOpen: {{ $onInventory ? 'true' : 'false' }} }">
         <button type="button" @click="inventoryOpen = ! inventoryOpen"
@@ -360,15 +363,15 @@
             @endforeach
         </div>
     </div>
-@endcan
+@endhaspage
 @endrestaurant
 
 @module('stock')
-@can('stock.manage')
+@haspage('stock')
     <x-sidebar-link :href="route('dashboard.stock.index')" :active="request()->routeIs('dashboard.stock.*')">
         {{ __('Stock') }}
     </x-sidebar-link>
-@endcan
+@endhaspage
 @endmodule
 
 {{--
