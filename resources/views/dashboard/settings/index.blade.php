@@ -142,6 +142,15 @@
                 </div>
                 <x-input-error class="mt-2" :messages="$errors->get('returns_days')" />
             </div>
+            @module('weighed_items')
+            <div class="border-t border-gray-100 pt-6">
+                <h3 class="font-semibold text-gray-800">{{ __('Scale labels') }}</h3>
+                <p class="text-sm text-gray-500 mb-2">{{ __('What your label scale prints in its barcodes. Check one label: most carry the weight.') }}</p>
+                @foreach (['weight' => __('The weight (the till works out the price)'), 'price' => __('The price (worked out by the scale)')] as $mode => $label)
+                    <label class="flex items-center gap-2 text-sm mb-1"><input type="radio" name="scale_label_mode" value="{{ $mode }}" @checked(old('scale_label_mode', $scaleLabelMode) === $mode)> {{ $label }}</label>
+                @endforeach
+            </div>
+            @endmodule
             @pharmacy
             <div class="border-t border-gray-100 pt-6">
                 <h3 class="font-semibold text-gray-800">{{ __('Expiry warning') }}</h3>

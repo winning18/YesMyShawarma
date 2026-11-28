@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\Storage;
     'generic_name', 'strength', 'dosage_form', 'fda_number', 'medicine_class',
     // Variants (R7): a parent's options, or a variant's values and its parent.
     'parent_id', 'variant_attributes', 'variant_values',
+    // Weighed items (R8): base_price is per kg.
+    'sold_by_weight', 'scale_code',
 ])]
 class MenuItem extends Model
 {
@@ -91,6 +93,7 @@ class MenuItem extends Model
             'is_active' => 'boolean',
             'variant_attributes' => 'array',
             'variant_values' => 'array',
+            'sold_by_weight' => 'boolean',
         ];
     }
 

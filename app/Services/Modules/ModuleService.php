@@ -58,6 +58,9 @@ class ModuleService
     /** Sizes and colours (R7): shops and pharmacies only. */
     public const VARIANTS = 'variants';
 
+    /** Sold by weight, with scale labels (R8): shops and pharmacies only. */
+    public const WEIGHED_ITEMS = 'weighed_items';
+
     /**
      * label/description: shown on the Modules page. requires: modules
      * that must be on for this one to work. ready: false while its switch
@@ -81,6 +84,7 @@ class ModuleService
         self::REVIEWS => ['label' => 'Reviews', 'description' => 'Customers review their order after it arrives; approved reviews show on the website.', 'requires' => [self::WEBSITE], 'ready' => true],
         self::TABLES => ['label' => 'Tables', 'description' => 'Eat-in tables at the POS: guests order in rounds that go to the kitchen straight away, and pay one bill at the end.', 'requires' => [], 'ready' => true],
         self::VARIANTS => ['label' => 'Variants (sizes and colours)', 'description' => 'Products that come in sizes or colours, each with its own barcode, price and stock; a picker on the website.', 'requires' => [], 'ready' => true],
+        self::WEIGHED_ITEMS => ['label' => 'Weighed items', 'description' => 'Products sold by weight at a price per kg; scale barcode labels read at the till; fixed weights on the website.', 'requires' => [], 'ready' => true],
         self::TAX => ['label' => 'VAT and levies', 'description' => 'Charge VAT, NHIL, GETFund or other levies on sales, shown on receipts, with a tax report for filing.', 'requires' => [], 'ready' => true],
     ];
 

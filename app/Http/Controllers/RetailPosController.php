@@ -17,6 +17,7 @@ use App\Services\Pos\HeldSaleService;
 use App\Services\Pos\PharmacySaleService;
 use App\Services\Pos\PosPayerService;
 use App\Services\Pos\RetailPosService;
+use App\Services\Pos\ScaleLabelService;
 use App\Services\Promotions\PromotionService;
 use App\Services\Shifts\ShiftService;
 use App\Services\Stock\BatchService;
@@ -50,6 +51,14 @@ class RetailPosController extends Controller
         abort_unless($branch = $context->branch(), 422, 'No branch selected.');
         $code = (string) $request->validate(['code' => ['required', 'string', 'max:64']])['code'];
 
+        // A scale label (R8): the weighed product and its weight.
+        if ($label = app(ScaleLabelService::class)->read($code)) {
+            $cart->add($branch->id, $label['item']->id, 1, null, [], null, $label['grams']);
+            $payload = PosController::cartPayload($cart, $promotions);
+
+            return response()->json([...$payload, 'added' => $label['item']->name.' '.number_format($label['grams'] / 1000, 3).' kg', 'stock_warning' => null]);
+        }
+
         $found = $pos->scan($branch, $code);
         app(VariantService::class)->assertSellable($found['item']);
         app(BatchService::class)->assertSellable($found['item'], $branch->id);
@@ -69,19 +78,22 @@ class RetailPosController extends Controller
             'menu_item_id' => ['required', 'integer'],
             'pack_id' => ['nullable', 'integer'],
             'quantity' => ['required', 'integer', 'min:1', 'max:'.PosCartService::maxLineQuantity()],
+            // A weighed item's weight, typed in kg (R8).
+            'weight_kg' => ['nullable', 'numeric', 'min:0.001', 'max:1000'],
         ]);
+        $grams = isset($v['weight_kg']) ? (int) round($v['weight_kg'] * 1000) : null;
 
         if ($product = MenuItem::find($v['menu_item_id'])) {
             app(BatchService::class)->assertSellable($product, $branch->id);
         }
 
         try {
-            $pricing->priceItem($branch, new PlaceOrderItemData(menuItemId: $v['menu_item_id'], quantity: $v['quantity'], packId: $v['pack_id'] ?? null));
+            $pricing->priceItem($branch, new PlaceOrderItemData(menuItemId: $v['menu_item_id'], quantity: $v['quantity'], packId: $v['pack_id'] ?? null, weightGrams: $grams));
         } catch (OrderPlacementException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         }
 
-        $cart->add($branch->id, $v['menu_item_id'], $v['quantity'], null, [], $v['pack_id'] ?? null);
+        $cart->add($branch->id, $v['menu_item_id'], $v['quantity'], null, [], $v['pack_id'] ?? null, $grams);
         $payload = PosController::cartPayload($cart, $promotions);
 
         return response()->json([...$payload, 'stock_warning' => $pos->stockWarning($branch, $v['menu_item_id'], $payload['lines'])]);

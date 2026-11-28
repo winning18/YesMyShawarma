@@ -86,7 +86,7 @@ class ProductStockService
             return;
         }
 
-        $units = $quantity * max(1, $line->units);
+        $units = $this->lineUnits($line, $quantity);
         $item = $this->itemFor($line->menuItem, $refund->branch_id, $actor);
         $this->stock->record($item, $actor, StockMovement::TYPE_RETURNED, $units, [StockMovement::SOURCE_REFUND, $refund->id], "Returned: sale {$line->order?->reference}", $shiftId);
         if (app(BatchService::class)->tracks($line->menuItem)) {
@@ -105,7 +105,7 @@ class ProductStockService
             return;
         }
 
-        $this->unitsByProduct($order)->each(function (int $units, int $menuItemId) use ($order, $actor, $direction, $type, $note, $shiftId) {
+        $this->unitsByProduct($order)->each(function (float $units, int $menuItemId) use ($order, $actor, $direction, $type, $note, $shiftId) {
             $product = MenuItem::withTrashed()->find($menuItemId);
             if ($product) {
                 $item = $this->itemFor($product, $order->branch_id, $actor);
@@ -126,11 +126,17 @@ class ProductStockService
         }
     }
 
-    /** @return Collection<int, int> menu_item_id => units sold (free lines included: they left the shelf) */
+    /** @return Collection<int, float> menu_item_id => units sold (free lines included: they left the shelf); kg for a weighed line (R8) */
     private function unitsByProduct(Order $order): Collection
     {
-        return $order->items()->get(['menu_item_id', 'quantity', 'units'])
+        return $order->items()->get(['menu_item_id', 'quantity', 'units', 'weight_grams'])
             ->groupBy('menu_item_id')
-            ->map(fn (Collection $lines) => (int) $lines->sum(fn (OrderItem $l) => $l->quantity * max(1, $l->units)));
+            ->map(fn (Collection $lines) => (float) $lines->sum(fn (OrderItem $l) => $this->lineUnits($l, $l->quantity)));
+    }
+
+    /** How much of the product's own unit a line's quantity is: units, or kg for a weighed line (R8). */
+    public function lineUnits(OrderItem $line, int $quantity): float
+    {
+        return $line->weight_grams ? $quantity * $line->weight_grams / 1000 : (float) ($quantity * max(1, $line->units));
     }
 }

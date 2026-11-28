@@ -25,6 +25,9 @@ class CartService
     /** A pharmacy or shop sells 100 tablets or 48 bottles on one line (R3). */
     public const MAX_RETAIL_LINE_QUANTITY = 9999;
 
+    /** The weights a customer can choose online for a weighed item, in grams (R8, owner). */
+    public const WEIGHT_STEPS = [500, 1000, 1500, 2000, 2500, 3000, 4000, 5000];
+
     public static function maxLineQuantity(): int
     {
         return app(BusinessType::class)->isRestaurant() ? self::MAX_LINE_QUANTITY : self::MAX_RETAIL_LINE_QUANTITY;
@@ -39,7 +42,7 @@ class CartService
     /**
      * @param  array<int, int>  $optionQuantities  option_id => quantity
      */
-    public function add(int $branchId, int $menuItemId, int $quantity, ?string $notes, array $optionQuantities, ?int $packId = null): void
+    public function add(int $branchId, int $menuItemId, int $quantity, ?string $notes, array $optionQuantities, ?int $packId = null, ?int $weightGrams = null): void
     {
         if ($this->branchId() !== null && $this->branchId() !== $branchId) {
             $this->moveToBranch(Branch::findOrFail($branchId));
@@ -57,7 +60,7 @@ class CartService
         // of 1x) is a genuinely different line, not a merge candidate — see
         // MenuPricingService's "fixed total for the line" pricing.
         foreach ($cart['items'] as &$item) {
-            if ($this->isSameLine($item, $menuItemId, $notes, $optionQuantities, $packId)) {
+            if ($this->isSameLine($item, $menuItemId, $notes, $optionQuantities, $packId) && ($item['weight_grams'] ?? null) === $weightGrams) {
                 $item['quantity'] = min(self::maxLineQuantity(), $item['quantity'] + $quantity);
                 $this->save($cart);
 
@@ -74,6 +77,8 @@ class CartService
             'options' => $optionQuantities,
             // A pharmacy's or shop's pack, and a price changed at the till (R3).
             'pack_id' => $packId,
+            // A weighed item's weight (R8).
+            'weight_grams' => $weightGrams,
             'price' => null,
             'price_changed_by' => null,
         ];
@@ -308,6 +313,7 @@ class CartService
             packId: $item['pack_id'] ?? null,
             unitPriceOverride: $item['price'] ?? null,
             priceChangedBy: $item['price_changed_by'] ?? null,
+            weightGrams: $item['weight_grams'] ?? null,
         );
     }
 

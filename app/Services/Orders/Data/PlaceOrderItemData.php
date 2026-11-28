@@ -18,5 +18,7 @@ final class PlaceOrderItemData
         public readonly ?int $packId = null,
         public readonly ?int $unitPriceOverride = null,
         public readonly ?int $priceChangedBy = null,
+        // A weighed item's weight (R8).
+        public readonly ?int $weightGrams = null,
     ) {}
 }

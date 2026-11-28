@@ -55,6 +55,12 @@ class OrderPlacementException extends Exception
         return new self(__('That scheme isn\'t taken any more. Choose another, or bill the patient.'));
     }
 
+    /** R8: a weighed item with no weight. */
+    public static function weightNeeded(string $name): self
+    {
+        return new self(__(':name is sold by weight: enter the weight, or scan its scale label.', ['name' => $name]));
+    }
+
     /** R7: a product with sizes or colours, added without choosing one. */
     public static function chooseVariant(string $name): self
     {

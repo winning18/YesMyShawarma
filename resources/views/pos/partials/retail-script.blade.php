@@ -138,7 +138,7 @@
 
             async addProduct(product, pack) {
                 try {
-                    const payload = await this.tillRequest(urls.add, 'POST', { menu_item_id: product.id, pack_id: pack ? pack.id : null, quantity: product.qty || 1 });
+                    const payload = await this.tillRequest(urls.add, 'POST', { menu_item_id: product.id, pack_id: pack ? pack.id : null, quantity: product.by_weight ? 1 : (product.qty || 1), weight_kg: product.by_weight ? product.kg : null });
                     this.applyPayload(payload);
                     this.done(product.name + (pack ? ' (' + pack.name + ')' : ''), payload.stock_warning);
                 } catch (e) {

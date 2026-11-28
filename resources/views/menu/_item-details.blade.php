@@ -21,6 +21,17 @@
     <form method="POST" action="{{ route('cart.add') }}" class="space-y-3" @submit="submit($event)">
         @csrf
         <input type="hidden" name="branch_id" value="{{ $branch->id }}">
+        {{-- Sold by weight (R8): the customer chooses a weight; price is per kg. --}}
+        @if ($item->sold_by_weight && app(\App\Services\Modules\ModuleService::class)->enabled('weighed_items'))
+            <div class="mb-4">
+                <label for="weight-{{ $item->id }}" class="block text-sm font-semibold mb-1">{{ __('Weight') }} <span class="font-normal text-brand-gray-500">(GH₵{{ number_format($item->base_price / 100, 2) }} {{ __('per kg') }})</span></label>
+                <select id="weight-{{ $item->id }}" name="weight_grams" required class="w-full rounded-md border-brand-gray-300">
+                    @foreach (\App\Services\Cart\CartService::WEIGHT_STEPS as $grams)
+                        <option value="{{ $grams }}">{{ rtrim(rtrim(number_format($grams / 1000, 1), '0'), '.') }} kg · GH₵{{ number_format(round($item->base_price * $grams / 1000) / 100, 2) }}</option>
+                    @endforeach
+                </select>
+            </div>
+        @endif
         {{-- Sizes and colours (R7): the customer picks the variant; sold-out ones can't be picked. --}}
         @if (($variants ?? collect())->isNotEmpty())
             <div class="mb-4">

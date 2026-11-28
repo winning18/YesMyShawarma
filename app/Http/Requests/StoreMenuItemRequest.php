@@ -27,6 +27,9 @@ class StoreMenuItemRequest extends FormRequest
             'barcode' => ['nullable', 'string', 'max:64', 'regex:/^[0-9A-Za-z-]+$/'],
             'unit_name' => ['nullable', 'string', 'max:30'],
             'cost_price' => ['nullable', 'numeric', 'min:0'],
+            // Weighed items (R8).
+            'sold_by_weight' => ['nullable', 'boolean'],
+            'scale_code' => ['nullable', 'digits_between:1,5'],
             // Medicines (pharmacies, R5).
             'generic_name' => ['nullable', 'string', 'max:255'],
             'strength' => ['nullable', 'string', 'max:60'],

@@ -38,6 +38,8 @@ class CartController extends Controller
             // Website themes' quick Add buttons: back to the same spot on
             // a long page (One-page's menu section) rather than its top.
             'return_anchor' => ['nullable', 'string', 'regex:/^[a-z0-9-]{1,80}$/'],
+            // A weighed item's weight, one of the fixed steps (R8).
+            'weight_grams' => ['nullable', 'integer', 'in:'.implode(',', CartService::WEIGHT_STEPS)],
         ]);
 
         $branch = Branch::findOrFail($validated['branch_id']);
@@ -54,6 +56,7 @@ class CartController extends Controller
                 quantity: $validated['quantity'],
                 notes: $validated['notes'] ?? null,
                 optionQuantities: $optionQuantities,
+                weightGrams: $validated['weight_grams'] ?? null,
             ));
         } catch (OrderPlacementException $e) {
             return back()->withErrors(['menu_item_id' => $e->getMessage()]);
@@ -65,6 +68,8 @@ class CartController extends Controller
             $validated['quantity'],
             $validated['notes'] ?? null,
             $optionQuantities,
+            null,
+            $validated['weight_grams'] ?? null,
         );
 
         $back = isset($validated['return_anchor'])

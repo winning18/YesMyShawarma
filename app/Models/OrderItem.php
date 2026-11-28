@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'product_pack_id', 'units', 'list_price_snapshot', 'price_changed_by',
     // R4: the cost of one of this line when sold (pesewas), for profit.
     'cost_snapshot',
+    // R8: the weight sold on a weighed line.
+    'weight_grams',
 ])]
 class OrderItem extends Model
 {

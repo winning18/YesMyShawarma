@@ -72,6 +72,23 @@
         </div>
     </div>
 
+    {{-- Sold by weight (R8). --}}
+    @module('weighed_items')
+        <div class="border-t border-gray-100 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4" x-data="{ byWeight: @js((bool) old('sold_by_weight', $menuItem?->sold_by_weight)) }">
+            <label class="flex items-start gap-2 text-sm sm:col-span-2">
+                <input type="hidden" name="sold_by_weight" value="0">
+                <input type="checkbox" name="sold_by_weight" value="1" x-model="byWeight" class="mt-0.5 rounded border-gray-300">
+                <span>{{ __('Sold by weight') }}<span class="block text-xs text-gray-500">{{ __('The price above is then per kg, stock is kept in kg, and the till takes a weight or a scale label.') }}</span></span>
+            </label>
+            <div x-show="byWeight">
+                <x-input-label for="scale_code" :value="__('Scale code (PLU)')" />
+                <x-text-input id="scale_code" name="scale_code" inputmode="numeric" maxlength="5" class="mt-1 block w-full font-mono" :value="$value('scale_code')" placeholder="{{ __('e.g. 1234') }}" />
+                <p class="text-xs text-gray-500 mt-1">{{ __('The number this product has on your label scale, so its labels scan straight in.') }}</p>
+                <x-input-error class="mt-2" :messages="$errors->get('scale_code')" />
+            </div>
+        </div>
+    @endmodule
+
     {{-- A pharmacy's medicine details (R5). --}}
     @pharmacy
         <div class="border-t border-gray-100 pt-4 space-y-4">

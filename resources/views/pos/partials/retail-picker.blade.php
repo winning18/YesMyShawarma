@@ -21,7 +21,9 @@
                     <p class="text-xs text-gray-500"><span class="font-mono" x-text="product.sku"></span> · <span x-text="formatMoney(product.price) + (product.unit ? ' / ' + product.unit : '')"></span>
                         · <span :class="product.stock > 0 ? 'text-gray-500' : 'text-red-600 font-semibold'" x-text="@js(__('In stock:')) + ' ' + product.stock"></span></p>
                 </div>
-                <input type="number" min="1" x-model.number="product.qty" class="w-20 rounded-md border-gray-300 text-sm" aria-label="{{ __('Quantity') }}">
+                <input type="number" min="1" x-model.number="product.qty" x-show="!product.by_weight" class="w-20 rounded-md border-gray-300 text-sm" aria-label="{{ __('Quantity') }}">
+                {{-- Sold by weight (R8): the weight in kg; a scale label scans straight in. --}}
+                <label x-show="product.by_weight" class="flex items-center gap-1 text-xs text-gray-600"><input type="number" min="0.001" step="0.001" x-model="product.kg" placeholder="0.000" class="w-24 rounded-md border-gray-300 text-sm"> kg</label>
                 {{-- Sizes and colours (R7): a button per variant, with its stock. --}}
                 <template x-for="v in product.variants" :key="v.id">
                     <button type="button" @click="addProduct({ ...product, id: v.id, name: product.name + ' — ' + v.label }, null)" class="px-3 py-1.5 border border-gray-300 text-xs font-semibold rounded-md hover:bg-gray-50"

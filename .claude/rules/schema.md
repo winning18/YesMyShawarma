@@ -283,6 +283,23 @@ menu_items  + parent_id (nullable FK menu_items, cascade)  -- a variant's parent
 - Import: a "Variant of" column (the parent's SKU, earlier in the file or in Products) with Size,
   Colour or Style columns; name, category and price default to the parent's.
 
+### Weighed items (plan step R8, owner-approved 2026-11-28; the `weighed_items` module)
+
+```
+menu_items   + sold_by_weight bool default false   -- base_price is then per kg; unit_name kg
+             + scale_code varchar(10) nullable unique  -- the product's PLU on the label scale
+order_items  + weight_grams nullable               -- the weight a weighed line sold
+```
+
+- Shops and pharmacies only. `MenuPricingService`: a weighed line needs a weight; its price is
+  `base_price × grams / 1000` (cost likewise), named "Tomatoes 0.750 kg".
+- **Scale labels** (`ScaleLabelService`): EAN-13 `2X PPPPP VVVVV C` — in-store prefix 20–29, the
+  5-digit scale code, 5 digits of value, check digit. The value is the weight in grams, or the
+  price in pesewas (setting `scale_label_mode`, weight unless set). Read at the till's scan.
+- Stock is in kg (`ProductStockService::lineUnits()`); returns put the kilos back.
+- Website: a weighed item is bought in fixed weights (`CartService::WEIGHT_STEPS`, 0.5–5 kg, owner);
+  the order is charged at the chosen weight, never adjusted after packing. No quick Add on cards.
+
 ## Customers
 
 ```

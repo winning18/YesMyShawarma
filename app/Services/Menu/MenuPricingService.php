@@ -6,6 +6,7 @@ use App\Exceptions\OrderPlacementException;
 use App\Models\Branch;
 use App\Models\MenuItem;
 use App\Models\Option;
+use App\Services\Modules\ModuleService;
 use App\Services\Orders\Data\PlaceOrderItemData;
 use Illuminate\Support\Collection;
 
@@ -95,6 +96,18 @@ class MenuPricingService
             $cost = $pack->cost_price !== null ? (int) $pack->cost_price : ($cost === null ? null : $cost * $units);
         }
 
+        // Sold by weight (R8): base_price is per kg; the line is the weight's price.
+        $weight = null;
+        if ($menuItem->sold_by_weight && app(ModuleService::class)->enabled(ModuleService::WEIGHED_ITEMS)) {
+            $weight = (int) $itemData->weightGrams;
+            if ($weight <= 0) {
+                throw OrderPlacementException::weightNeeded($menuItem->name);
+            }
+            $unitPrice = (int) round($menuItem->base_price * $weight / 1000);
+            $name = $menuItem->name.' '.number_format($weight / 1000, 3).' kg';
+            $cost = $menuItem->cost_price === null ? null : (int) round($menuItem->cost_price * $weight / 1000);
+        }
+
         // A price changed at the till (R3), approved by a manager: the list price is kept.
         $listPrice = null;
         if ($itemData->unitPriceOverride !== null && $itemData->unitPriceOverride !== $unitPrice) {
@@ -131,6 +144,7 @@ class MenuPricingService
             'units' => $units,
             'list_price_snapshot' => $listPrice,
             'cost_snapshot' => $cost,
+            'weight_grams' => $weight,
             'price_changed_by' => $listPrice !== null ? $itemData->priceChangedBy : null,
             'unit_name' => $menuItem->unit_name,
             // Display only (the till): a pharmacy's medicine class (R5).

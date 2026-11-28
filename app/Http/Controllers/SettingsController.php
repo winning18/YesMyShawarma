@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateSettingsRequest;
 use App\Services\Delivery\DeliveryFeeCalculator;
+use App\Services\Modules\ModuleService;
 use App\Services\Orders\CounterReturnService;
+use App\Services\Pos\ScaleLabelService;
 use App\Services\Settings\BusinessType;
 use App\Services\Settings\SettingsService;
 use App\Services\Stock\BatchService;
@@ -42,6 +44,7 @@ class SettingsController extends Controller
             'checksMomo' => $settings->checksMomoTransactionId(),
             'returnsDays' => app(CounterReturnService::class)->returnDays(),
             'expiryWarningDays' => app(BatchService::class)->warningDays(),
+            'scaleLabelMode' => app(ScaleLabelService::class)->mode(),
         ]);
     }
 
@@ -90,6 +93,9 @@ class SettingsController extends Controller
         }
         if (isset($validated['expiry_warning_days']) && $request->user()->can('business.manage') && app(BusinessType::class)->current() === BusinessType::PHARMACY) {
             $settings->set('expiry_warning_days', (string) (int) $validated['expiry_warning_days']);
+        }
+        if (isset($validated['scale_label_mode']) && $request->user()->can('business.manage') && app(ModuleService::class)->enabled(ModuleService::WEIGHED_ITEMS)) {
+            $settings->set(ScaleLabelService::SETTING, $validated['scale_label_mode']);
         }
         if (isset($validated['whatsapp_reward'])) {
             $settings->set(SettingsService::WHATSAPP_REWARD_AMOUNT, (string) (int) round(((float) $validated['whatsapp_reward']) * 100));

@@ -85,6 +85,8 @@ class RetailPosService
             'sku' => $item->sku,
             'price' => (int) $item->base_price,
             'unit' => $item->unit_name,
+            // Sold by weight (R8): the till asks for kg; price is per kg.
+            'by_weight' => (bool) $item->sold_by_weight,
             'packs' => $item->packs->map(fn (ProductPack $p) => ['id' => $p->id, 'name' => $p->name, 'units' => $p->units, 'price' => $p->price])->values()->all(),
         ];
     }

@@ -5,6 +5,7 @@ namespace App\Services\Menu;
 use App\Models\Branch;
 use App\Models\MenuItem;
 use App\Models\ProductPack;
+use App\Services\Modules\ModuleService;
 use App\Services\Settings\BusinessType;
 use App\Support\Money;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -53,6 +54,19 @@ class ProductCatalogService
             'unit_name' => $this->clean($input['unit_name'] ?? null),
             'cost_price' => $cost === null || $cost === '' ? null : Money::toPesewas($cost),
         ];
+
+        // Weighed items (R8): price per kg, and the scale's code for the product.
+        if (app(ModuleService::class)->enabled(ModuleService::WEIGHED_ITEMS)) {
+            $scaleCode = $this->clean(isset($input['scale_code']) ? ltrim((string) $input['scale_code'], '0') : null);
+            if ($scaleCode !== null && MenuItem::withTrashed()->where('scale_code', $scaleCode)->when($item, fn ($q) => $q->whereKeyNot($item->id))->exists()) {
+                throw ValidationException::withMessages([$field.'scale_code' => __('Scale code :code is already on another product. Each product needs its own code on the scale.', ['code' => $scaleCode])]);
+            }
+            $fields['sold_by_weight'] = (bool) ($input['sold_by_weight'] ?? false);
+            $fields['scale_code'] = $fields['sold_by_weight'] ? $scaleCode : null;
+            if ($fields['sold_by_weight']) {
+                $fields['unit_name'] = 'kg';
+            }
+        }
 
         // A pharmacy's medicine details (R5).
         if (app(BusinessType::class)->current() === BusinessType::PHARMACY) {

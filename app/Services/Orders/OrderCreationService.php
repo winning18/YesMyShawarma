@@ -360,6 +360,7 @@ class OrderCreationService
                     'list_price_snapshot' => $row['list_price_snapshot'] ?? null,
                     'price_changed_by' => $row['price_changed_by'] ?? null,
                     'cost_snapshot' => $row['cost_snapshot'] ?? null,
+                    'weight_grams' => $row['weight_grams'] ?? null,
                 ]);
                 $created[] = [$orderItem, $row];
 

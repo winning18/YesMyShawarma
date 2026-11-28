@@ -58,6 +58,7 @@ class BusinessType
     /** Modules only a pharmacy or shop can have (R7). */
     public const RETAIL_ONLY_MODULES = [
         ModuleService::VARIANTS,
+        ModuleService::WEIGHED_ITEMS,
     ];
 
     private ?string $type = null;
