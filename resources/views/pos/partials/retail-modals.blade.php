@@ -51,6 +51,26 @@
     </form>
 </div>
 
+{{-- Bill the sale to NHIS or an insurer (R6). --}}
+<div x-show="payerOpen" x-cloak class="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" @keydown.escape.window="payerOpen = false">
+    <form class="bg-white rounded-lg shadow-xl w-full max-w-md p-5 space-y-3" @click.outside="payerOpen = false" @submit.prevent="savePayer($event.target)">
+        <h3 class="font-semibold text-gray-800">{{ __('Bill to NHIS or insurance') }}</h3>
+        <label class="block text-sm">{{ __('Scheme') }}
+            <select name="payer_id" required class="mt-1 w-full rounded-md border-gray-300 text-sm">
+                @foreach ($payers ?? [] as $p)<option value="{{ $p->id }}">{{ $p->name }}</option>@endforeach
+            </select>
+        </label>
+        <label class="block text-sm">{{ __('Member\'s name') }} <span class="text-red-600">*</span><input name="member_name" required maxlength="255" class="mt-1 w-full rounded-md border-gray-300 text-sm"></label>
+        <label class="block text-sm">{{ __('Membership number') }} <span class="text-red-600">*</span><input name="member_number" required maxlength="60" class="mt-1 w-full rounded-md border-gray-300 text-sm"></label>
+        <label class="block text-sm">{{ __('Claim check code (CCC), for NHIS') }}<input name="ccc_code" maxlength="30" class="mt-1 w-full rounded-md border-gray-300 text-sm"></label>
+        <p x-show="tillError" class="text-sm text-red-600" x-text="tillError"></p>
+        <div class="flex justify-end gap-2">
+            <button type="button" @click="payerOpen = false" class="px-3 py-2 text-sm text-gray-600">{{ __('Cancel') }}</button>
+            <button :disabled="tillBusy" class="px-3 py-2 bg-gray-800 text-white text-sm font-semibold rounded-md disabled:opacity-50">{{ __('Bill to this scheme') }}</button>
+        </div>
+    </form>
+</div>
+
 {{-- Held sales --}}
 <div x-show="heldOpen" x-cloak class="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" @keydown.escape.window="heldOpen = false">
     <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-5 space-y-3" @click.outside="heldOpen = false">

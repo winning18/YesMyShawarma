@@ -30,6 +30,8 @@ use App\Http\Controllers\HelpController;
 use App\Http\Controllers\HeroSliderController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\HomeStripController;
+use App\Http\Controllers\Insurance\ClaimController;
+use App\Http\Controllers\Insurance\PayerController;
 use App\Http\Controllers\Inventory\InventoryController;
 use App\Http\Controllers\Inventory\PharmacyController;
 use App\Http\Controllers\Inventory\PurchaseOrderController;
@@ -243,6 +245,7 @@ Route::middleware(['auth', 'verified', 'branch', 'password.change_required', 'st
         Route::post('/dashboard/pos/add-product', [RetailPosController::class, 'add'])->name('dashboard.pos.add-product');
         Route::post('/dashboard/pos/cart/{line}/price', [RetailPosController::class, 'price'])->middleware('throttle:30,1')->name('dashboard.pos.cart.price');
         Route::post('/dashboard/pos/pharmacy-check', [RetailPosController::class, 'pharmacyCheck'])->middleware('throttle:30,1')->name('dashboard.pos.pharmacy-check');
+        Route::match(['post', 'delete'], '/dashboard/pos/payer', [RetailPosController::class, 'payer'])->name('dashboard.pos.payer');
         Route::get('/dashboard/pos/held', [RetailPosController::class, 'held'])->name('dashboard.pos.held');
         Route::post('/dashboard/pos/held', [RetailPosController::class, 'hold'])->name('dashboard.pos.held.store');
         Route::post('/dashboard/pos/held/{heldSale}/recall', [RetailPosController::class, 'recall'])->name('dashboard.pos.held.recall');
@@ -509,6 +512,23 @@ Route::middleware(['auth', 'verified', 'branch', 'password.change_required', 'st
         Route::post('/batches/{batch}/write-off', [PharmacyController::class, 'writeOff'])->name('batches.write-off');
         Route::get('/register', [PharmacyController::class, 'register'])->name('register');
         Route::get('/prescriptions/{prescription}/photo', [PharmacyController::class, 'photo'])->name('prescriptions.photo');
+    });
+
+    // A pharmacy's NHIS and insurance (R6): schemes, their prices, and claims.
+    Route::middleware('pharmacy')->prefix('dashboard/insurance')->name('dashboard.insurance.')->group(function () {
+        Route::get('/claims', [ClaimController::class, 'index'])->name('claims.index');
+        Route::get('/claims/export', [ClaimController::class, 'export'])->name('claims.export');
+        Route::post('/claims/submitted', [ClaimController::class, 'submit'])->name('claims.submit');
+        Route::get('/claims/{claim}', [ClaimController::class, 'show'])->name('claims.show');
+        Route::post('/claims/{claim}/pay', [ClaimController::class, 'pay'])->name('claims.pay');
+        Route::post('/claims/{claim}/reject', [ClaimController::class, 'reject'])->name('claims.reject');
+        Route::get('/schemes', [PayerController::class, 'index'])->name('payers.index');
+        Route::get('/schemes/create', [PayerController::class, 'create'])->name('payers.create');
+        Route::post('/schemes', [PayerController::class, 'store'])->name('payers.store');
+        Route::get('/schemes/{payer}', [PayerController::class, 'edit'])->name('payers.edit');
+        Route::put('/schemes/{payer}', [PayerController::class, 'update'])->name('payers.update');
+        Route::post('/schemes/{payer}/prices', [PayerController::class, 'importPrices'])->name('payers.prices.import');
+        Route::delete('/schemes/{payer}/prices/{price}', [PayerController::class, 'deletePrice'])->name('payers.prices.destroy');
     });
 
     // Pharmacies and shops only (R2): pack sizes and the product import.

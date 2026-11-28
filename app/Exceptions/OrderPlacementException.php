@@ -49,6 +49,12 @@ class OrderPlacementException extends Exception
     }
 
     /** A pharmacy's prescription-only medicine, ordered online (R5). */
+    /** R6: the scheme chosen at the till isn't one the pharmacy takes any more. */
+    public static function payerUnavailable(): self
+    {
+        return new self(__('That scheme isn\'t taken any more. Choose another, or bill the patient.'));
+    }
+
     public static function prescriptionNeeded(string $name): self
     {
         return new self(__(':name is sold only against a prescription. Visit us with it, and our pharmacist will help.', ['name' => $name]));

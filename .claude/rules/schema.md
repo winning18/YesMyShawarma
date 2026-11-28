@@ -228,6 +228,40 @@ prescriptions       id, branch_id, order_id nullable, patient_name, patient_phon
 4. Expiry: the warning period (90 days), near-expiry selling, write-off and disposal records.
 5. Whether Pharmacy medicines may be sold online; FDA number on receipts.
 
+### NHIS and insurance (plan step R6, owner-approved 2026-11-28)
+
+```
+payers        id, name, kind (nhis | private), copay_percent (0 for NHIS), notes, is_active, timestamps
+payer_prices  id, payer_id, menu_item_id, product_pack_id nullable, code nullable, price; unique per
+              payer/product/pack -- no row: not covered
+claims        id, branch_id, order_id unique, payer_id, member_name, member_number, ccc_code nullable,
+              status (to_submit|submitted|part_paid|paid|rejected), amount, paid_amount, submitted_at,
+              paid_at, rejection_reason, created_by, notes, timestamps
+claim_items   id, claim_id, order_item_id, code, quantity, unit_price, amount, timestamps
+orders        + claim_total default 0   -- the scheme's share; the customer paid total − claim_total
+```
+
+- A pharmacy's only (`pharmacy` route middleware, `@pharmacy`). Any cashier bills a sale to a
+  scheme at the till (owner) with the member's name, number and (NHIS) CCC — kept in the session
+  with the cart (`PosPayerService`), cleared when placed or held.
+- `PayerPricingService`: a line the scheme prices (for that pack, or the product) is charged at the
+  scheme's price and the scheme owes it less the co-pay — **no co-pay on NHIS** (owner: the NHIS
+  price only). Uncovered, free and price-changed lines the patient pays. No promotion with a scheme.
+- `OrderCreationService` stores `claim_total`; the customer's payment row is `total − claim_total`;
+  `ClaimService::createFor()` makes the claim and its lines.
+- **Till takings exclude `claim_total`** (`OrderReportService::financialSummary()` `till_total`);
+  revenue keeps the full value. A scheme sale can't be returned at the till (a manager's job).
+- Claims (`ClaimService`, `orders.refund`: owner and managers): mark submitted, payments in parts,
+  rejection with reason, a month's CSV export per scheme, what each scheme owes. Each step writes
+  an order_events bookkeeping row on the sale. Scheme price lists import from CSV/Excel
+  (`PayerPriceImportService`: SKU, then barcode, then exact name).
+
+**To confirm with the pilot pharmacy (assumed from common Ghana practice, 2026-11-28):**
+1. NHIS: no charge to the patient for covered medicines; what the CCC and member checks need.
+2. NHIA's claim submission format (e-claims) — the export is CSV until it's known.
+3. Which insurers they take, each one's co-pay and claim format, pre-authorisation.
+4. Returns and refunds of a scheme sale: what goes back to the patient, how the claim changes.
+
 ## Customers
 
 ```

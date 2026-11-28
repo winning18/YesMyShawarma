@@ -133,6 +133,11 @@ class CounterReturnService
         if ($days === 0) {
             throw ValidationException::withMessages(['reference' => __('This business doesn\'t take returns. The owner can change that under Settings.')]);
         }
+        // A sale billed to NHIS or an insurer (R6): what to give back and how
+        // the claim changes are for a manager, from Claims and Refunds.
+        if ($order->claim_total > 0) {
+            throw ValidationException::withMessages(['reference' => __('Sale :reference was billed to NHIS or an insurer, so it can\'t be returned at the till. Ask a manager.', ['reference' => $order->reference])]);
+        }
         if ($order->payment_status !== 'paid' || in_array($order->status, ['cancelled', 'rejected', 'abandoned', 'pending_payment'], true)) {
             throw ValidationException::withMessages(['reference' => __('Sale :reference wasn\'t paid, so there\'s nothing to return.', ['reference' => $order->reference])]);
         }

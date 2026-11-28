@@ -611,6 +611,7 @@
                         const payload = await this.tablesRequest(url);
                         this.lines = payload.lines;
                         if ('pharmacy' in this) this.pharmacy = payload.pharmacy ?? null;
+                        if ('payer' in this) this.payer = payload.payer ?? null;
                         this.subtotal = payload.subtotal;
                         this.foodSubtotal = payload.foodSubtotal;
                         this.discount = payload.discount;
@@ -911,6 +912,7 @@
 
                         this.lines = payload.lines;
                         if ('pharmacy' in this) this.pharmacy = payload.pharmacy ?? null;
+                        if ('payer' in this) this.payer = payload.payer ?? null;
                         this.subtotal = payload.subtotal;
                         this.foodSubtotal = payload.foodSubtotal;
                         this.discount = payload.discount;
@@ -1025,6 +1027,7 @@
                 resetForm() {
                     this.lines = [];
                     if ('pharmacy' in this) this.pharmacy = null;
+                    if ('payer' in this) this.payer = null;
                     this.subtotal = 0;
                     this.phone = phoneField('');
                     this.name = '';

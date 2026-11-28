@@ -34,6 +34,34 @@
             returnCredit: 0,
             pharmacy: @js($cart['pharmacy'] ?? null),
             checkOpen: false,
+            payer: @js($cart['payer'] ?? null),
+            payerOpen: false,
+
+            openPayer() {
+                this.payerOpen = true;
+                this.tillError = null;
+            },
+
+            async savePayer(form) {
+                this.tillBusy = true;
+                this.tillError = null;
+                try {
+                    this.applyPayload(await this.tillRequest(@js(route('dashboard.pos.payer')), 'POST', Object.fromEntries(new FormData(form))));
+                    this.payerOpen = false;
+                } catch (e) {
+                    this.tillError = window.explainError(e);
+                } finally {
+                    this.tillBusy = false;
+                }
+            },
+
+            async clearPayer() {
+                try {
+                    this.applyPayload(await this.tillRequest(@js(route('dashboard.pos.payer')), 'DELETE'));
+                } catch (e) {
+                    this.error = window.explainError(e);
+                }
+            },
 
             openCheck() {
                 this.checkOpen = true;
@@ -71,6 +99,7 @@
 
             applyPayload(payload) {
                 if ('pharmacy' in payload) this.pharmacy = payload.pharmacy;
+                if ('payer' in payload) this.payer = payload.payer;
                 this.lines = payload.lines;
                 this.subtotal = payload.subtotal;
                 this.foodSubtotal = payload.foodSubtotal;

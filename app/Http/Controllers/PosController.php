@@ -8,6 +8,7 @@ use App\Models\ComplimentaryOrder;
 use App\Models\DeliveryArea;
 use App\Models\DiningTable;
 use App\Models\Order;
+use App\Models\Payer;
 use App\Models\User;
 use App\Services\Branches\BranchContext;
 use App\Services\Cart\PosCartService;
@@ -21,6 +22,7 @@ use App\Services\Orders\Data\PlaceOrderData;
 use App\Services\Orders\Data\PlaceOrderItemData;
 use App\Services\Orders\OrderCreationService;
 use App\Services\Pos\PharmacySaleService;
+use App\Services\Pos\PosPayerService;
 use App\Services\Printing\PrintJobService;
 use App\Services\Promotions\PromotionService;
 use App\Services\Settings\BusinessType;
@@ -134,6 +136,8 @@ class PosController extends Controller
             'whatsappReward' => (int) app(SettingsService::class)->get(SettingsService::WHATSAPP_REWARD_AMOUNT, '1000'),
             'freebieStaff' => $this->staffForFreebies(app(BranchContext::class)),
             'isStaff' => $isStaff,
+            // A pharmacy's schemes (R6): NHIS and the insurers it bills.
+            'payers' => app(PosPayerService::class)->applies() ? Payer::where('is_active', true)->orderBy('kind')->orderBy('name')->get(['id', 'name', 'kind']) : collect(),
             'forceShiftStart' => $isStaff && ! $shifts->activeForBranch($branch->id),
             // Manager reaches this page via the dedicated Orders nav item
             // (dashboard.orders.live), never route('dashboard') — that now
@@ -426,6 +430,7 @@ class PosController extends Controller
                     : null,
                 // A round: recorded as cash until the bill is settled (TableTabService::settle()).
                 tableTabId: $tab?->id,
+                payer: app(PosPayerService::class)->data(),
             ));
         } catch (OrderPlacementException $e) {
             // A bill opened just now for this round, with nothing on it, goes again.
@@ -438,6 +443,7 @@ class PosController extends Controller
 
         $cart->clear();
         app(PharmacySaleService::class)->recordFor($order);
+        app(PosPayerService::class)->forget();
 
         // Step 8b: receipt, kitchen ticket and cash drawer through the print
         // agent when it's on; otherwise the POS prints through the browser.
@@ -474,7 +480,11 @@ class PosController extends Controller
     public static function cartPayload(PosCartService $cart, PromotionService $promotions): array
     {
         $summary = $cart->summary();
-        $promotion = $summary['branch'] ? $promotions->findActiveAutomatic($summary['branch']) : null;
+        // A pharmacy sale billed to NHIS or an insurer (R6): the scheme's prices, no promotion.
+        $priced = app(PosPayerService::class)->price($summary['lines'], $summary['subtotal']);
+        $summary['lines'] = $priced['lines'];
+        $summary['subtotal'] = $priced['subtotal'];
+        $promotion = $summary['branch'] && ! $priced['payer'] ? $promotions->findActiveAutomatic($summary['branch']) : null;
         $discount = ($promotion && $promotion->type !== 'buy_x_get_y_free')
             ? $promotions->calculateDiscount($promotion, $summary['subtotal'])
             : 0;
@@ -492,6 +502,7 @@ class PosController extends Controller
             'foodSubtotal' => $foodSubtotal,
             // A pharmacy's restricted medicines (R5): what the sale needs before it's placed.
             'pharmacy' => app(PharmacySaleService::class)->status($summary['lines']),
+            'payer' => $priced['payer'],
         ];
     }
 

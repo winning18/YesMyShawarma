@@ -306,6 +306,15 @@
     deduction" section), so staff/manager/general_manager have no stock
     screen of their own left to reach at all.
 --}}
+{{-- A pharmacy's NHIS and insurance claims (R6): the owner and managers. --}}
+@pharmacy
+@can('orders.refund')
+    <x-sidebar-link :href="route('dashboard.insurance.claims.index')" :active="request()->routeIs('dashboard.insurance.*')">
+        {{ __('Claims') }}
+    </x-sidebar-link>
+@endcan
+@endpharmacy
+
 {{-- A pharmacy's or shop's stock (R4): levels, buying, counts, transfers, reports. --}}
 @unlessrestaurant
 @can('stock.manage')

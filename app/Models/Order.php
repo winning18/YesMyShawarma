@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'reference', 'track_token', 'customer_id', 'branch_id',
     'fulfilment_type',
     'subtotal', 'discount_total', 'delivery_fee', 'tax_total', 'total',
+    // R6: the part NHIS or an insurer owes; the customer paid total − claim_total.
+    'claim_total',
     'promotion_id', 'payment_method', 'delivery_fee_paid_by', 'payment_status', 'channel', 'source', 'delivery_address_snapshot',
     'instructions', 'scheduled_for',
 ])]
@@ -171,6 +173,12 @@ class Order extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    /** A pharmacy sale billed to NHIS or an insurer (R6). */
+    public function claim(): HasOne
+    {
+        return $this->hasOne(Claim::class);
     }
 
     public function refunds(): HasMany

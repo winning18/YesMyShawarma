@@ -152,7 +152,9 @@ class OrderReportService
         };
 
         $grossRevenueTotal = (int) $revenueOrders->sum($salesValue);
-        $tillTotal = (int) $revenueOrders->sum($tillValue);
+        // A pharmacy's NHIS or insurance share is owed, not in the till (R6);
+        // it's still a sale, so revenue keeps it.
+        $tillTotal = (int) $revenueOrders->sum($tillValue) - (int) $revenueOrders->sum('claim_total');
 
         $refundTotal = (int) $refunds->sum('amount');
         $salesRefundedTotal = (int) $refunds->sum($salesRefunded);
@@ -288,7 +290,7 @@ class OrderReportService
             return Order::withoutGlobalScope(BranchScope::class)->where('shift_id', $shiftId)
                 ->when($channel, fn ($query) => $query->where('channel', $channel))
                 ->when($paymentMethod, fn ($query) => $query->where('payment_method', $paymentMethod))
-                ->get(['id', 'status', 'fulfilment_type', 'payment_method', 'channel', 'subtotal', 'discount_total', 'tax_total', 'total', 'delivery_fee', 'placed_at', 'accepted_at', 'ready_at', 'dispatched_at', 'delivered_at']);
+                ->get(['id', 'status', 'fulfilment_type', 'payment_method', 'channel', 'subtotal', 'discount_total', 'tax_total', 'total', 'claim_total', 'delivery_fee', 'placed_at', 'accepted_at', 'ready_at', 'dispatched_at', 'delivered_at']);
         }
 
         $query = Order::whereBetween('placed_at', [$from, $to])
@@ -303,7 +305,7 @@ class OrderReportService
             $query->withoutGlobalScope(BranchScope::class)->where('branch_id', $branchId);
         }
 
-        return $query->get(['id', 'status', 'fulfilment_type', 'payment_method', 'channel', 'subtotal', 'discount_total', 'tax_total', 'total', 'delivery_fee', 'placed_at', 'accepted_at', 'ready_at', 'dispatched_at', 'delivered_at']);
+        return $query->get(['id', 'status', 'fulfilment_type', 'payment_method', 'channel', 'subtotal', 'discount_total', 'tax_total', 'total', 'claim_total', 'delivery_fee', 'placed_at', 'accepted_at', 'ready_at', 'dispatched_at', 'delivered_at']);
     }
 
     /**

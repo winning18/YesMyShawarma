@@ -36,6 +36,7 @@ class HeldSaleService
         $cart->clear();
         // A pharmacy's approval belongs to the sale on screen (R5): held, it goes.
         app(PharmacySaleService::class)->forget();
+        app(PosPayerService::class)->forget();
 
         return $held;
     }

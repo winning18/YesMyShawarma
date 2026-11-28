@@ -8,11 +8,14 @@ use App\Models\Branch;
 use App\Models\DeliveryArea;
 use App\Models\MenuItem;
 use App\Models\Order;
+use App\Models\Payer;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\Customers\CustomerService;
 use App\Services\Delivery\DeliveryFeeCalculator;
 use App\Services\Freebies\FreebieService;
+use App\Services\Insurance\ClaimService;
+use App\Services\Insurance\PayerPricingService;
 use App\Services\Menu\MenuPricingService;
 use App\Services\Modules\ModuleService;
 use App\Services\Notifications\CustomerOrderNotifier;
@@ -171,6 +174,15 @@ class OrderCreationService
 
             [$itemRows, $subtotal] = $this->pricing->priceItems($branch, $data->items);
 
+            // A pharmacy sale billed to NHIS or an insurer (R6): the scheme's
+            // prices, and its share owed as a claim. No promotion with it.
+            $payer = null;
+            $schemeOwes = 0;
+            if ($data->payer) {
+                $payer = Payer::where('is_active', true)->find($data->payer->payerId) ?? throw OrderPlacementException::payerUnavailable();
+                [$itemRows, $subtotal, $schemeOwes] = app(PayerPricingService::class)->apply($itemRows, $payer);
+            }
+
             // An automatic promotion (e.g. "every Wednesday") always wins
             // the order's single promotion_id slot over a customer-entered
             // code — the checkout/POS UI already hides the code field on a
@@ -182,7 +194,7 @@ class OrderCreationService
             // already checked it live — that check only ever priced the
             // cart's subtotal at that moment, never trust it as the final
             // word. See PromotionService::validate().
-            $promotion = $this->promotions->findActiveAutomatic($branch, $data->paymentMethod);
+            $promotion = $payer ? null : $this->promotions->findActiveAutomatic($branch, $data->paymentMethod);
             $discountTotal = 0;
             $redemptionValue = 0;
 
@@ -217,7 +229,7 @@ class OrderCreationService
             } elseif ($promotion) {
                 $discountTotal = $this->promotions->calculateDiscount($promotion, $subtotal);
                 $redemptionValue = $discountTotal;
-            } elseif ($data->promoCode !== null) {
+            } elseif ($data->promoCode !== null && ! $payer) {
                 $promotion = $this->promotions->validate($data->promoCode, $branch, $customer, $subtotal);
                 $discountTotal = $this->promotions->calculateDiscount($promotion, $subtotal);
                 $redemptionValue = $discountTotal;
@@ -257,6 +269,7 @@ class OrderCreationService
             // inside the prices is already in it.
             $tax = $this->tax->quote($subtotal - $discountTotal, $data->paymentMethod);
             $total = $subtotal - $discountTotal + $deliveryFee + $tax['added'];
+            $claimTotal = min($total, $schemeOwes);
 
             $manuallySettled = in_array($data->paymentMethod, Order::MANUALLY_SETTLED_PAYMENT_METHODS, true);
             $initialStatus = $manuallySettled ? 'paid' : 'pending_payment';
@@ -298,6 +311,7 @@ class OrderCreationService
                 'discount_total' => $discountTotal,
                 'delivery_fee' => $deliveryFee,
                 'tax_total' => $tax['tax_total'],
+                'claim_total' => $claimTotal,
                 'promotion_id' => $promotion?->id,
                 'total' => $total,
                 'payment_method' => $data->paymentMethod,
@@ -330,6 +344,7 @@ class OrderCreationService
                 $this->promotions->redeem($promotion, $order, $customer, $redemptionValue);
             }
 
+            $created = [];
             foreach ($itemRows as $row) {
                 $orderItem = $order->items()->create([
                     'menu_item_id' => $row['menu_item_id'],
@@ -346,6 +361,7 @@ class OrderCreationService
                     'price_changed_by' => $row['price_changed_by'] ?? null,
                     'cost_snapshot' => $row['cost_snapshot'] ?? null,
                 ]);
+                $created[] = [$orderItem, $row];
 
                 foreach ($row['options'] as $option) {
                     $orderItem->options()->create([
@@ -357,11 +373,16 @@ class OrderCreationService
                 }
             }
 
+            if ($payer) {
+                app(ClaimService::class)->createFor($order, $payer, $data->payer, $created, $data->actorId);
+            }
+
             if ($manuallySettled) {
                 $order->payments()->create([
                     'provider' => $data->paymentMethod,
                     'provider_reference' => $data->paymentMethod === 'momo' ? $data->paymentReference : null,
-                    'amount' => $total,
+                    // The customer's part; a scheme's share is a claim (R6).
+                    'amount' => $total - $claimTotal,
                     'currency' => 'GHS',
                     'status' => $initialPaymentStatus,
                     'verified_at' => $initialPaymentStatus === 'paid' ? now() : null,

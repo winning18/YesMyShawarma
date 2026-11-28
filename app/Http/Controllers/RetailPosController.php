@@ -6,6 +6,7 @@ use App\Exceptions\OrderPlacementException;
 use App\Models\HeldSale;
 use App\Models\MenuItem;
 use App\Models\Order;
+use App\Models\Payer;
 use App\Services\Branches\BranchContext;
 use App\Services\Cart\PosCartService;
 use App\Services\Menu\MenuPricingService;
@@ -13,6 +14,7 @@ use App\Services\Orders\CounterReturnService;
 use App\Services\Orders\Data\PlaceOrderItemData;
 use App\Services\Pos\HeldSaleService;
 use App\Services\Pos\PharmacySaleService;
+use App\Services\Pos\PosPayerService;
 use App\Services\Pos\RetailPosService;
 use App\Services\Promotions\PromotionService;
 use App\Services\Shifts\ShiftService;
@@ -135,6 +137,32 @@ class RetailPosController extends Controller
 
         $approver = $pins->approver($v['staff_code'], $v['pin'], $branch->id);
         $pharmacy->approve($cart->summary()['lines'], $approver, $v['prescription'] ?? [], $request->file('photo'), $branch->id);
+
+        return response()->json(PosController::cartPayload($cart, $promotions));
+    }
+
+    /** The sale billed to NHIS or an insurer (R6): the scheme and the member, or back to the patient. */
+    public function payer(Request $request, PosCartService $cart, PosPayerService $payers, PromotionService $promotions): JsonResponse
+    {
+        Gate::authorize('orders.create');
+        abort_unless($payers->applies(), 404);
+
+        if ($request->isMethod('delete')) {
+            $payers->forget();
+
+            return response()->json(PosController::cartPayload($cart, $promotions));
+        }
+
+        $v = $request->validate([
+            'payer_id' => ['required', 'integer', 'exists:payers,id'],
+            'member_name' => ['required', 'string', 'max:255'],
+            'member_number' => ['required', 'string', 'max:60'],
+            'ccc_code' => ['nullable', 'string', 'max:30'],
+        ], [
+            'member_name.required' => __('Enter the member\'s name as on their card.'),
+            'member_number.required' => __('Enter the membership number from the card.'),
+        ]);
+        $payers->set(Payer::findOrFail($v['payer_id']), $v);
 
         return response()->json(PosController::cartPayload($cart, $promotions));
     }

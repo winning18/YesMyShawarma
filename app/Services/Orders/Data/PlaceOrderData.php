@@ -57,5 +57,7 @@ final class PlaceOrderData
         public readonly ?ComplimentaryData $complimentary = null,
         // A round on a table's bill (Tables module): paid when the bill is settled.
         public readonly ?int $tableTabId = null,
+        // A pharmacy sale billed to NHIS or an insurer (R6).
+        public readonly ?PayerData $payer = null,
     ) {}
 }
