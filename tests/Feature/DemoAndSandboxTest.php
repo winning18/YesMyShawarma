@@ -8,9 +8,13 @@ use App\Models\Customer;
 use App\Models\DiningTable;
 use App\Models\MenuItem;
 use App\Models\Order;
+use App\Models\StockBatch;
 use App\Models\User;
 use App\Services\Settings\BusinessProfile;
+use App\Services\Settings\BusinessType;
 use App\Services\Settings\SettingsService;
+use App\Services\Stock\ProductStockService;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -128,6 +132,33 @@ class DemoAndSandboxTest extends TestCase
         User::firstWhere('email', 'owner@demo.expresspos.test')->delete();
         Artisan::call('expresspos:describe');
         $this->assertSame('gm@demo.expresspos.test', json_decode(trim(Artisan::output()), true)['owner']['email']);
+    }
+
+    public function test_a_test_pharmacy_gets_stocked_demo_medicines(): void
+    {
+        $this->demoProducts('pharmacy', 'DEMO-AMOX', 'pom', 210.0, 11);
+    }
+
+    public function test_a_test_shop_gets_stocked_demo_products(): void
+    {
+        $this->demoProducts('shop', 'DEMO-WATER', null, 240.0, 12);
+    }
+
+    private function demoProducts(string $type, string $sku, ?string $class, float $stock, int $count): void
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+        app(BusinessType::class)->set($type);
+        $branch = Branch::create(['name' => 'Main', 'slug' => 'main', 'phone' => '+233200000001', 'address' => 'A', 'lat' => 5.6, 'lng' => -0.1, 'opens_at' => '08:00', 'closes_at' => '20:00']);
+        User::factory()->create();
+
+        $this->artisan('expresspos:demo-menu')->expectsOutputToContain("Demo products added: {$count} products, stocked at every branch.")->assertSuccessful();
+
+        $product = MenuItem::where('sku', $sku)->sole();
+        $this->assertSame($class, $product->medicine_class);
+        $this->assertSame($stock, app(ProductStockService::class)->onHand($branch->id, [$product->id])[$product->id]);
+        if ($type === 'pharmacy') {
+            $this->assertSame('DEMO1', StockBatch::whereHas('stockItem', fn ($q) => $q->where('menu_item_id', $product->id))->value('batch_number'));
+        }
     }
 
     public function test_a_test_client_can_get_the_demo_menu_once(): void

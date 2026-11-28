@@ -12,7 +12,8 @@
 #
 # The 20th value (2026-11-25, default live): a test client (Express POS
 # Admin's "This is a test client") is left out of the nightly backups;
-# test-demo also gets the demo menu (expresspos:demo-menu), restaurants only.
+# test-demo also gets the demo menu (expresspos:demo-menu): a restaurant's
+# dishes, or a pharmacy's or shop's stocked demo products.
 #
 # The 21st (R1, 2026-11-25, default restaurant): the kind of business, set
 # once here (expresspos:new-client --type). Only a pharmacy or shop passes
@@ -93,9 +94,7 @@ ARGS=(
 
 cd "$DIR"
 RESULT="$(sudo -u www-data php artisan expresspos:new-client "${ARGS[@]}" | tail -1)" || true
-if [[ "$KIND" == test-demo && "$TYPE" != restaurant ]]; then
-  echo "==> No demo menu: it's a restaurant's (demo products for a $TYPE come later)"
-elif [[ "$KIND" == test-demo && "$RESULT" == *'"ok":true'* ]]; then
+if [[ "$KIND" == test-demo && "$RESULT" == *'"ok":true'* ]]; then
   echo "==> Demo menu (a test client)"
   sudo -u www-data php artisan expresspos:demo-menu || echo "The demo menu couldn't be added; the client is set up without it."
 fi

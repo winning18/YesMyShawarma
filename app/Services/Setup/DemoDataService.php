@@ -8,12 +8,15 @@ use App\Models\DeliveryArea;
 use App\Models\DiningTable;
 use App\Models\MenuItem;
 use App\Models\OptionGroup;
+use App\Models\Supplier;
 use App\Models\User;
 use App\Services\Branches\WorkingHoursService;
+use App\Services\Menu\ProductImportService;
 use App\Services\Modules\ModuleService;
 use App\Services\Settings\BusinessProfile;
 use App\Services\Settings\BusinessType;
 use App\Services\Settings\SettingsService;
+use App\Services\Stock\PurchaseOrderService;
 use App\Services\Users\PinService;
 use App\Services\Users\UserManagementService;
 use Illuminate\Support\Collection;
@@ -124,9 +127,9 @@ class DemoDataService
         if (MenuItem::exists()) {
             throw new RuntimeException('This install already has a menu; the demo menu only goes on an empty one.');
         }
-        // The demo menu is a restaurant's; demo products for a pharmacy or shop come with R2.
+        // A pharmacy or shop gets demo products, stocked (plan R2's demo products).
         if (! app(BusinessType::class)->isRestaurant()) {
-            throw new RuntimeException('The demo menu is for restaurants; there are no demo products for a '.strtolower(app(BusinessType::class)->label()).' yet.');
+            return $this->fillProducts(app(BusinessType::class)->current());
         }
 
         $data = require database_path('seeders/data/demo_business.php');
@@ -135,6 +138,45 @@ class DemoDataService
             $this->menu($data, Branch::all());
             $this->deliveryAreas($data);
         });
+
+        return MenuItem::count();
+    }
+
+    /**
+     * A test pharmacy's or shop's demo products, through the product import
+     * (so it's what a real file would make), then a demo supplier's delivery
+     * to every branch: medicines with a batch a year from expiry.
+     */
+    private function fillProducts(string $type): int
+    {
+        $data = require database_path('seeders/data/demo_products.php');
+        $owner = User::query()->orderBy('id')->firstOrFail();
+
+        $path = tempnam(sys_get_temp_dir(), 'demo').'.csv';
+        $out = fopen($path, 'w');
+        fputcsv($out, $data['headings']);
+        foreach ($data[$type]['rows'] as $row) {
+            fputcsv($out, $row);
+        }
+        fclose($out);
+
+        $result = app(ProductImportService::class)->import($path, 'csv');
+        @unlink($path);
+        if (! $result['ok']) {
+            throw new RuntimeException('The demo products didn\'t import: '.implode(' ', $result['errors']));
+        }
+
+        $supplier = Supplier::firstOrCreate(['name' => 'Demo Supplier']);
+        $expiry = now('Africa/Accra')->addYear()->toDateString();
+        $lines = MenuItem::whereIn('sku', array_keys($data[$type]['stock']))->get()
+            ->map(fn (MenuItem $item) => [
+                'menu_item_id' => $item->id, 'quantity' => $data[$type]['stock'][$item->sku],
+                'unit_cost' => number_format(($item->cost_price ?? 0) / 100, 2, '.', ''),
+                'batch_number' => 'DEMO1', 'expiry_date' => $expiry,
+            ])->values()->all();
+        foreach (Branch::all() as $branch) {
+            app(PurchaseOrderService::class)->receiveWithoutOrder($branch->id, $supplier->id, $lines, $owner, 'Demo stock');
+        }
 
         return MenuItem::count();
     }

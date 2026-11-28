@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Settings\BusinessType;
 use App\Services\Setup\DemoDataService;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -27,7 +28,9 @@ class DemoMenuCommand extends Command
             return self::FAILURE;
         }
 
-        $this->info("Demo menu added: {$count} dishes, on sale at every branch.");
+        $this->info(app(BusinessType::class)->isRestaurant()
+            ? "Demo menu added: {$count} dishes, on sale at every branch."
+            : "Demo products added: {$count} products, stocked at every branch.");
 
         return self::SUCCESS;
     }
