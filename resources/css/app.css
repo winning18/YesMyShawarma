@@ -360,3 +360,49 @@ fieldset.xpos-invalid,
         @apply font-semibold;
     }
 }
+
+/*
+ * The switch (owner, 2026-11-29): every yes/no setting is a sliding switch,
+ * green when on, with the On/Off word beside it (resources/js/switch-labels.js).
+ * A tick box opts in with data-switch; tick boxes that pick from a list stay
+ * tick boxes. Beats @tailwindcss/forms' checkbox look by specificity.
+ */
+input[type='checkbox'][data-switch] {
+    appearance: none;
+    -webkit-appearance: none;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 1.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    background-color: #d1d5db;
+    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='10' cy='10' r='8' fill='white'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-size: auto 100%;
+    background-position: left center;
+    cursor: pointer;
+    vertical-align: middle;
+    transition: background-color 0.15s ease, background-position 0.15s ease;
+}
+input[type='checkbox'][data-switch]:checked,
+input[type='checkbox'][data-switch]:checked:hover,
+input[type='checkbox'][data-switch]:checked:focus {
+    background-color: #16a34a;
+    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='10' cy='10' r='8' fill='white'/%3e%3c/svg%3e");
+    background-size: auto 100%;
+    background-position: right center;
+}
+input[type='checkbox'][data-switch]:focus {
+    outline: none;
+    box-shadow: none;
+}
+input[type='checkbox'][data-switch]:focus-visible {
+    outline: 2px solid #16a34a;
+    outline-offset: 2px;
+    box-shadow: none;
+}
+input[type='checkbox'][data-switch]:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

@@ -20,7 +20,7 @@
                         <input type="hidden" name="modules[{{ $module['key'] }}]" value="0">
                         <input type="checkbox" data-switch name="modules[{{ $module['key'] }}]" value="1" @checked($module['on']) class="mt-1 rounded border-gray-300">
                     @else
-                        <input type="checkbox" checked disabled class="mt-1 rounded border-gray-300">
+                        <input type="checkbox" data-switch checked disabled class="mt-1 rounded border-gray-300">
                     @endif
                     <span>
                         <span class="block text-sm font-medium text-gray-800">{{ __($module['label']) }}</span>
