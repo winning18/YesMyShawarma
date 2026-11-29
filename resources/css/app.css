@@ -429,6 +429,7 @@ input[type='checkbox'][data-switch]:disabled {
     html.dark input:where(:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):not([type=file]):not([type=submit]):not([type=button])),
     html.dark select,
     html.dark textarea { background-color: #111827; border-color: #4b5563; color: #f3f4f6; }
+    html.dark input.bg-transparent, html.dark textarea.bg-transparent { background-color: transparent; }
     html.dark input::placeholder, html.dark textarea::placeholder { color: #6b7280; }
     html.dark input:disabled, html.dark select:disabled, html.dark textarea:disabled { background-color: #1a2332; color: #9ca3af; }
     html.dark input[type=checkbox]:not([data-switch]):not(:checked),
