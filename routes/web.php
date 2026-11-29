@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AboutController;
 use App\Http\Controllers\AccountSuspensionController;
+use App\Http\Controllers\AppearanceController;
 use App\Http\Controllers\BranchesController;
 use App\Http\Controllers\BranchManagementController;
 use App\Http\Controllers\BranchSelectionController;
@@ -617,6 +618,8 @@ Route::middleware(['auth:rider', 'verified', 'branch', 'password.change_required
 Route::middleware('auth:web,rider')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    // Each person's own Dark mode switch (2026-11-29), staff and riders alike.
+    Route::put('/appearance', [AppearanceController::class, 'update'])->name('appearance.update');
 
     Route::get('/branches/select', [BranchSelectionController::class, 'show'])->name('branches.select');
     Route::post('/branches/select', [BranchSelectionController::class, 'store'])->name('branches.select.store');

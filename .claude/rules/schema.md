@@ -1040,6 +1040,20 @@ user_page_access  id, user_id (FK cascade), page varchar(40), allowed bool, set_
 Only where a person differs from their role: a page added (`allowed`) or taken away. No row, the role
 decides. See permissions.md's "Pages per user".
 
+## Dark mode (owner, 2026-11-29)
+
+```
+users.appearance  varchar(5) nullable: 'light' | 'dark'; empty = the business's default
+```
+
+The business's default is the `appearance` setting (no setting = light), chosen at onboarding
+(`expresspos:new-client --appearance`, provision.sh's 22nd value) and changed in Business profile.
+Each person's own switch (menu under their name, staff and riders) saves to `users.appearance`;
+choosing what the business already uses clears it. `AppearanceService`; the staff and rider
+layouts put `class="dark"` on `<html>`; app.css's "Dark mode" block turns the staff screens'
+colour classes charcoal (screen only). Receipts, printouts, PDFs, the customer site and the
+sign-in page stay light. A new colour class on a staff screen needs its line in that block.
+
 ## Settings
 
 ```

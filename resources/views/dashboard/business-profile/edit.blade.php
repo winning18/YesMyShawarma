@@ -132,6 +132,21 @@
                 <p class="text-xs text-gray-500">{{ __('Main colour: buttons, highlights and the menu page. Accent: small touches like badges and links. Background: the website\'s header, home page, footer and loading screen. Text on each is made black or white automatically, and lighter and darker shades are worked out for you.') }}</p>
             </section>
 
+            {{-- Dark mode (2026-11-29): the business's default; each person can still switch it for themselves. --}}
+            <section class="space-y-3 border-t border-gray-100 pt-6">
+                <h3 class="font-semibold text-gray-800">{{ __('Look of the staff app') }}</h3>
+                <div class="flex flex-wrap gap-3">
+                    @foreach ($appearances as $value => $label)
+                        <label class="flex items-center gap-2 px-3 py-2 rounded-md border border-gray-300 cursor-pointer text-sm has-[:checked]:border-gray-800 has-[:checked]:ring-1 has-[:checked]:ring-gray-800">
+                            <input type="radio" name="appearance" value="{{ $value }}" @checked(old('appearance', $appearance) === $value) class="border-gray-300">
+                            {{ __($label) }}
+                        </label>
+                    @endforeach
+                </div>
+                <p class="text-xs text-gray-500">{{ __('What everyone sees on the dashboard, till, kitchen and rider screens unless they choose otherwise: each person can switch Dark mode on or off for themselves from the menu under their name. Receipts, printouts and the customer website always stay light.') }}</p>
+                <x-input-error class="mt-2" :messages="$errors->get('appearance')" />
+            </section>
+
             <section class="space-y-4 border-t border-gray-100 pt-6">
                 <h3 class="font-semibold text-gray-800">{{ __('Main branch') }}</h3>
                 <div>

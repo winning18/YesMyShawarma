@@ -12,6 +12,7 @@ use App\Services\Modules\ModuleService;
 use App\Services\Settings\BusinessProfile;
 use App\Services\Settings\BusinessType;
 use App\Services\Settings\SettingsService;
+use App\Services\Users\AppearanceService;
 use App\Services\Users\UserManagementService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\Artisan;
@@ -51,7 +52,7 @@ class ClientSetupService
     }
 
     /**
-     * @param  array{business: string, brand: array{primary: string, accent: string, background: string, logo: string}, branch: array{name: string, phone: string, address: string, lat: float, lng: float, opens_at: string, closes_at: string}, owner: array{name: string, email: string, phone: ?string}, support_email: ?string, modules: list<string>, theme?: string, type?: string}  $input
+     * @param  array{business: string, brand: array{primary: string, accent: string, background: string, logo: string}, branch: array{name: string, phone: string, address: string, lat: float, lng: float, opens_at: string, closes_at: string}, owner: array{name: string, email: string, phone: ?string}, support_email: ?string, modules: list<string>, theme?: string, type?: string, appearance?: string}  $input
      * @return array{branch: Branch, owner: array{user: User, temporary_password: string}, support: ?array{user: User, temporary_password: string}}
      */
     public function setUp(array $input): array
@@ -107,6 +108,8 @@ class ClientSetupService
             }
             // The website's look (2026-11-24): chosen at onboarding, Classic unless said otherwise.
             app(WebsiteThemeService::class)->set($input['theme'] ?? WebsiteThemeService::DEFAULT);
+            // The staff app's look (dark mode, 2026-11-29): chosen at onboarding, light unless said otherwise.
+            app(AppearanceService::class)->setBusinessDefault($input['appearance'] ?? AppearanceService::LIGHT);
 
             $owner = $this->users->create(['name' => $input['owner']['name'], 'email' => $input['owner']['email'], 'phone' => $input['owner']['phone'] ?? null], 'owner', $branch->id);
 

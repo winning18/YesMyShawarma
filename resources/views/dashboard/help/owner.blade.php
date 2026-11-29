@@ -6,6 +6,7 @@
             <li>{{ __('Name, logo and colours: what staff and customers see, and what prints on receipts.') }}</li>
             <li>{{ __('Receipt message: a line at the bottom of every receipt, e.g. "Thank you, come again!".') }}</li>
             <li>{{ __('TIN: your GRA tax number, printed on receipts when you charge tax.') }}</li>
+            <li>{{ __('Look of the staff app: Light or Dark for everyone. Each person can still switch Dark mode on or off for themselves from the menu under their name. Receipts and printouts always stay light.') }}</li>
         </ul>
         <p>{{ __('Settings →') }} <b>{{ __('Modules') }}</b>: {{ __('switch on only what you use (delivery, market list and profit, stock, promotions…). A module that\'s off disappears completely, and its data is kept if you switch it back on.') }}</p>
     </section>

@@ -6,6 +6,7 @@
             <li>{{ __('Anywhere else: sign in with your email and password.') }}</li>
             <li>{{ __('Forgot your PIN? Ask a manager to reset it. After 5 wrong tries your Staff ID is locked for 15 minutes.') }}</li>
             <li>{{ __('The first time you use a temporary password, you choose your own.') }}</li>
+            <li>{{ __('Prefer a dark screen? Tap your name at the bottom of the menu and switch Dark mode on. It follows you on every device.') }}</li>
         </ul>
     </section>
 

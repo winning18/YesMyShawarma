@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => $darkMode ?? false])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -46,6 +46,7 @@
                 --}}
                 <div class="border-t border-gray-100 p-4 shrink-0 text-sm">
                     <div class="text-gray-800 font-medium truncate">{{ Auth::user()?->name }}</div>
+                    <x-appearance-switch :dark="$darkMode ?? false" class="my-2" />
                     <form method="POST" action="{{ route('rider.logout') }}">
                         @csrf
                         <button type="submit" class="text-gray-500 hover:text-gray-800">{{ __('Log out') }}</button>
@@ -99,6 +100,7 @@
 
                     <div class="border-t border-gray-100 p-4 shrink-0 text-sm">
                         <div class="text-gray-800 font-medium">{{ Auth::user()?->name }}</div>
+                        <x-appearance-switch :dark="$darkMode ?? false" class="mt-2" />
                         <form method="POST" action="{{ route('rider.logout') }}">
                             @csrf
                             <button type="submit" class="text-gray-500 hover:text-gray-800 mt-2">{{ __('Log out') }}</button>

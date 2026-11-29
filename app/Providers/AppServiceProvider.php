@@ -24,6 +24,7 @@ use App\Services\Settings\BusinessType;
 use App\Services\Settings\SettingsService;
 use App\Services\Shifts\CounterService;
 use App\Services\Shifts\ShiftService;
+use App\Services\Users\AppearanceService;
 use App\Services\Users\PageAccessService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -127,6 +128,12 @@ class AppServiceProvider extends ServiceProvider
             $profile = app(BusinessProfile::class);
             $view->with('brandIconUrl', $profile->iconUrl());
             $view->with('brandCssVariables', $profile->cssVariables());
+        });
+
+        // Dark mode (2026-11-29): the staff and rider layouts only. Receipts,
+        // printouts, the customer site and the sign-in page stay light.
+        View::composer(['layouts.app', 'layouts.rider'], function ($view) {
+            $view->with('darkMode', app(AppearanceService::class)->isDark(auth()->user()));
         });
 
         // Public forms a bot can reach (contact, newsletter): per IP, three

@@ -37,6 +37,8 @@
                     {{ __('Profile') }}
                 </x-dropdown-link>
 
+                <x-appearance-switch :dark="$darkMode ?? false" class="px-4 py-2" />
+
                 <!-- Authentication -->
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
@@ -107,6 +109,8 @@
                 <x-sidebar-link :href="route('profile.edit')">
                     {{ __('Profile') }}
                 </x-sidebar-link>
+
+                <x-appearance-switch :dark="$darkMode ?? false" class="px-3 py-2" />
 
                 <!-- Authentication -->
                 <form method="POST" action="{{ route('logout') }}">

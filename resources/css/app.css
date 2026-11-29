@@ -124,6 +124,9 @@
     --brand-accent-ink: 255 255 255;
     --brand-primary-text: 55 65 81;
     --brand-accent-text: 75 85 99;
+    --brand-primary-text-dark: 209 213 219;
+    --brand-accent-text-dark: 209 213 219;
+    --brand-background-text-dark: 209 213 219;
     --brand-background: 31 41 55;
     --brand-background-light: 188 191 195;
     --brand-background-dark: 25 31 44;
@@ -405,4 +408,160 @@ input[type='checkbox'][data-switch]:focus-visible {
 input[type='checkbox'][data-switch]:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+}
+
+/*
+ * Dark mode (owner-approved 2026-11-29; AppearanceService). The staff and
+ * rider layouts put class="dark" on <html> for whoever has it on. One
+ * stylesheet turns the light colours the staff screens use into the neutral
+ * charcoal palette: page #111827, cards #1f2937, lines #374151, text #f3f4f6. Status colours
+ * keep their meaning (green, red, amber, indigo, blue), lightened to read on
+ * dark; the business's brand colours stay its own. Screen only: anything
+ * printed from a dark screen prints light. A new colour class on a staff
+ * screen needs its line here.
+ */
+@media screen {
+    html.dark { color-scheme: dark; }
+    html.dark body { background-color: #111827; color: #f3f4f6; }
+    html.dark *, html.dark ::before, html.dark ::after { --tw-ring-offset-color: #1f2937; }
+
+    /* Form fields (@tailwindcss/forms draws them white). */
+    html.dark input:where(:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):not([type=file]):not([type=submit]):not([type=button])),
+    html.dark select,
+    html.dark textarea { background-color: #111827; border-color: #4b5563; color: #f3f4f6; }
+    html.dark input::placeholder, html.dark textarea::placeholder { color: #6b7280; }
+    html.dark input:disabled, html.dark select:disabled, html.dark textarea:disabled { background-color: #1a2332; color: #9ca3af; }
+    html.dark input[type=checkbox]:not([data-switch]):not(:checked),
+    html.dark input[type=radio]:not(:checked) { background-color: #111827; border-color: #6b7280; }
+    html.dark input[type=color] { background-color: #111827; border-color: #4b5563; }
+
+    /* A business logo may be dark on see-through: a light plate keeps it visible. */
+    html.dark img[data-app-logo] { background-color: #ffffff; padding: 0.25rem 0.5rem; border-radius: 0.375rem; }
+
+    /* Help guides (components/help-guide) carry their own colours. */
+    html.dark .help-guide h3, html.dark .help-guide b { color: #f3f4f6; }
+    html.dark .help-guide p, html.dark .help-guide ol, html.dark .help-guide ul { color: #d1d5db; }
+    html.dark .help-guide .tip { background: #1a2332; border-left-color: #6b7280; color: #d1d5db; }
+
+    html.dark .bg-white { background-color: #1f2937; }
+    html.dark .bg-gray-50 { background-color: #1a2332; }
+    html.dark .bg-gray-100 { background-color: #111827; }
+    html.dark .bg-gray-200,
+    html.dark .bg-brand-gray-100,
+    html.dark .active\:bg-gray-900:active,
+    html.dark .bg-gray-900 { background-color: #374151; }
+    html.dark .bg-gray-800,
+    html.dark .file\:bg-gray-800::file-selector-button { background-color: #4b5563; }
+    html.dark .hover\:bg-gray-900:hover,
+    html.dark .hover\:bg-gray-700:hover,
+    html.dark .focus\:bg-gray-700:focus,
+    html.dark .hover\:bg-black:hover { background-color: #6b7280; }
+    html.dark .hover\:bg-white:hover,
+    html.dark .hover\:bg-gray-50:hover,
+    html.dark .hover\:bg-gray-100:hover,
+    html.dark .focus\:bg-gray-50:focus,
+    html.dark .focus\:bg-gray-100:focus { background-color: #374151; }
+    html.dark .hover\:bg-gray-200:hover,
+    html.dark .hover\:bg-gray-300:hover { background-color: #4b5563; }
+    html.dark .bg-green-50 { background-color: rgb(34 197 94 / 0.14); }
+    html.dark .bg-green-100,
+    html.dark .hover\:bg-green-50:hover,
+    html.dark .focus\:bg-green-100:focus { background-color: rgb(34 197 94 / 0.22); }
+    html.dark .bg-green-200,
+    html.dark .hover\:bg-green-100:hover { background-color: rgb(34 197 94 / 0.3); }
+    html.dark .bg-red-50 { background-color: rgb(239 68 68 / 0.14); }
+    html.dark .bg-red-100,
+    html.dark .hover\:bg-red-50:hover,
+    html.dark .focus\:bg-red-100:focus { background-color: rgb(239 68 68 / 0.22); }
+    html.dark .bg-red-200,
+    html.dark .hover\:bg-red-100:hover { background-color: rgb(239 68 68 / 0.3); }
+    html.dark .bg-amber-50 { background-color: rgb(245 158 11 / 0.14); }
+    html.dark .bg-amber-100,
+    html.dark .hover\:bg-amber-50:hover,
+    html.dark .focus\:bg-amber-100:focus { background-color: rgb(245 158 11 / 0.22); }
+    html.dark .bg-amber-200,
+    html.dark .hover\:bg-amber-100:hover { background-color: rgb(245 158 11 / 0.3); }
+    html.dark .bg-blue-50 { background-color: rgb(59 130 246 / 0.14); }
+    html.dark .bg-blue-100,
+    html.dark .hover\:bg-blue-50:hover,
+    html.dark .focus\:bg-blue-100:focus { background-color: rgb(59 130 246 / 0.22); }
+    html.dark .bg-blue-200,
+    html.dark .hover\:bg-blue-100:hover { background-color: rgb(59 130 246 / 0.3); }
+    html.dark .bg-indigo-50 { background-color: rgb(99 102 241 / 0.14); }
+    html.dark .bg-indigo-100,
+    html.dark .hover\:bg-indigo-50:hover,
+    html.dark .focus\:bg-indigo-100:focus { background-color: rgb(99 102 241 / 0.22); }
+    html.dark .bg-indigo-200,
+    html.dark .hover\:bg-indigo-100:hover { background-color: rgb(99 102 241 / 0.3); }
+    html.dark .text-gray-900,
+    html.dark .text-gray-800,
+    html.dark .hover\:text-gray-900:hover,
+    html.dark .hover\:text-gray-800:hover,
+    html.dark .focus\:text-gray-800:focus { color: #f3f4f6; }
+    html.dark .text-gray-700,
+    html.dark .hover\:text-gray-700:hover,
+    html.dark .focus\:text-gray-700:focus { color: #e5e7eb; }
+    html.dark .text-gray-600 { color: #d1d5db; }
+    html.dark .text-gray-500,
+    html.dark .hover\:text-gray-500:hover { color: #9ca3af; }
+    html.dark .text-gray-400 { color: #8590a0; }
+    html.dark .text-gray-300,
+    html.dark .text-brand-gray-300 { color: #6b7280; }
+    html.dark .text-red-600,
+    html.dark .hover\:text-red-600:hover { color: #f87171; }
+    html.dark .text-red-700 { color: #fca5a5; }
+    html.dark .text-red-800,
+    html.dark .hover\:text-red-900:hover { color: #fecaca; }
+    html.dark .text-green-600,
+    html.dark .text-green-700,
+    html.dark .hover\:text-green-700:hover { color: #4ade80; }
+    html.dark .text-green-800 { color: #86efac; }
+    html.dark .text-amber-600,
+    html.dark .text-amber-700 { color: #fbbf24; }
+    html.dark .text-amber-800 { color: #fcd34d; }
+    html.dark .text-amber-900 { color: #fde68a; }
+    html.dark .text-indigo-600,
+    html.dark .text-indigo-700 { color: #a5b4fc; }
+    html.dark .text-indigo-800,
+    html.dark .text-indigo-900,
+    html.dark .hover\:text-indigo-800:hover,
+    html.dark .focus\:text-indigo-800:focus { color: #c7d2fe; }
+    html.dark .text-blue-600,
+    html.dark .text-blue-700 { color: #93c5fd; }
+    html.dark .text-blue-800 { color: #bfdbfe; }
+    html.dark .text-brand-yellow-dark { color: rgb(var(--brand-primary-text-dark)); }
+    html.dark .text-brand-red { color: rgb(var(--brand-accent-text-dark)); }
+    html.dark .border-gray-100,
+    html.dark .border-gray-200,
+    html.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+    html.dark .divide-gray-50 > :not([hidden]) ~ :not([hidden]) { border-color: #374151; }
+    html.dark .border-gray-300,
+    html.dark .focus\:border-gray-300:focus { border-color: #4b5563; }
+    html.dark .hover\:border-gray-300:hover,
+    html.dark .hover\:border-gray-400:hover { border-color: #6b7280; }
+    html.dark .border-gray-800,
+    html.dark .has-\[\:checked\]\:border-gray-800:has(:checked) { border-color: #d1d5db; }
+    html.dark .has-\[\:checked\]\:ring-gray-800:has(:checked) { --tw-ring-color: #d1d5db; }
+    html.dark .border-red-100,
+    html.dark .border-red-200,
+    html.dark .border-red-300 { border-color: rgb(248 113 113 / 0.4); }
+    html.dark .border-green-200,
+    html.dark .border-green-300 { border-color: rgb(74 222 128 / 0.4); }
+    html.dark .border-amber-200,
+    html.dark .border-amber-300 { border-color: rgb(251 191 36 / 0.4); }
+    html.dark .border-indigo-200,
+    html.dark .border-indigo-300 { border-color: rgb(165 180 252 / 0.4); }
+
+    /* Hover and focus colours left as they are: restated so the dark base colours above don't outrank them. */
+    html.dark .hover\:bg-amber-700:hover { background-color: #b45309; }
+    html.dark .hover\:bg-blue-700:hover { background-color: #1d4ed8; }
+    html.dark .hover\:bg-green-700:hover { background-color: #15803d; }
+    html.dark .hover\:bg-green-800:hover { background-color: #166534; }
+    html.dark .hover\:bg-indigo-700:hover { background-color: #4338ca; }
+    html.dark .hover\:bg-red-500:hover { background-color: #ef4444; }
+    html.dark .hover\:bg-red-700:hover { background-color: #b91c1c; }
+    html.dark .active\:bg-red-700:active { background-color: #b91c1c; }
+    html.dark .focus\:border-indigo-500:focus { border-color: #6366f1; }
+    html.dark .focus\:border-indigo-700:focus { border-color: #4338ca; }
+    html.dark .focus\:border-red-500:focus { border-color: #ef4444; }
 }

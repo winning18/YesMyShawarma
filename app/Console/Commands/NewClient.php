@@ -6,6 +6,7 @@ use App\Services\Content\WebsiteThemeService;
 use App\Services\Modules\ModuleService;
 use App\Services\Settings\BusinessType;
 use App\Services\Setup\ClientSetupService;
+use App\Services\Users\AppearanceService;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -36,6 +37,7 @@ use function Laravel\Prompts\text;
     {--background-colour= : Website background colour, #rrggbb (required): header, home page, footer}
     {--logo= : Path to the logo on this server: PNG, JPG or WebP, up to 2 MB (required)}
     {--theme=classic : Website look: classic, photo or onepage (with the Website module)}
+    {--appearance=light : Look of the staff app: light or dark (each person can switch it for themselves)}
     {--json : Print the result as one line of JSON (for the Express POS admin portal)}')]
 #[Description('Set up a fresh Express POS install for a new client: business, first branch, owner account and modules')]
 class NewClient extends Command
@@ -76,6 +78,7 @@ class NewClient extends Command
             'type' => $this->option('type') ?: BusinessType::RESTAURANT,
             'modules' => $this->modules(),
             'theme' => $this->option('theme') ?: WebsiteThemeService::DEFAULT,
+            'appearance' => $this->option('appearance') ?: AppearanceService::LIGHT,
         ];
 
         $validator = Validator::make($input, [
@@ -93,6 +96,7 @@ class NewClient extends Command
             'support_email' => ['nullable', 'email', 'max:255'],
             'theme' => ['required', Rule::in(array_keys(WebsiteThemeService::THEMES))],
             'type' => ['required', Rule::in(array_keys(BusinessType::TYPES))],
+            'appearance' => ['required', Rule::in(array_keys(AppearanceService::APPEARANCES))],
             'brand.primary' => ['required', 'regex:/^#[0-9a-f]{6}$/'],
             'brand.accent' => ['required', 'regex:/^#[0-9a-f]{6}$/'],
             'brand.background' => ['required', 'regex:/^#[0-9a-f]{6}$/'],
@@ -108,6 +112,7 @@ class NewClient extends Command
             'brand.background.regex' => 'The background colour must be #rrggbb.',
             'theme.in' => 'The website look must be classic, photo or onepage.',
             'type.in' => 'The business type must be restaurant, pharmacy or shop.',
+            'appearance.in' => 'The look of the staff app must be light or dark.',
         ]);
 
         if ($validator->fails()) {
@@ -131,6 +136,7 @@ class NewClient extends Command
                 'branch' => $result['branch']->name,
                 'modules' => $input['modules'],
                 'theme' => $input['theme'],
+                'appearance' => $input['appearance'],
                 'accounts' => array_values(array_filter([
                     ['role' => 'owner', 'email' => $result['owner']['user']->email, 'temporary_password' => $result['owner']['temporary_password']],
                     $result['support'] ? ['role' => 'support', 'email' => $result['support']['user']->email, 'temporary_password' => $result['support']['temporary_password']] : null,
@@ -142,6 +148,7 @@ class NewClient extends Command
 
         $this->info("{$input['business']} is set up, with {$result['branch']->name} as its first branch.");
         $this->line('Business type: '.BusinessType::TYPES[$input['type']]);
+        $this->line('Staff app look: '.AppearanceService::APPEARANCES[$input['appearance']]);
         $this->line('Modules on: '.($input['modules'] ? implode(', ', array_map(fn ($m) => ModuleService::MODULES[$m]['label'], $input['modules'])) : 'none (POS only)'));
         $this->newLine();
         $this->line('Sign-in details (shown once; each must set a new password on first sign-in):');

@@ -136,6 +136,14 @@ class SettingsService
      */
     public const WEBSITE_THEME = 'website_theme';
 
+    /**
+     * The staff app's look for this business (owner, 2026-11-29): 'light'
+     * (the default; no setting means light) or 'dark'. Chosen at onboarding,
+     * changed by the owner in Business profile; each person may override it
+     * for themselves (users.appearance). See AppearanceService.
+     */
+    public const APPEARANCE = 'appearance';
+
     public function websiteDomain(): ?string
     {
         $domain = $this->get(self::WEBSITE_DOMAIN);

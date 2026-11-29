@@ -10,6 +10,10 @@ const word = (key, fallback) => (window.xposText && window.xposText[key]) || fal
 // Inline styles, not Tailwind classes: Tailwind's build doesn't read JS files.
 const ON = { background: '#dcfce7', color: '#166534' };
 const OFF = { background: '#f3f4f6', color: '#4b5563' };
+// Dark mode (2026-11-29): <html class="dark">.
+const DARK_ON = { background: 'rgb(34 197 94 / 0.2)', color: '#86efac' };
+const DARK_OFF = { background: '#374151', color: '#d1d5db' };
+const dark = () => document.documentElement.classList.contains('dark');
 
 function addLabel(box) {
     if (box.dataset.switchReady) {
@@ -25,7 +29,7 @@ function addLabel(box) {
     });
     const update = () => {
         badge.textContent = box.checked ? word('switchOn', 'On') : word('switchOff', 'Off');
-        Object.assign(badge.style, box.checked ? ON : OFF);
+        Object.assign(badge.style, box.checked ? (dark() ? DARK_ON : ON) : (dark() ? DARK_OFF : OFF));
     };
     box.insertAdjacentElement('afterend', badge);
     box.addEventListener('change', update);

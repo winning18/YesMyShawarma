@@ -251,6 +251,8 @@ class BusinessProfile
             $vars['--'.Str::of($key)->replace('_', '-').'-ink'] = $this->inkFor($this->colours()[$key]);
             // The colour as text or a link on white: darkened just enough to read (WCAG AA).
             $vars['--'.Str::of($key)->replace('_', '-').'-text'] = $this->readableOnWhite($this->colours()[$key]);
+            // The same on the dark mode's cards (#1F2937, 2026-11-29): lightened just enough to read.
+            $vars['--'.Str::of($key)->replace('_', '-').'-text-dark'] = $this->readableOnDark($this->colours()[$key]);
         }
 
         // The main colour where it sits on the background (header links,
@@ -290,6 +292,19 @@ class BusinessProfile
 
         for ($i = 0; $i < 20 && 1.05 / ($this->luminance($rgb) + 0.05) < 4.5; $i++) {
             $rgb = array_map(fn (int $c) => (int) floor($c * 0.9), $rgb);
+        }
+
+        return implode(' ', $rgb);
+    }
+
+    /** Lightened towards white until it reads (4.5:1) on dark mode's cards, #1F2937. */
+    private function readableOnDark(string $hex): string
+    {
+        $rgb = sscanf($hex, '#%02x%02x%02x');
+        $card = $this->luminance([31, 41, 55]);
+
+        for ($i = 0; $i < 20 && ($this->luminance($rgb) + 0.05) / ($card + 0.05) < 4.5; $i++) {
+            $rgb = array_map(fn (int $c) => (int) ceil($c + (255 - $c) * 0.15), $rgb);
         }
 
         return implode(' ', $rgb);

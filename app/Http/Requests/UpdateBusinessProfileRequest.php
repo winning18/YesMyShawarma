@@ -3,9 +3,11 @@
 namespace App\Http\Requests;
 
 use App\Services\Media\ImageRules;
+use App\Services\Users\AppearanceService;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateBusinessProfileRequest extends FormRequest
 {
@@ -45,6 +47,8 @@ class UpdateBusinessProfileRequest extends FormRequest
             'icon' => app(ImageRules::class)->rules('icon'),
             'remove_logo' => ['boolean'],
             'remove_icon' => ['boolean'],
+            // The staff app's default look (dark mode, 2026-11-29).
+            'appearance' => ['nullable', Rule::in(array_keys(AppearanceService::APPEARANCES))],
         ];
     }
 

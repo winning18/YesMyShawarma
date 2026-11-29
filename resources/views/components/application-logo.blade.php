@@ -1,1 +1,1 @@
-<x-brand-logo {{ $attributes }} text-class="font-bold text-lg text-gray-800" />
+<x-brand-logo {{ $attributes }} data-app-logo text-class="font-bold text-lg text-gray-800" />
