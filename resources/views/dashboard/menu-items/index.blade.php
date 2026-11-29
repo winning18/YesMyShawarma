@@ -48,13 +48,7 @@
 
                                 <div class="flex items-center gap-3">
                                     @if ($canToggleAvailability)
-                                        <form method="POST" action="{{ route('dashboard.menu-items.toggle-availability', $item) }}">
-                                            @csrf
-                                            <button
-                                                type="submit"
-                                                class="text-xs px-2 py-1 rounded-md {{ ($pivot?->is_available ?? true) ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700' }}"
-                                            >{{ ($pivot?->is_available ?? true) ? __('Available') : __('Sold out') }}</button>
-                                        </form>
+                                        <x-availability-switch :item="$item" :available="$pivot?->is_available ?? true" />
                                     @endif
 
                                     @can('menu.edit_content')

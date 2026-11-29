@@ -17,7 +17,7 @@
             <section class="space-y-3" data-search-group="{{ mb_strtolower($group['category']->name) }}">
                 <h3 class="font-semibold text-gray-800">{{ $group['category']->name }}</h3>
 
-                {{-- Tiles like the till's (owner, 2026-11-28): tap the button to switch between Available and Sold out. --}}
+                {{-- Tiles like the till's (owner, 2026-11-28): an On/Off switch for Available (owner, 2026-11-29). --}}
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                     @foreach ($group['items'] as $row)
                         @php $item = $row['item']; $pivot = $row['pivot']; $available = $pivot?->is_available ?? true; @endphp
@@ -25,13 +25,7 @@
                             <x-product-image :item="$item" class="w-full" />
                             <p class="text-sm font-semibold text-gray-800 truncate" title="{{ $item->name }}">{{ $item->name }}</p>
 
-                            <form method="POST" action="{{ route('dashboard.menu-items.toggle-availability', $item) }}" class="mt-auto">
-                                @csrf
-                                <button
-                                    type="submit"
-                                    class="w-full text-xs font-semibold px-2 py-1.5 rounded-md {{ $available ? 'bg-green-50 text-green-700 hover:bg-green-100' : 'bg-red-50 text-red-700 hover:bg-red-100' }}"
-                                >{{ $available ? __('Available') : __('Sold out') }}</button>
-                            </form>
+                            <x-availability-switch :item="$item" :available="$available" :full="true" class="mt-auto" />
                         </div>
                     @endforeach
                 </div>

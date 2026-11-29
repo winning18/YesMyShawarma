@@ -72,12 +72,9 @@
                             <td class="px-4 py-2 text-right tabular-nums {{ ($stock[$item->id] ?? 0) <= 0 ? 'text-red-700' : '' }}">{{ rtrim(rtrim(number_format($stock[$item->id] ?? 0, 2, '.', ''), '0'), '.') }}</td>
                             <td class="px-4 py-2">
                                 @if ($canToggleAvailability)
-                                    <form method="POST" action="{{ route('dashboard.menu-items.toggle-availability', $item) }}">
-                                        @csrf
-                                        <button type="submit" class="text-xs px-2 py-1 rounded-md {{ $available ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700' }}">{{ $available ? __('Available') : __('Sold out') }}</button>
-                                    </form>
+                                    <x-availability-switch :item="$item" :available="$available" />
                                 @else
-                                    {{ $available ? __('Available') : __('Sold out') }}
+                                    {{ $available ? __('On') : __('Off') }}
                                 @endif
                             </td>
                         </tr>
