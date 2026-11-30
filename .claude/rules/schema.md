@@ -199,7 +199,7 @@ prescriptions       id, branch_id, order_id nullable, patient_name, patient_phon
 ```
 
 - Only for a pharmacy (`BusinessType::PHARMACY`; Blade `@pharmacy`), and batches only for a product
-  with a medicine class (`BatchService::tracks()`).
+  with a medicine class (`BatchService::tracks()`; widened 2026-11-30, see below).
 - **Batches** (`BatchService`): received with number and expiry (required; a past expiry refused);
   sold earliest expiry first (FEFO), recorded in `order_item_batches`; stock with no batch sold
   after; **expired stock never sold** (owner) — the till and placement refuse when it's all that's
@@ -217,7 +217,35 @@ prescriptions       id, branch_id, order_id nullable, patient_name, patient_phon
 - **Controlled drugs register** (`ControlledRegisterService`): read from stock_movements, with the
   sale's prescription and approver, running balance; printable.
 - **Expiry**: Stock → Expiry lists batches within `expiry_warning_days` (setting, default 90);
-  `expresspos:expiry-alerts` texts the owner Mondays 08:00 Accra.
+  `expresspos:expiry-alerts` texts the owner Mondays 08:00 Accra (and pushes, see Stock alerts below).
+
+### Expiry beyond medicines and stock alerts (owner, 2026-11-30)
+
+```
+menu_items         + has_expiry bool default false   -- kept in batches with expiry dates; on for every medicine
+stock_count_items  + expiry_date date nullable       -- the expiry of extra units a count found
+```
+
+- **Has expiry date** (product form, pharmacies and shops): `BatchService::tracks()` is now
+  `has_expiry` or a medicine class, at any pharmacy or shop, so a shop's milk or a pharmacy's baby
+  formula gets batches, FEFO, "expired never sold", Stock → Expiry (now shops too) and the alert.
+  A medicine always has it (`ProductCatalogService` forces it; the migration set it on every
+  medicine). Variants copy the parent's.
+- **Counts**: extra units (counted > expected) of such a product need their expiry
+  (`StockCountService::finish()` refuses without it); they become a batch of their own with that date.
+- **A new product's low-stock level** is required on the product form at a pharmacy or shop and set
+  at every branch (`ProductStockService::setLevelEverywhere()`); a stock row made later (a new
+  branch, a variant) starts at the product's (or parent's) highest level elsewhere. Import still
+  starts at 0.
+- **Who hears** (`StockAlertNotifier`): low stock (as it crosses the level) and the weekly expiry
+  alert — an SMS to owners only (as before), and a browser push to owners and the branch's general
+  managers and managers, opening the Dashboard.
+- **Dashboard → Stock alerts** (`StockAttentionService`, `dashboard/performance/partials/
+  stock-alerts`): per branch the person sees there (owner all, GM theirs, manager their own),
+  what's below its level (a restaurant's ingredients with the Stock module, a pharmacy's or shop's
+  products) and expired / expiring batches; a "Get alerts on this device" button
+  (`partials/push-register-script`, shared with the order alarm). Hidden for a restaurant without
+  the Stock module.
 - Prescription photos: private disk, `orders.refund` holders only, never cached.
 
 **To confirm with the pilot pharmacist (assumed from common Ghana practice, 2026-11-27):**

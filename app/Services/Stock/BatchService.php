@@ -16,20 +16,22 @@ use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
 /**
- * A pharmacy's medicines kept in batches with expiry dates (owner-approved
- * 2026-11-27; plan step R5). Only for a pharmacy, and only for a product
- * with a medicine class. The stock row's quantity stays the total
+ * Products kept in batches with expiry dates (owner-approved 2026-11-27,
+ * plan step R5, for a pharmacy's medicines; widened 2026-11-30 to any
+ * pharmacy or shop product with "Has expiry date" on, which every medicine
+ * has). Never a restaurant's. The stock row's quantity stays the total
  * (StockService); batches say which expiry that stock carries.
  *
- * - Received: a batch with its number and expiry (required for a medicine).
+ * - Received: a batch with its number and expiry (the expiry required).
  * - Sold: the batch that expires first goes first (FEFO); which batches a
  *   sale line used is kept (order_item_batches) for recalls and returns.
  *   Stock with no batch (from before batches) is sold after the batches.
  * - Expired stock is never sold (owner): if it's all that's left, the till
  *   refuses and says to write it off. Written off: an `expired` movement.
  * - Put back (a cancelled sale, a return): into the batch it came from.
- *   A count's extra or a cancelled transfer: refills the batches that
- *   were drawn down, earliest expiry first, else a batch with no expiry.
+ *   A count's extra units: a new batch with the expiry the counter entered.
+ *   A cancelled transfer: refills the batches that were drawn down,
+ *   earliest expiry first, else a batch with no expiry.
  */
 class BatchService
 {
@@ -43,7 +45,7 @@ class BatchService
 
     public function tracks(?MenuItem $product): bool
     {
-        return $product !== null && $product->isMedicine() && $this->type->current() === BusinessType::PHARMACY;
+        return $product !== null && ! $this->type->isRestaurant() && ($product->has_expiry || $product->isMedicine());
     }
 
     /** Days before expiry to warn (setting `expiry_warning_days`; to confirm with the pharmacist). */
@@ -151,11 +153,18 @@ class BatchService
 
     /**
      * A finished count's correction applied to batches: missing units come
-     * off the earliest expiry; extra units refill.
+     * off the earliest expiry; extra units are a batch of their own with the
+     * expiry the counter entered (StockCountService requires one).
      */
-    public function adjust(StockItem $item, float $change): void
+    public function adjust(StockItem $item, float $change, ?Carbon $expiry = null): void
     {
-        $change < 0 ? $this->take($item, -$change) : $this->refill($item, $change);
+        if ($change < 0) {
+            $this->take($item, -$change);
+        } elseif ($expiry !== null) {
+            StockBatch::create(['stock_item_id' => $item->id, 'expiry_date' => $expiry->toDateString(), 'quantity' => $change, 'received_quantity' => $change]);
+        } else {
+            $this->refill($item, $change);
+        }
     }
 
     public function writeOff(StockBatch $batch, User $by): void

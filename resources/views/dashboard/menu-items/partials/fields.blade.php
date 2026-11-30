@@ -72,6 +72,23 @@
         </div>
     </div>
 
+    {{-- Stock: the low-stock level for a new product (owner, 2026-11-30: never left at 0 by accident) and expiry dates. --}}
+    <div class="border-t border-gray-100 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        @unless ($menuItem)
+            <div>
+                <x-input-label for="low_stock_threshold" :value="__('Low-stock level')" required />
+                <x-text-input id="low_stock_threshold" name="low_stock_threshold" type="number" min="0" step="any" class="mt-1 w-32" :value="old('low_stock_threshold')" required />
+                <p class="text-xs text-gray-500 mt-1">{{ __('Warn when stock falls below this many, in the unit it\'s sold by. Set for every branch; change one branch\'s under Stock → Stock levels. 0 means never warn.') }}</p>
+                <x-input-error class="mt-2" :messages="$errors->get('low_stock_threshold')" />
+            </div>
+        @endunless
+        <label class="flex items-start gap-2 text-sm">
+            <input type="hidden" name="has_expiry" value="0">
+            <input type="checkbox" data-switch name="has_expiry" value="1" @checked(old('has_expiry', $menuItem?->has_expiry)) class="mt-0.5 rounded border-gray-300">
+            <span>{{ __('Has expiry date') }}<span class="block text-xs text-gray-500">{{ __('Kept in batches with their expiry dates: the one expiring first sells first, expired stock can\'t be sold, and you\'re warned before it expires.') }}@pharmacy {{ __('Medicines always have one.') }}@endpharmacy</span></span>
+        </label>
+    </div>
+
     {{-- Sold by weight (R8). --}}
     @module('weighed_items')
         <div class="border-t border-gray-100 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4" x-data="{ byWeight: @js((bool) old('sold_by_weight', $menuItem?->sold_by_weight)) }">
@@ -116,7 +133,7 @@
                         <option value="{{ $key }}" @selected(old('medicine_class', $menuItem?->medicine_class) === $key)>{{ __($label) }}</option>
                     @endforeach
                 </select>
-                <p class="text-xs text-gray-500 mt-1">{{ __('A medicine is kept in batches with expiry dates. Pharmacy medicines need a manager\'s approval at the till; Prescription only and Controlled need a prescription too.') }}</p>
+                <p class="text-xs text-gray-500 mt-1">{{ __('A medicine always has an expiry date. Pharmacy medicines need a manager\'s approval at the till; Prescription only and Controlled need a prescription too.') }}</p>
                 <x-input-error class="mt-2" :messages="$errors->get('medicine_class')" />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

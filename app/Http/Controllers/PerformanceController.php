@@ -9,6 +9,7 @@ use App\Services\Modules\ModuleService;
 use App\Services\Performance\PerformanceReportService;
 use App\Services\Reports\OrderReportService;
 use App\Services\Shifts\ShiftService;
+use App\Services\Stock\StockAttentionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -33,7 +34,7 @@ class PerformanceController extends Controller
      */
     private const RANGE_DAYS = ['today' => 1, '7' => 7, '30' => 30];
 
-    public function index(Request $request, PerformanceReportService $performance, OrderReportService $reports, ShiftService $shifts, BranchContext $context): View
+    public function index(Request $request, PerformanceReportService $performance, OrderReportService $reports, ShiftService $shifts, BranchContext $context, StockAttentionService $stockAttention): View
     {
         Gate::authorize('dashboard.performance');
 
@@ -127,7 +128,11 @@ class PerformanceController extends Controller
             // Sales per branch just to notice something's off. Independent
             // of the tab/range filters above: this is always "right now",
             // never a historical window.
-            'shiftBriefing' => $this->shiftBriefing($briefingBranchesQuery->get(['id', 'name']), $shifts, $reports),
+            'shiftBriefing' => $this->shiftBriefing($briefingBranches = $briefingBranchesQuery->get(['id', 'name']), $shifts, $reports),
+            // Stock alerts (owner, 2026-11-30): the same branches, right now.
+            'stockWatch' => $stockAttention->applies(),
+            'stockAlerts' => $stockAttention->forBranches($briefingBranches),
+            'expiryDays' => $stockAttention->warningDays(),
         ];
 
         if ($tab === 'sales') {

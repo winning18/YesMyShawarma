@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\StockCount;
 use App\Services\Branches\BranchContext;
+use App\Services\Stock\BatchService;
 use App\Services\Stock\StockCountService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,13 +45,21 @@ class StockCountController extends Controller
     {
         Gate::authorize('stock.manage');
 
-        return view('dashboard.inventory.counts.show', ['count' => $count, 'lines' => $count->items()->with('stockItem')->get()->sortBy(fn ($l) => $l->stockItem->name)->values()]);
+        $lines = $count->items()->with('stockItem.menuItem')->get()->sortBy(fn ($l) => $l->stockItem->name)->values();
+        $batches = app(BatchService::class);
+
+        return view('dashboard.inventory.counts.show', [
+            'count' => $count,
+            'lines' => $lines,
+            // Products with an expiry date: extra units found need theirs.
+            'withExpiry' => $lines->filter(fn ($l) => $batches->tracks($l->stockItem->menuItem))->pluck('id')->all(),
+        ]);
     }
 
     public function update(Request $request, StockCount $count, StockCountService $counts): RedirectResponse
     {
         Gate::authorize('stock.manage');
-        $counts->save($count, (array) $request->input('counted', []));
+        $counts->save($count, (array) $request->input('counted', []), (array) $request->input('expiry', []));
 
         if ($request->boolean('finish')) {
             $corrected = $counts->finish($count, $request->user());

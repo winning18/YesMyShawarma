@@ -50,6 +50,10 @@
             </div>
         @endif
 
+        @if ($stockWatch)
+            @include('dashboard.performance.partials.stock-alerts')
+        @endif
+
         <div class="border-b border-gray-200 flex items-center gap-6">
             <a
                 href="{{ route('dashboard.performance', ['tab' => 'sales', 'range' => $rangeKey]) }}"

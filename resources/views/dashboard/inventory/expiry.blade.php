@@ -1,4 +1,4 @@
-{{-- Stock → Expiry (R5): batches expired or expiring soon at this branch; an expired one is written off. --}}
+{{-- Stock → Expiry (R5; shops too, 2026-11-30): batches expired or expiring soon at this branch; an expired one is written off. --}}
 @php $num = fn ($q) => rtrim(rtrim(number_format((float) $q, 2, '.', ''), '0'), '.'); $today = now('Africa/Accra')->startOfDay(); @endphp
 <x-app-layout>
     <x-slot name="header">
@@ -14,7 +14,7 @@
         </form>
         <div class="bg-white shadow rounded-lg overflow-x-auto">
             <table class="w-full text-sm">
-                <thead class="text-left text-gray-500 border-b border-gray-100"><tr><th class="px-4 py-3 font-medium">{{ __('Medicine') }}</th><th class="px-4 py-3 font-medium">{{ __('Batch') }}</th><th class="px-4 py-3 font-medium">{{ __('Expiry') }}</th><th class="px-4 py-3 font-medium text-right">{{ __('Left') }}</th><th></th></tr></thead>
+                <thead class="text-left text-gray-500 border-b border-gray-100"><tr><th class="px-4 py-3 font-medium">{{ __('Product') }}</th><th class="px-4 py-3 font-medium">{{ __('Batch') }}</th><th class="px-4 py-3 font-medium">{{ __('Expiry') }}</th><th class="px-4 py-3 font-medium text-right">{{ __('Left') }}</th><th></th></tr></thead>
                 <tbody class="divide-y divide-gray-100">
                     @forelse ($batches as $batch)
                         @php $expired = $batch->expiry_date->lt($today); @endphp
@@ -35,6 +35,6 @@
                 </tbody>
             </table>
         </div>
-        <p class="text-xs text-gray-500">{{ __('Expired stock can\'t be sold. The batch that expires first is always sold first. The owner gets a text about this list every Monday.') }}</p>
+        <p class="text-xs text-gray-500">{{ __('Expired stock can\'t be sold. The batch that expires first is always sold first. Every Monday the owner gets a text about this list, and owners and managers a notification; the dashboard shows it every day.') }}</p>
     </div>
 </x-app-layout>

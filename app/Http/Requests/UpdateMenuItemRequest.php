@@ -39,6 +39,8 @@ class UpdateMenuItemRequest extends FormRequest
             'dosage_form' => ['nullable', 'string', 'max:40'],
             'fda_number' => ['nullable', 'string', 'max:60'],
             'medicine_class' => ['nullable', 'in:otc,pharmacy,pom,controlled'],
+            // Expiry dates (pharmacies and shops, 2026-11-30).
+            'has_expiry' => ['nullable', 'boolean'],
             'option_group_ids' => ['nullable', 'array'],
             'option_group_ids.*' => ['integer', 'exists:option_groups,id'],
         ];

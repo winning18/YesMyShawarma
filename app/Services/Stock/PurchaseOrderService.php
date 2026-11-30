@@ -165,7 +165,7 @@ class PurchaseOrderService
     {
         $expiry = $batch['expiry_date'] ?? null;
         if (! $expiry || ! strtotime($expiry)) {
-            throw ValidationException::withMessages(['received' => __(':name is a medicine: enter its expiry date (and batch number) from the box.', ['name' => $name])]);
+            throw ValidationException::withMessages(['received' => __(':name has an expiry date: enter it (and the batch number) from the box.', ['name' => $name])]);
         }
         if ($expiry < now('Africa/Accra')->toDateString()) {
             throw ValidationException::withMessages(['received' => __(':name: the expiry date :date has already passed. Expired stock can\'t be received; return it to the supplier.', ['name' => $name, 'date' => $expiry])]);

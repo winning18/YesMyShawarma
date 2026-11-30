@@ -54,7 +54,7 @@ class ProductsTest extends TestCase
 
     private function product(array $fields = []): array
     {
-        return ['category_id' => $this->category->id, 'name' => 'Paracetamol 500mg', 'base_price' => '0.50', 'is_active' => '1', ...$fields];
+        return ['category_id' => $this->category->id, 'name' => 'Paracetamol 500mg', 'base_price' => '0.50', 'is_active' => '1', 'low_stock_threshold' => '0', ...$fields];
     }
 
     private function csv(string $content): UploadedFile

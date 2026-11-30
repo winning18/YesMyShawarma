@@ -158,6 +158,8 @@ class MenuItemManagementController extends Controller
 
             if ($productFields !== []) {
                 $products->assignSku($item);
+                // Its low-stock level at every branch (owner, 2026-11-30).
+                app(ProductStockService::class)->setLevelEverywhere($item, (float) $validated['low_stock_threshold'], $request->user());
             }
 
             return $item;

@@ -16,7 +16,7 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command(EscalateUnacknowledgedOrders::class)->everyMinute();
-// A pharmacy's expiry SMS to the owner (R5): Monday mornings, Accra time.
+// A pharmacy's or shop's expiry alert (R5): Monday mornings, Accra time.
 Schedule::command(ExpiryAlertsCommand::class)->weeklyOn(1, '08:00')->timezone('Africa/Accra');
 Schedule::command(AbandonPendingPaymentOrders::class)->everyFiveMinutes();
 Schedule::command(ApplyMenuItemSchedules::class)->everyFiveMinutes();

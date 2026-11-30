@@ -354,8 +354,8 @@
                 ['dashboard.inventory.counts.index', 'dashboard.inventory.counts.*', __('Stock counts')],
                 ['dashboard.inventory.transfers.index', 'dashboard.inventory.transfers.*', __('Transfers')],
                 ['dashboard.inventory.reports', 'dashboard.inventory.reports', __('Stock reports')],
+                ['dashboard.inventory.expiry', 'dashboard.inventory.expiry', __('Expiry')],
                 ...(app(\App\Services\Settings\BusinessType::class)->current() === 'pharmacy' ? [
-                    ['dashboard.inventory.expiry', 'dashboard.inventory.expiry', __('Expiry')],
                     ['dashboard.inventory.register', 'dashboard.inventory.register', __('Controlled drugs register')],
                 ] : []),
             ] as [$route, $active, $label])

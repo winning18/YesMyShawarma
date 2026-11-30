@@ -2,9 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Jobs\SendSms;
 use App\Models\Branch;
-use App\Services\Branches\BranchContext;
+use App\Services\Notifications\StockAlertNotifier;
 use App\Services\Settings\BusinessType;
 use App\Services\Stock\BatchService;
 use Illuminate\Console\Attributes\Description;
@@ -12,17 +11,20 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 /**
- * A pharmacy's weekly expiry SMS to the owner (R5, 2026-11-27; how often and
- * how far ahead to confirm with the pilot pharmacist): per branch, how many
- * batches have expired and how many expire within the warning days.
+ * A pharmacy's or shop's weekly expiry alert (R5, 2026-11-27; shops and the
+ * push to managers 2026-11-30; how often and how far ahead to confirm with
+ * the pilot pharmacist): per branch, how many batches have expired and how
+ * many expire within the warning days. An SMS to owners, a push to owners
+ * and the branch's managers (StockAlertNotifier); the dashboard's Stock
+ * alerts panel shows the same any day.
  */
 #[Signature('expresspos:expiry-alerts')]
-#[Description('Text the owner of a pharmacy about expired and soon-to-expire batches')]
+#[Description('Alert a pharmacy or shop about expired and soon-to-expire batches')]
 class ExpiryAlertsCommand extends Command
 {
-    public function handle(BusinessType $type, BatchService $batches, BranchContext $context): int
+    public function handle(BusinessType $type, BatchService $batches, StockAlertNotifier $alerts): int
     {
-        if ($type->current() !== BusinessType::PHARMACY) {
+        if ($type->isRestaurant()) {
             return self::SUCCESS;
         }
 
@@ -33,16 +35,7 @@ class ExpiryAlertsCommand extends Command
                 continue;
             }
             $expired = $due->filter(fn ($b) => $b->expiry_date->lt($today))->count();
-            $message = __('Expiry at :branch: :soon batches expire within :days days, :expired already expired. See Stock, Expiry.', [
-                'branch' => $branch->name, 'soon' => $due->count() - $expired, 'days' => $batches->warningDays(), 'expired' => $expired,
-            ]);
-
-            foreach ($context->usersWithRole('owner', null) as $owner) {
-                if ($owner->phone) {
-                    SendSms::dispatch($owner->phone, $message, ['branch_id' => $branch->id]);
-                }
-            }
-            $this->line($message);
+            $this->line($alerts->expiry($branch, $due->count() - $expired, $expired, $batches->warningDays()));
         }
 
         return self::SUCCESS;

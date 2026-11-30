@@ -82,6 +82,7 @@ class VariantService
                     'dosage_form' => $parent->dosage_form,
                     'fda_number' => $parent->fda_number,
                     'medicine_class' => $parent->medicine_class,
+                    'has_expiry' => (bool) $parent->has_expiry,
                     'variant_values' => $values,
                     'is_active' => true,
                 ]);

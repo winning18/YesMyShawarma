@@ -81,7 +81,7 @@ class StockTransferService
                     if (app(BatchService::class)->tracks($line->menuItem)) {
                         $batch = $batches[$line->id] ?? [];
                         if (! ($batch['expiry_date'] ?? null)) {
-                            throw ValidationException::withMessages(['received' => __(':name is a medicine: enter its expiry date (and batch number) from the box.', ['name' => $line->menuItem->name])]);
+                            throw ValidationException::withMessages(['received' => __(':name has an expiry date: enter it (and the batch number) from the box.', ['name' => $line->menuItem->name])]);
                         }
                         app(BatchService::class)->receive($item, $units, $batch['batch_number'] ?? null, $batch['expiry_date']);
                     }

@@ -110,7 +110,7 @@ class PharmacyTest extends TestCase
         $po = app(PurchaseOrderService::class)->create($this->branch->id, null, [['menu_item_id' => $this->para->id, 'quantity' => 100, 'unit_cost' => '0.20']], $this->owner);
         $line = $po->items->sole();
 
-        $this->expectsValidation(fn () => app(PurchaseOrderService::class)->receive($po, [$line->id => 100], $this->owner), 'enter its expiry date');
+        $this->expectsValidation(fn () => app(PurchaseOrderService::class)->receive($po, [$line->id => 100], $this->owner), 'enter it (and the batch number)');
         $this->expectsValidation(fn () => app(PurchaseOrderService::class)->receive($po, [$line->id => 100], $this->owner, [$line->id => ['batch_number' => 'X', 'expiry_date' => now()->subDay()->toDateString()]]), 'already passed');
 
         app(PurchaseOrderService::class)->receive($po, [$line->id => 100], $this->owner, [$line->id => ['batch_number' => 'PX12', 'expiry_date' => now()->addYear()->toDateString()]]);
@@ -228,7 +228,7 @@ class PharmacyTest extends TestCase
     {
         $owner = $this->actingAs($this->owner)->withSession(['current_branch_id' => $this->branch->id]);
         $owner->get(route('dashboard.menu-items.create'))->assertOk()->assertSee('Medicine class')->assertSee('FDA Ghana registration no.');
-        $owner->post(route('dashboard.menu-items.store'), ['category_id' => $this->category->id, 'name' => 'Ibuprofen 400mg', 'base_price' => '1.00', 'is_active' => '1', 'medicine_class' => 'pharmacy', 'generic_name' => 'Ibuprofen', 'strength' => '400mg', 'dosage_form' => 'Tablet', 'fda_number' => 'FDA/SD.123'])->assertRedirect();
+        $owner->post(route('dashboard.menu-items.store'), ['category_id' => $this->category->id, 'name' => 'Ibuprofen 400mg', 'base_price' => '1.00', 'is_active' => '1', 'medicine_class' => 'pharmacy', 'generic_name' => 'Ibuprofen', 'strength' => '400mg', 'dosage_form' => 'Tablet', 'fda_number' => 'FDA/SD.123', 'low_stock_threshold' => '0'])->assertRedirect();
         $this->assertSame(['pharmacy', 'Ibuprofen', 'FDA/SD.123'], MenuItem::where('name', 'Ibuprofen 400mg')->first(['medicine_class', 'generic_name', 'fda_number'])->only(['medicine_class', 'generic_name', 'fda_number']) ? array_values(MenuItem::where('name', 'Ibuprofen 400mg')->first()->only(['medicine_class', 'generic_name', 'fda_number'])) : []);
 
         $path = tempnam(sys_get_temp_dir(), 'meds').'.csv';

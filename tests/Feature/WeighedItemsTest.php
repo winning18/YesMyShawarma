@@ -79,10 +79,10 @@ class WeighedItemsTest extends TestCase
     {
         $owner = $this->actingAs($this->owner)->withSession(['current_branch_id' => $this->branch->id]);
         $owner->get(route('dashboard.menu-items.create'))->assertOk()->assertSee('Sold by weight')->assertSee('Scale code (PLU)');
-        $owner->post(route('dashboard.menu-items.store'), ['category_id' => $this->category->id, 'name' => 'Onions', 'base_price' => '9.00', 'is_active' => '1', 'sold_by_weight' => '1', 'scale_code' => '01235'])->assertRedirect();
+        $owner->post(route('dashboard.menu-items.store'), ['category_id' => $this->category->id, 'name' => 'Onions', 'base_price' => '9.00', 'is_active' => '1', 'sold_by_weight' => '1', 'scale_code' => '01235', 'low_stock_threshold' => '0'])->assertRedirect();
         $this->assertSame([true, '1235', 'kg'], array_values(MenuItem::where('name', 'Onions')->first()->only(['sold_by_weight', 'scale_code', 'unit_name'])));
 
-        $owner->post(route('dashboard.menu-items.store'), ['category_id' => $this->category->id, 'name' => 'Peppers', 'base_price' => '9.00', 'is_active' => '1', 'sold_by_weight' => '1', 'scale_code' => '1234'])
+        $owner->post(route('dashboard.menu-items.store'), ['category_id' => $this->category->id, 'name' => 'Peppers', 'base_price' => '9.00', 'is_active' => '1', 'sold_by_weight' => '1', 'scale_code' => '1234', 'low_stock_threshold' => '0'])
             ->assertSessionHasErrors(['scale_code' => 'Scale code 1234 is already on another product. Each product needs its own code on the scale.']);
     }
 

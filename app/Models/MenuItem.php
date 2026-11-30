@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Storage;
     'sku', 'barcode', 'unit_name', 'cost_price',
     // Medicines (pharmacies, R5).
     'generic_name', 'strength', 'dosage_form', 'fda_number', 'medicine_class',
+    // Kept in batches with expiry dates (2026-11-30; every medicine has it).
+    'has_expiry',
     // Variants (R7): a parent's options, or a variant's values and its parent.
     'parent_id', 'variant_attributes', 'variant_values',
     // Weighed items (R8): base_price is per kg.
@@ -97,6 +99,7 @@ class MenuItem extends Model
             'variant_values' => 'array',
             'sold_by_weight' => 'boolean',
             'tracks_serials' => 'boolean',
+            'has_expiry' => 'boolean',
             'warranty_months' => 'integer',
         ];
     }

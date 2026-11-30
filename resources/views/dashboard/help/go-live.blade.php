@@ -11,7 +11,7 @@
             @endmodule
             @unlessrestaurant
                 <li>{{ __('Product list imported and checked: names, prices, barcodes, pack sizes.') }}</li>
-                <li>{{ __('Opening stock entered (received, or a stock count) at every branch.') }}</li>
+                <li>{{ __('Opening stock entered (received, or a stock count) at every branch, with a low-stock level on each product and Has expiry date on everything that goes off.') }}</li>
                 @pharmacy
                     <li>{{ __('Medicine classes checked with the pharmacist, and stock on hand received with batch numbers and expiry dates.') }}</li>
                     <li>{{ __('NHIS and insurers added with their price lists, if the pharmacy takes them.') }}</li>

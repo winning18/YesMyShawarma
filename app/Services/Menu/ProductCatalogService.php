@@ -82,6 +82,11 @@ class ProductCatalogService
             }
         }
 
+        // Expiry dates (2026-11-30): a medicine always has them.
+        if (array_key_exists('has_expiry', $input) || ($fields['medicine_class'] ?? null) !== null) {
+            $fields['has_expiry'] = (bool) ($input['has_expiry'] ?? false) || ($fields['medicine_class'] ?? null) !== null;
+        }
+
         return $fields;
     }
 

@@ -520,7 +520,7 @@ Route::middleware(['auth', 'verified', 'branch', 'password.change_required', 'st
             Route::get('/products/{menuItem}/serials', [SerialController::class, 'index'])->name('serials.index');
             Route::post('/products/{menuItem}/serials', [SerialController::class, 'store'])->name('serials.store');
         });
-        // A pharmacy's (R5).
+        // Expiry (R5; a pharmacy's or shop's), and a pharmacy's register and prescriptions.
         Route::get('/expiry', [PharmacyController::class, 'expiry'])->name('expiry');
         Route::post('/batches/{batch}/write-off', [PharmacyController::class, 'writeOff'])->name('batches.write-off');
         Route::get('/register', [PharmacyController::class, 'register'])->name('register');

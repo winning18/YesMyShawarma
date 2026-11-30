@@ -18,8 +18,9 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * A pharmacy's Stock → Expiry and Controlled drugs register, and a sale's
- * prescription photo (R5, 2026-11-27). Pharmacies only.
+ * Stock → Expiry (R5, 2026-11-27; shops too since 2026-11-30, the routes'
+ * `retail` middleware), and a pharmacy's Controlled drugs register and a
+ * sale's prescription photo (pharmacies only).
  */
 class PharmacyController extends Controller
 {
@@ -30,7 +31,6 @@ class PharmacyController extends Controller
 
     public function expiry(Request $request, BranchContext $context, BatchService $batches): View|RedirectResponse
     {
-        $this->pharmacyOnly();
         Gate::authorize('stock.manage');
         if (! $branch = $context->branch()) {
             return redirect()->guest(route('branches.select'))->with('status', __('Select a branch to see its stock.'));
@@ -42,7 +42,6 @@ class PharmacyController extends Controller
 
     public function writeOff(Request $request, StockBatch $batch, BranchContext $context, BatchService $batches): RedirectResponse
     {
-        $this->pharmacyOnly();
         Gate::authorize('stock.manage');
         abort_unless($batch->stockItem?->branch_id === $context->id(), 404);
 

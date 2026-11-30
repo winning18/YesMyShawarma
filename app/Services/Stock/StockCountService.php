@@ -4,8 +4,10 @@ namespace App\Services\Stock;
 
 use App\Models\MenuItem;
 use App\Models\StockCount;
+use App\Models\StockCountItem;
 use App\Models\StockMovement;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -15,7 +17,8 @@ use Illuminate\Validation\ValidationException;
  * the system has; staff enter what's on the shelf, saving as they go;
  * finishing corrects each counted product by (counted - expected), so sales
  * made while counting still count. A product left blank isn't changed. One
- * open count per branch.
+ * open count per branch. Extra units of a product with an expiry date need
+ * that date (owner, 2026-11-30), so they never sit in stock unwatched.
  */
 class StockCountService
 {
@@ -47,17 +50,21 @@ class StockCountService
         });
     }
 
-    /** @param  array<int, string|int|float|null>  $counted  stock_count_item_id => counted ('' or null = not counted yet) */
-    public function save(StockCount $count, array $counted): void
+    /**
+     * @param  array<int, string|int|float|null>  $counted  stock_count_item_id => counted ('' or null = not counted yet)
+     * @param  array<int, string|null>  $expiries  stock_count_item_id => expiry of the extra units (Y-m-d)
+     */
+    public function save(StockCount $count, array $counted, array $expiries = []): void
     {
         $this->assertOpen($count);
 
-        foreach ($count->items()->whereIn('id', array_keys($counted))->get() as $line) {
-            $value = $counted[$line->id];
+        foreach ($count->items()->whereIn('id', array_keys($counted + $expiries))->get() as $line) {
+            $value = array_key_exists($line->id, $counted) ? $counted[$line->id] : $line->counted;
             if ($value !== null && $value !== '' && (! is_numeric($value) || $value < 0)) {
                 throw ValidationException::withMessages(["counted.{$line->id}" => __(':name: enter the number on the shelf, 0 or more.', ['name' => $line->stockItem->name])]);
             }
-            $line->update(['counted' => ($value === null || $value === '') ? null : $value]);
+            $expiry = array_key_exists($line->id, $expiries) ? $this->date($expiries[$line->id], $line->id, $line->stockItem->name) : $line->expiry_date;
+            $line->update(['counted' => ($value === null || $value === '') ? null : $value, 'expiry_date' => $expiry]);
         }
     }
 
@@ -66,15 +73,24 @@ class StockCountService
     {
         $this->assertOpen($count);
 
-        return DB::transaction(function () use ($count, $by) {
+        $batches = app(BatchService::class);
+        $lines = $count->items()->whereNotNull('counted')->with('stockItem.menuItem')->get();
+
+        // Extra units of a product with an expiry date: every one needs its date first.
+        $missing = $lines->filter(fn ($line) => $line->expiry_date === null && $this->extra($line) > 0 && $batches->tracks($line->stockItem->menuItem));
+        if ($missing->isNotEmpty()) {
+            throw ValidationException::withMessages($missing->mapWithKeys(fn ($line) => ["expiry.{$line->id}" => __(':name: you found :n more than the system had. Enter their expiry date from the pack.', ['name' => $line->stockItem->name, 'n' => rtrim(rtrim(number_format($this->extra($line), 2, '.', ''), '0'), '.')])])->all());
+        }
+
+        return DB::transaction(function () use ($count, $by, $lines, $batches) {
             $corrected = 0;
-            foreach ($count->items()->whereNotNull('counted')->with('stockItem')->get() as $line) {
-                $change = (float) $line->counted - (float) $line->expected;
+            foreach ($lines as $line) {
+                $change = $this->extra($line);
                 if (abs($change) >= 0.005) {
                     $this->movements->record($line->stockItem, $by, StockMovement::TYPE_COUNT, $change, [StockMovement::SOURCE_STOCK_COUNT, $count->id], __('Stock count'));
-                    // A pharmacy's medicine: its batches follow (R5).
-                    if (app(BatchService::class)->tracks($line->stockItem->menuItem)) {
-                        app(BatchService::class)->adjust($line->stockItem, $change);
+                    // A product with an expiry date: its batches follow (R5).
+                    if ($batches->tracks($line->stockItem->menuItem)) {
+                        $batches->adjust($line->stockItem, $change, $change > 0 ? $line->expiry_date : null);
                     }
                     $corrected++;
                 }
@@ -89,6 +105,24 @@ class StockCountService
     {
         $this->assertOpen($count);
         $count->update(['status' => StockCount::CANCELLED]);
+    }
+
+    /** Counted less what the system had: + found more, - missing. */
+    private function extra(StockCountItem $line): float
+    {
+        return (float) $line->counted - (float) $line->expected;
+    }
+
+    private function date(?string $value, int $lineId, string $name): ?Carbon
+    {
+        if ($value === null || trim($value) === '') {
+            return null;
+        }
+        try {
+            return Carbon::createFromFormat('!Y-m-d', trim($value), 'Africa/Accra');
+        } catch (\Throwable) {
+            throw ValidationException::withMessages(["expiry.{$lineId}" => __(':name: the expiry date isn\'t a date. Pick it from the calendar.', ['name' => $name])]);
+        }
     }
 
     private function assertOpen(StockCount $count): void

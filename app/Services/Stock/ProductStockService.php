@@ -2,6 +2,7 @@
 
 namespace App\Services\Stock;
 
+use App\Models\Branch;
 use App\Models\MenuItem;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -39,13 +40,18 @@ class ProductStockService
         return ! $this->type->isRestaurant();
     }
 
-    /** The branch's stock row for a product, made at 0 if it has none yet. */
+    /**
+     * The branch's stock row for a product, made at 0 if it has none yet.
+     * A new row warns at the level the product has at its other branches,
+     * else its parent's (a variant), else never.
+     */
     public function itemFor(MenuItem $product, int $branchId, User $actor): StockItem
     {
-        $item = StockItem::withoutGlobalScopes()->firstOrCreate(
-            ['branch_id' => $branchId, 'menu_item_id' => $product->id],
-            ['name' => $product->name, 'unit' => $product->unit_name ?: 'unit', 'quantity' => 0, 'low_stock_threshold' => 0, 'created_by' => $actor->id],
-        );
+        $item = StockItem::withoutGlobalScopes()->where('branch_id', $branchId)->where('menu_item_id', $product->id)->first()
+            ?? StockItem::withoutGlobalScopes()->create([
+                'branch_id' => $branchId, 'menu_item_id' => $product->id, 'name' => $product->name, 'unit' => $product->unit_name ?: 'unit',
+                'quantity' => 0, 'low_stock_threshold' => $this->usualLevel($product), 'created_by' => $actor->id,
+            ]);
 
         // The product renamed since: the stock row follows (it's what the alert SMS names).
         if ($item->name !== $product->name) {
@@ -53,6 +59,30 @@ class ProductStockService
         }
 
         return $item;
+    }
+
+    /** A new product's low-stock level at every branch (owner, 2026-11-30: chosen when it's added). */
+    public function setLevelEverywhere(MenuItem $product, float $level, User $actor): void
+    {
+        foreach (Branch::pluck('id') as $branchId) {
+            $item = $this->itemFor($product, $branchId, $actor);
+            if ((float) $item->low_stock_threshold !== $level) {
+                $this->stock->updateItem($item, $item->name, $item->unit, $level);
+            }
+        }
+    }
+
+    /** The low-stock level a product (or, for a variant, its parent) already has somewhere: the highest. */
+    private function usualLevel(MenuItem $product): float
+    {
+        foreach (array_filter([$product->id, $product->parent_id]) as $id) {
+            $level = StockItem::withoutGlobalScopes()->where('menu_item_id', $id)->max('low_stock_threshold');
+            if ($level !== null) {
+                return (float) $level;
+            }
+        }
+
+        return 0;
     }
 
     /**
