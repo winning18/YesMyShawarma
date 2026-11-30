@@ -30,13 +30,13 @@ class MenuPricingService
      * @param  PlaceOrderItemData[]  $items
      * @return array{0: list<array<string, mixed>>, 1: int}
      */
-    public function priceItems(Branch $branch, array $items): array
+    public function priceItems(Branch $branch, array $items, bool $online = false): array
     {
         $rows = [];
         $subtotal = 0;
 
         foreach ($items as $itemData) {
-            $row = $this->priceItem($branch, $itemData);
+            $row = $this->priceItem($branch, $itemData, $online);
             $rows[] = $row;
             $subtotal += $row['line_total'];
         }
@@ -47,7 +47,8 @@ class MenuPricingService
     /**
      * @return array<string, mixed>
      */
-    public function priceItem(Branch $branch, PlaceOrderItemData $itemData): array
+    /** $online: a website order, at the branch's online price (2026-11-30). */
+    public function priceItem(Branch $branch, PlaceOrderItemData $itemData, bool $online = false): array
     {
         if ($itemData->quantity < 1) {
             throw OrderPlacementException::invalidQuantity();
@@ -79,7 +80,9 @@ class MenuPricingService
             throw OrderPlacementException::menuItemUnavailable($menuItem->name);
         }
 
-        $unitPrice = (int) $menuItem->base_price;
+        // The branch's price (BranchPriceService; the product's own unless branch prices are on).
+        $prices = app(BranchPriceService::class);
+        $unitPrice = $prices->unit($menuItem, $branch->id, $online);
         $name = $menuItem->name;
         $units = 1;
         // What one of this line cost (R4): kept on the sale for profit.
@@ -91,7 +94,7 @@ class MenuPricingService
             if (! $pack) {
                 throw OrderPlacementException::menuItemUnavailable($menuItem->name);
             }
-            $unitPrice = (int) $pack->price;
+            $unitPrice = $prices->pack($pack, $branch->id, $online);
             $name = $menuItem->name.' ('.$pack->name.')';
             $units = (int) $pack->units;
             $cost = $pack->cost_price !== null ? (int) $pack->cost_price : ($cost === null ? null : $cost * $units);
@@ -104,7 +107,7 @@ class MenuPricingService
             if ($weight <= 0) {
                 throw OrderPlacementException::weightNeeded($menuItem->name);
             }
-            $unitPrice = (int) round($menuItem->base_price * $weight / 1000);
+            $unitPrice = (int) round($prices->unit($menuItem, $branch->id, $online) * $weight / 1000);
             $name = $menuItem->name.' '.number_format($weight / 1000, 3).' kg';
             $cost = $menuItem->cost_price === null ? null : (int) round($menuItem->cost_price * $weight / 1000);
         }

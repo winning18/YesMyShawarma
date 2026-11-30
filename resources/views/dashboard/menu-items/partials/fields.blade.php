@@ -43,6 +43,17 @@
     <x-input-error class="mt-2" :messages="$errors->get('base_price')" />
 </div>
 
+{{-- The website price, when it differs from the shop's (owner, 2026-11-30). With branch prices on, each branch's is set under Prices at each branch. --}}
+@module('website')
+<div>
+    <x-input-label for="online_price" :value="__('Online price (GH₵, optional)')" />
+    <x-text-input id="online_price" name="online_price" type="number" step="0.01" min="0.01" class="mt-1 block w-full"
+        :value="old('online_price', $menuItem && $menuItem->getRawOriginal('online_price') !== null ? number_format($menuItem->getRawOriginal('online_price') / 100, 2, '.', '') : '')" />
+    <p class="text-xs text-gray-500 mt-1">{{ __('What it costs on your website. Leave blank to charge the same as in the shop.') }}</p>
+    <x-input-error class="mt-2" :messages="$errors->get('online_price')" />
+</div>
+@endmodule
+
 {{-- A pharmacy's or shop's product fields (R2, ProductCatalogService). --}}
 @unlessrestaurant
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

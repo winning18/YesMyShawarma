@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateSettingsRequest;
+use App\Models\Branch;
+use App\Services\Branches\BranchContext;
 use App\Services\Delivery\DeliveryFeeCalculator;
+use App\Services\Menu\BranchPriceService;
 use App\Services\Menu\PackPriceCheck;
 use App\Services\Modules\ModuleService;
 use App\Services\Orders\CounterReturnService;
@@ -12,6 +15,7 @@ use App\Services\Settings\BusinessType;
 use App\Services\Settings\SettingsService;
 use App\Services\Stock\BatchService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -48,8 +52,19 @@ class SettingsController extends Controller
             'returnsDays' => app(CounterReturnService::class)->returnDays(),
             'expiryWarningDays' => app(BatchService::class)->warningDays(),
             'packDiscountWarningPercent' => app(PackPriceCheck::class)->percent(),
+            // Branch prices (2026-11-30): owners and general managers switch them.
+            'pricesByBranch' => app(BranchPriceService::class)->enabled(),
+            'canSetBranchPrices' => $this->setsBranchPrices(request()),
+            'priceBranches' => Branch::orderBy('name')->get(['id', 'name']),
             'scaleLabelMode' => app(ScaleLabelService::class)->mode(),
         ]);
+    }
+
+    private function setsBranchPrices(Request $request): bool
+    {
+        $context = app(BranchContext::class);
+
+        return $context->hasRoleAtAnyBranch($request->user(), 'owner') || $context->hasRoleAtAnyBranch($request->user(), 'general_manager');
     }
 
     public function update(UpdateSettingsRequest $request, SettingsService $settings): RedirectResponse
@@ -94,6 +109,15 @@ class SettingsController extends Controller
         // Till orders off the Orders tab (owner, 2026-11-28): a restaurant's choice, the owner's call.
         if ($request->has('till_orders_off_board') && $request->user()->can('business.manage') && app(BusinessType::class)->isRestaurant()) {
             $settings->setBool(SettingsService::TILL_ORDERS_OFF_BOARD, $request->boolean('till_orders_off_board'));
+        }
+        // Branch prices (owner, 2026-11-30): owners and general managers. Switched
+        // off, the chosen branch's prices become every branch's.
+        if ($request->has('prices_by_branch') && $this->setsBranchPrices($request)) {
+            $prices = app(BranchPriceService::class);
+            $on = $request->boolean('prices_by_branch');
+            if ($on !== $prices->enabled()) {
+                $prices->setEnabled($on, $on ? null : ($request->integer('prices_from_branch_id') ?: null));
+            }
         }
         // How the POS works (owner, 2026-11-20): the owner's call only.
         if (isset($validated['pos_mode']) && $request->user()->can('business.manage')) {

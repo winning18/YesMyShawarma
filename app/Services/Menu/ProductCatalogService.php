@@ -167,8 +167,9 @@ class ProductCatalogService
             $units = trim((string) ($row['units'] ?? ''));
             $price = trim((string) ($row['price'] ?? ''));
             $cost = trim((string) ($row['cost_price'] ?? ''));
+            $online = array_key_exists('online_price', $row) ? trim((string) $row['online_price']) : null;
             $barcode = $this->clean($row['barcode'] ?? null);
-            if ($id === null && $name === '' && $units === '' && $price === '' && $cost === '' && $barcode === null) {
+            if ($id === null && $name === '' && $units === '' && $price === '' && $cost === '' && $barcode === null && ($online ?? '') === '') {
                 continue;
             }
             $pack = $id !== null ? ($existing[$id] ?? null) : null;
@@ -191,6 +192,9 @@ class ProductCatalogService
             if (! is_numeric($price) || (float) $price < 0.01) {
                 $errors["packs.$i.price"] = __(':pack: enter its price in cedis, more than 0, e.g. 45.00.', ['pack' => $label]);
             }
+            if ($online !== null && $online !== '' && (! is_numeric($online) || (float) $online < 0.01)) {
+                $errors["packs.$i.online_price"] = __(':pack: the online price must be an amount in cedis, e.g. 48.00, or left blank to match the shop.', ['pack' => $label]);
+            }
             if ($cost !== '' && (! is_numeric($cost) || (float) $cost < 0)) {
                 $errors["packs.$i.cost_price"] = __(':pack: the cost must be an amount in cedis, e.g. 30.00, or left blank.', ['pack' => $label]);
             }
@@ -204,7 +208,7 @@ class ProductCatalogService
                 }
                 $barcodes[$barcode] = true;
             }
-            $clean[] = [$pack, ['name' => $name, 'units' => $units, 'price' => $price, 'cost_price' => $cost === '' ? null : $cost, 'barcode' => $barcode, 'sort_order' => $pack?->sort_order ?? 0]];
+            $clean[] = [$pack, ['name' => $name, 'units' => $units, 'price' => $price, 'cost_price' => $cost === '' ? null : $cost, 'barcode' => $barcode, 'sort_order' => $pack?->sort_order ?? 0, 'online_price' => $online]];
         }
 
         if ($errors !== []) {
@@ -218,7 +222,13 @@ class ProductCatalogService
 
             return collect($clean)->map(function (array $c) use ($item) {
                 [$pack, $values] = $c;
+                $online = $values['online_price'];
+                unset($values['online_price']);
                 $values = [...$values, 'units' => (int) $values['units'], 'price' => Money::toPesewas($values['price']), 'cost_price' => $values['cost_price'] === null ? null : Money::toPesewas($values['cost_price'])];
+                // The online price only when the form had the box (Website module on).
+                if ($online !== null) {
+                    $values['online_price'] = $online === '' ? null : Money::toPesewas($online);
+                }
 
                 return $pack ? tap($pack->refresh())->update($values) : $item->packs()->create($values);
             })->all();

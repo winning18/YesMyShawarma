@@ -424,6 +424,15 @@ class PosController extends Controller
             $customerName = filled($customerName) ? $customerName : $tab->customer_name;
         }
 
+        // A price changed while the sale was open (2026-11-30): show the cashier before taking payment.
+        if ($changes = $cart->priceChanges()) {
+            return response()->json([
+                'message' => implode('. ', $changes).'. '.__('Check the new total, then take payment again.'),
+                'price_changed' => true,
+                'cart' => self::cartPayload($cart, app(PromotionService::class)),
+            ], 422);
+        }
+
         // A pharmacy (R5): no expired stock, and restricted medicines approved first.
         app(PharmacySaleService::class)->assertCanSell($summary['lines'], $branch->id);
 
@@ -505,6 +514,8 @@ class PosController extends Controller
     /** Also the pharmacy and shop till's (RetailPosController, R3). */
     public static function cartPayload(PosCartService $cart, PromotionService $promotions): array
     {
+        // Prices changed since the till last showed them (2026-11-30): said once, here.
+        $priceChanges = $cart->priceChanges();
         $summary = $cart->summary();
         // A pharmacy sale billed to NHIS or an insurer (R6): the scheme's prices, no promotion.
         $priced = app(PosPayerService::class)->price($summary['lines'], $summary['subtotal']);
@@ -523,6 +534,7 @@ class PosController extends Controller
             'lines' => $summary['lines'],
             'subtotal' => $summary['subtotal'],
             'dropped' => $summary['dropped'],
+            'priceChanges' => $priceChanges,
             'discount' => $discount,
             'promotionBanner' => $promotion?->banner_headline,
             'foodSubtotal' => $foodSubtotal,

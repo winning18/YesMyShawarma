@@ -106,6 +106,7 @@
                 this.foodSubtotal = payload.foodSubtotal;
                 this.discount = payload.discount;
                 this.promotionBanner = payload.promotionBanner;
+                this.priceChanges = payload.priceChanges ?? [];
             },
 
             async searchProducts() {

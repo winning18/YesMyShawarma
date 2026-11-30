@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\Storage;
     'generic_name', 'strength', 'dosage_form', 'fda_number', 'medicine_class',
     // Kept in batches with expiry dates (2026-11-30; every medicine has it).
     'has_expiry',
+    // The website price when every branch shares prices (2026-11-30).
+    'online_price',
     // Variants (R7): a parent's options, or a variant's values and its parent.
     'parent_id', 'variant_attributes', 'variant_values',
     // Weighed items (R8): base_price is per kg.

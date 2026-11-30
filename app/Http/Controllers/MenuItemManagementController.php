@@ -17,6 +17,7 @@ use App\Services\Media\ImageRules;
 use App\Services\Media\ImageUploadService;
 use App\Services\Menu\ProductCatalogService;
 use App\Services\Menu\VariantService;
+use App\Services\Modules\ModuleService;
 use App\Services\Settings\BusinessType;
 use App\Services\Stock\ProductStockService;
 use App\Services\Users\DisplayChoiceService;
@@ -145,6 +146,7 @@ class MenuItemManagementController extends Controller
                 'slug' => $this->uniqueSlug($validated['name']),
                 'description' => $validated['description'] ?? null,
                 'base_price' => Money::toPesewas($validated['base_price']),
+                ...(app(ModuleService::class)->enabled(ModuleService::WEBSITE) ? ['online_price' => ($validated['online_price'] ?? null) === null ? null : Money::toPesewas($validated['online_price'])] : []),
                 'sort_order' => $validated['sort_order'] ?? 0,
                 'is_active' => $request->boolean('is_active'),
             ]);
@@ -295,6 +297,7 @@ class MenuItemManagementController extends Controller
                 'slug' => $validated['slug'],
                 'description' => $validated['description'] ?? null,
                 'base_price' => Money::toPesewas($validated['base_price']),
+                ...(app(ModuleService::class)->enabled(ModuleService::WEBSITE) ? ['online_price' => ($validated['online_price'] ?? null) === null ? null : Money::toPesewas($validated['online_price'])] : []),
                 'sort_order' => $validated['sort_order'] ?? 0,
                 'is_active' => $request->boolean('is_active'),
             ]);

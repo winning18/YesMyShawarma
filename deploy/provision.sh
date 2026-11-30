@@ -20,6 +20,8 @@
 # once here (expresspos:new-client --type). Only a pharmacy or shop passes
 # --type, so a restaurant also onboards onto code from before R1.
 #
+# The 23rd (2026-11-30, default same): whether branches have different
+# prices; only "different" is passed on (--branch-prices).
 # The 22nd (dark mode, 2026-11-29, default light): the look of the staff
 # app (expresspos:new-client --appearance). Only dark is passed on, so a
 # light install also onboards onto code from before dark mode.
@@ -52,15 +54,16 @@ DOMAIN_SUFFIX=""
 fail() { echo "EXPRESSPOS_RESULT {\"ok\":false,\"error\":\"$1\"}"; exit 1; }
 
 [[ $EUID -eq 0 ]] || fail "Must run as root."
-[[ $# -ge 19 && $# -le 22 ]] || fail "Expected 19 to 22 arguments, got $#."
+[[ $# -ge 19 && $# -le 23 ]] || fail "Expected 19 to 23 arguments, got $#."
 [[ -n "$DOMAIN_SUFFIX" ]] || fail "DOMAIN_SUFFIX is not set in $CONF."
 
 SLUG="$1"; BUSINESS="$2"; BRANCH="$3"; BRANCH_PHONE="$4"; ADDRESS="$5"; LAT="$6"; LNG="$7"
 OPENS="$8"; CLOSES="$9"; OWNER_NAME="${10}"; OWNER_EMAIL="${11}"; OWNER_PHONE="${12}"; SUPPORT_EMAIL="${13}"; MODULES="${14}"
-PRIMARY="${15}"; ACCENT="${16}"; LOGO="${17}"; THEME="${18}"; BACKGROUND="${19}"; KIND="${20:-live}"; TYPE="${21:-restaurant}"; APPEARANCE="${22:-light}"
+PRIMARY="${15}"; ACCENT="${16}"; LOGO="${17}"; THEME="${18}"; BACKGROUND="${19}"; KIND="${20:-live}"; TYPE="${21:-restaurant}"; APPEARANCE="${22:-light}"; PRICES="${23:-same}"
 [[ "$KIND" =~ ^(live|test|test-demo)$ ]] || fail "The kind must be live, test or test-demo."
 [[ "$TYPE" =~ ^(restaurant|pharmacy|shop)$ ]] || fail "The business type must be restaurant, pharmacy or shop."
 [[ "$APPEARANCE" =~ ^(light|dark)$ ]] || fail "The look of the staff app must be light or dark."
+[[ "$PRICES" =~ ^(same|different)$ ]] || fail "Branch prices must be same or different."
 LOGO_DIR=/var/www/expresspos-admin/storage/app/private/logos
 
 [[ "$SLUG" =~ ^[a-z][a-z0-9]{1,20}$ ]] || fail "The web address name must be 2-21 lowercase letters and digits."
@@ -98,6 +101,7 @@ ARGS=(
 [[ "$SUPPORT_EMAIL" != "-" ]] && ARGS+=("--support-email=$SUPPORT_EMAIL")
 [[ "$TYPE" != restaurant ]] && ARGS+=("--type=$TYPE")
 [[ "$APPEARANCE" == dark ]] && ARGS+=("--appearance=dark")
+[[ "$PRICES" == different ]] && ARGS+=("--branch-prices")
 
 cd "$DIR"
 RESULT="$(sudo -u www-data php artisan expresspos:new-client "${ARGS[@]}" | tail -1)" || true

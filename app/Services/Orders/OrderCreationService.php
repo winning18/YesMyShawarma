@@ -175,7 +175,7 @@ class OrderCreationService
                 throw OrderPlacementException::customerSuspended();
             }
 
-            [$itemRows, $subtotal] = $this->pricing->priceItems($branch, $data->items);
+            [$itemRows, $subtotal] = $this->pricing->priceItems($branch, $data->items, $data->channel === 'web');
 
             // A pharmacy sale billed to NHIS or an insurer (R6): the scheme's
             // prices, and its share owed as a claim. No promotion with it.

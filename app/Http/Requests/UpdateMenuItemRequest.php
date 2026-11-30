@@ -20,6 +20,7 @@ class UpdateMenuItemRequest extends FormRequest
             'slug' => ['required', 'string', 'max:255', 'alpha_dash', Rule::unique(MenuItem::class)->ignore($this->route('menuItem'))],
             'description' => ['nullable', 'string', 'max:1000'],
             'base_price' => ['required', 'numeric', 'min:0.01'],
+            'online_price' => ['nullable', 'numeric', 'min:0.01'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
             // Products (pharmacies and shops, R2); uniqueness is ProductCatalogService's.

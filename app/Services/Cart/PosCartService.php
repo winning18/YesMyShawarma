@@ -19,6 +19,12 @@ class PosCartService extends CartService
         return $this;
     }
 
+    /** The till sells at the branch's shop price (2026-11-30). */
+    protected function online(): bool
+    {
+        return false;
+    }
+
     protected function sessionKey(): string
     {
         return $this->tableId ? 'pos_cart_table_'.$this->tableId : 'pos_cart';

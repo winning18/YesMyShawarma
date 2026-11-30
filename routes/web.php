@@ -5,6 +5,7 @@ use App\Http\Controllers\AccountSuspensionController;
 use App\Http\Controllers\AppearanceController;
 use App\Http\Controllers\BranchesController;
 use App\Http\Controllers\BranchManagementController;
+use App\Http\Controllers\BranchPriceController;
 use App\Http\Controllers\BranchSelectionController;
 use App\Http\Controllers\BusinessProfileController;
 use App\Http\Controllers\CartController;
@@ -124,7 +125,7 @@ Route::get('/', [HomeController::class, 'index'])->middleware('track.visit')->na
 // or the customer auth routes below. /sitemap.xml above is deliberately
 // outside this group too — a crawler fetching it isn't a customer visit.
 // The whole customer site belongs to the Website module (ModuleService).
-Route::middleware(['module:website', 'track.visit'])->group(function () {
+Route::middleware(['module:website', 'track.visit', 'prices:online'])->group(function () {
     Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
     Route::get('/menu/{menuItem:slug}', [MenuController::class, 'show'])->name('menu.show');
 
@@ -203,7 +204,7 @@ Route::middleware(['module:website', 'guest:customer'])->group(function () {
     Route::post('/customer/reset-password', [CustomerPasswordResetController::class, 'update'])->middleware('throttle:10,1')->name('customer.password.update');
 });
 
-Route::middleware(['module:website', 'auth:customer'])->group(function () {
+Route::middleware(['module:website', 'auth:customer', 'prices:online'])->group(function () {
     Route::post('/customer/logout', [CustomerAuthenticatedSessionController::class, 'destroy'])->name('customer.logout');
 
     // My account (owner, 2026-11-11).
@@ -237,40 +238,43 @@ Route::middleware(['auth', 'verified', 'branch', 'password.change_required', 'st
     Route::get('/dashboard/orders/{order}/print/{kind}', [PrintController::class, 'show'])->whereIn('kind', ['receipt', 'kitchen'])->name('dashboard.orders.print');
     Route::post('/dashboard/orders/{order}/print/{kind}', [PrintController::class, 'queue'])->whereIn('kind', ['receipt', 'kitchen'])->middleware('throttle:60,1')->name('dashboard.orders.print.queue');
 
-    Route::get('/dashboard/pos', [PosController::class, 'index'])->name('dashboard.pos.index');
-    Route::get('/dashboard/pos/cart', [PosController::class, 'cart'])->name('dashboard.pos.cart.show');
-    Route::post('/dashboard/pos/cart/add', [PosController::class, 'addItem'])->name('dashboard.pos.cart.add');
-    Route::post('/dashboard/pos/cart/{line}', [PosController::class, 'updateQuantity'])->name('dashboard.pos.cart.update');
-    Route::post('/dashboard/pos/cart/{line}/options/{option}', [PosController::class, 'updateOptionQuantity'])->name('dashboard.pos.cart.options.update');
-    Route::delete('/dashboard/pos/cart/{line}', [PosController::class, 'removeItem'])->name('dashboard.pos.cart.remove');
-    Route::post('/dashboard/pos/orders', [PosController::class, 'store'])->name('dashboard.pos.orders.store');
-    // The pharmacy and shop till (R3): search and scan, packs, price changes, held sales, returns.
-    Route::middleware('retail')->group(function () {
-        Route::get('/dashboard/pos/products', [RetailPosController::class, 'search'])->name('dashboard.pos.products');
-        Route::post('/dashboard/pos/scan', [RetailPosController::class, 'scan'])->name('dashboard.pos.scan');
-        Route::post('/dashboard/pos/add-product', [RetailPosController::class, 'add'])->name('dashboard.pos.add-product');
-        Route::post('/dashboard/pos/cart/{line}/price', [RetailPosController::class, 'price'])->middleware('throttle:30,1')->name('dashboard.pos.cart.price');
-        Route::post('/dashboard/pos/pharmacy-check', [RetailPosController::class, 'pharmacyCheck'])->middleware('throttle:30,1')->name('dashboard.pos.pharmacy-check');
-        Route::match(['post', 'delete'], '/dashboard/pos/payer', [RetailPosController::class, 'payer'])->name('dashboard.pos.payer');
-        Route::get('/dashboard/pos/held', [RetailPosController::class, 'held'])->name('dashboard.pos.held');
-        Route::post('/dashboard/pos/held', [RetailPosController::class, 'hold'])->name('dashboard.pos.held.store');
-        Route::post('/dashboard/pos/held/{heldSale}/recall', [RetailPosController::class, 'recall'])->name('dashboard.pos.held.recall');
-        Route::delete('/dashboard/pos/held/{heldSale}', [RetailPosController::class, 'discard'])->name('dashboard.pos.held.discard');
-        Route::get('/dashboard/pos/returns/find', [RetailPosController::class, 'findSale'])->name('dashboard.pos.returns.find');
-        Route::post('/dashboard/pos/returns/{order}', [RetailPosController::class, 'return'])->middleware('throttle:30,1')->name('dashboard.pos.returns.store');
-    });
+    // The till shows and charges the branch's shop prices (2026-11-30).
+    Route::middleware('prices:till')->group(function () {
+        Route::get('/dashboard/pos', [PosController::class, 'index'])->name('dashboard.pos.index');
+        Route::get('/dashboard/pos/cart', [PosController::class, 'cart'])->name('dashboard.pos.cart.show');
+        Route::post('/dashboard/pos/cart/add', [PosController::class, 'addItem'])->name('dashboard.pos.cart.add');
+        Route::post('/dashboard/pos/cart/{line}', [PosController::class, 'updateQuantity'])->name('dashboard.pos.cart.update');
+        Route::post('/dashboard/pos/cart/{line}/options/{option}', [PosController::class, 'updateOptionQuantity'])->name('dashboard.pos.cart.options.update');
+        Route::delete('/dashboard/pos/cart/{line}', [PosController::class, 'removeItem'])->name('dashboard.pos.cart.remove');
+        Route::post('/dashboard/pos/orders', [PosController::class, 'store'])->name('dashboard.pos.orders.store');
+        // The pharmacy and shop till (R3): search and scan, packs, price changes, held sales, returns.
+        Route::middleware('retail')->group(function () {
+            Route::get('/dashboard/pos/products', [RetailPosController::class, 'search'])->name('dashboard.pos.products');
+            Route::post('/dashboard/pos/scan', [RetailPosController::class, 'scan'])->name('dashboard.pos.scan');
+            Route::post('/dashboard/pos/add-product', [RetailPosController::class, 'add'])->name('dashboard.pos.add-product');
+            Route::post('/dashboard/pos/cart/{line}/price', [RetailPosController::class, 'price'])->middleware('throttle:30,1')->name('dashboard.pos.cart.price');
+            Route::post('/dashboard/pos/pharmacy-check', [RetailPosController::class, 'pharmacyCheck'])->middleware('throttle:30,1')->name('dashboard.pos.pharmacy-check');
+            Route::match(['post', 'delete'], '/dashboard/pos/payer', [RetailPosController::class, 'payer'])->name('dashboard.pos.payer');
+            Route::get('/dashboard/pos/held', [RetailPosController::class, 'held'])->name('dashboard.pos.held');
+            Route::post('/dashboard/pos/held', [RetailPosController::class, 'hold'])->name('dashboard.pos.held.store');
+            Route::post('/dashboard/pos/held/{heldSale}/recall', [RetailPosController::class, 'recall'])->name('dashboard.pos.held.recall');
+            Route::delete('/dashboard/pos/held/{heldSale}', [RetailPosController::class, 'discard'])->name('dashboard.pos.held.discard');
+            Route::get('/dashboard/pos/returns/find', [RetailPosController::class, 'findSale'])->name('dashboard.pos.returns.find');
+            Route::post('/dashboard/pos/returns/{order}', [RetailPosController::class, 'return'])->middleware('throttle:30,1')->name('dashboard.pos.returns.store');
+        });
 
-    // Tables (2026-11-20): open bills on the POS.
-    Route::get('/dashboard/tables', [TableController::class, 'index'])->middleware('module:tables')->name('dashboard.tables.index');
-    Route::post('/dashboard/tables', [TableController::class, 'store'])->middleware('module:tables')->name('dashboard.tables.store');
-    Route::put('/dashboard/tables/{table}', [TableController::class, 'update'])->whereNumber('table')->middleware('module:tables')->name('dashboard.tables.update');
-    Route::delete('/dashboard/tables/{table}', [TableController::class, 'destroy'])->whereNumber('table')->middleware('module:tables')->name('dashboard.tables.destroy');
-    Route::post('/dashboard/tables/tabs/{tab}/customer', [TableController::class, 'customer'])->whereNumber('tab')->middleware('module:tables')->name('dashboard.tables.customer');
-    Route::get('/dashboard/tables/tabs/{tab}', [TableController::class, 'show'])->whereNumber('tab')->middleware('module:tables')->name('dashboard.tables.show');
-    Route::post('/dashboard/tables/tabs/{tab}/settle', [TableController::class, 'settle'])->whereNumber('tab')->middleware('module:tables')->name('dashboard.tables.settle');
-    Route::post('/dashboard/tables/tabs/{tab}/move', [TableController::class, 'move'])->whereNumber('tab')->middleware('module:tables')->name('dashboard.tables.move');
-    Route::get('/dashboard/tables/tabs/{tab}/bill', [TableController::class, 'bill'])->whereNumber('tab')->middleware('module:tables')->name('dashboard.tables.bill');
-    Route::post('/dashboard/tables/tabs/{tab}/print', [TableController::class, 'printBill'])->whereNumber('tab')->middleware(['module:tables', 'throttle:30,1'])->name('dashboard.tables.print');
+        // Tables (2026-11-20): open bills on the POS.
+        Route::get('/dashboard/tables', [TableController::class, 'index'])->middleware('module:tables')->name('dashboard.tables.index');
+        Route::post('/dashboard/tables', [TableController::class, 'store'])->middleware('module:tables')->name('dashboard.tables.store');
+        Route::put('/dashboard/tables/{table}', [TableController::class, 'update'])->whereNumber('table')->middleware('module:tables')->name('dashboard.tables.update');
+        Route::delete('/dashboard/tables/{table}', [TableController::class, 'destroy'])->whereNumber('table')->middleware('module:tables')->name('dashboard.tables.destroy');
+        Route::post('/dashboard/tables/tabs/{tab}/customer', [TableController::class, 'customer'])->whereNumber('tab')->middleware('module:tables')->name('dashboard.tables.customer');
+        Route::get('/dashboard/tables/tabs/{tab}', [TableController::class, 'show'])->whereNumber('tab')->middleware('module:tables')->name('dashboard.tables.show');
+        Route::post('/dashboard/tables/tabs/{tab}/settle', [TableController::class, 'settle'])->whereNumber('tab')->middleware('module:tables')->name('dashboard.tables.settle');
+        Route::post('/dashboard/tables/tabs/{tab}/move', [TableController::class, 'move'])->whereNumber('tab')->middleware('module:tables')->name('dashboard.tables.move');
+        Route::get('/dashboard/tables/tabs/{tab}/bill', [TableController::class, 'bill'])->whereNumber('tab')->middleware('module:tables')->name('dashboard.tables.bill');
+        Route::post('/dashboard/tables/tabs/{tab}/print', [TableController::class, 'printBill'])->whereNumber('tab')->middleware(['module:tables', 'throttle:30,1'])->name('dashboard.tables.print');
+    });
 
     Route::post('/dashboard/orders/{order}/accept', [OrderActionController::class, 'accept'])->name('orders.accept');
     Route::post('/dashboard/orders/{order}/reject', [OrderActionController::class, 'reject'])->name('orders.reject');
@@ -568,6 +572,7 @@ Route::middleware(['auth', 'verified', 'branch', 'password.change_required', 'st
     Route::post('/dashboard/menu-items/{menuItem}/variants', [VariantController::class, 'options'])->middleware(['retail', 'module:variants'])->name('dashboard.menu-items.variants.options');
     Route::put('/dashboard/menu-items/{menuItem}/variants', [VariantController::class, 'saveAll'])->middleware(['retail', 'module:variants'])->name('dashboard.menu-items.variants.save-all');
     Route::put('/dashboard/menu-items/{menuItem}/variants/{variant}', [VariantController::class, 'update'])->middleware(['retail', 'module:variants'])->name('dashboard.menu-items.variants.update');
+    Route::put('/dashboard/menu-items/{menuItem}/branch-prices', [BranchPriceController::class, 'update'])->name('dashboard.menu-items.branch-prices.update');
     Route::put('/dashboard/menu-items/{menuItem}/packs', [ProductPackController::class, 'saveAll'])->middleware('retail')->name('dashboard.menu-items.packs.save-all');
     Route::put('/dashboard/menu-items/{menuItem}/packs/{pack}', [ProductPackController::class, 'update'])->middleware('retail')->name('dashboard.menu-items.packs.update');
     Route::delete('/dashboard/menu-items/{menuItem}/packs/{pack}', [ProductPackController::class, 'destroy'])->middleware('retail')->name('dashboard.menu-items.packs.destroy');

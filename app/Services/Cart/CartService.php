@@ -229,7 +229,7 @@ class CartService
 
         foreach ($cart['items'] as $item) {
             try {
-                $this->pricing->priceItem($branch, $this->toItemData($item));
+                $this->pricing->priceItem($branch, $this->toItemData($item), $this->online());
                 $kept[] = $item;
             } catch (OrderPlacementException) {
                 $removed[] = MenuItem::find($item['menu_item_id'])->name ?? __('An item');
@@ -239,6 +239,56 @@ class CartService
         $this->save(['branch_id' => $kept ? $branch->id : null, 'items' => $kept]);
 
         return array_values(array_unique($removed));
+    }
+
+    /** Whether this cart is priced at online prices: the website's is; the till's isn't (PosCartService). */
+    protected function online(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Prices that changed since this cart last showed them (owner,
+     * 2026-11-30: a branch price changed during an open sale). Each is said
+     * once: the new price is remembered as seen. A price changed at the till
+     * is the cashier's own, so it never counts.
+     *
+     * @return list<string> e.g. "Price of Milo changed to GH₵ 50.00"
+     */
+    public function priceChanges(): array
+    {
+        $cart = $this->raw();
+        $branch = $cart['branch_id'] ? Branch::find($cart['branch_id']) : null;
+        if (! $branch || empty($cart['items'])) {
+            return [];
+        }
+
+        $notes = [];
+        $changed = false;
+        foreach ($cart['items'] as $k => $item) {
+            if (($item['price'] ?? null) !== null) {
+                continue;
+            }
+            try {
+                $priced = $this->pricing->priceItem($branch, $this->toItemData($item), $this->online());
+            } catch (OrderPlacementException) {
+                continue;
+            }
+            $now = (int) $priced['unit_price_snapshot'];
+            $seen = $item['seen_price'] ?? null;
+            if ($seen !== null && $seen !== $now) {
+                $notes[] = __('Price of :name changed to GH₵ :price', ['name' => $priced['name_snapshot'], 'price' => number_format($now / 100, 2)]);
+            }
+            if ($seen !== $now) {
+                $cart['items'][$k]['seen_price'] = $now;
+                $changed = true;
+            }
+        }
+        if ($changed) {
+            $this->save($cart);
+        }
+
+        return $notes;
     }
 
     /** How many lines are in the cart, without pricing them. */
@@ -293,7 +343,7 @@ class CartService
 
         foreach ($cart['items'] as $item) {
             try {
-                $priced = $this->pricing->priceItem($branch, $this->toItemData($item));
+                $priced = $this->pricing->priceItem($branch, $this->toItemData($item), $this->online());
             } catch (OrderPlacementException $e) {
                 $dropped[] = $e->getMessage();
 

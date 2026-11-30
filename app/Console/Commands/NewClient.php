@@ -38,6 +38,7 @@ use function Laravel\Prompts\text;
     {--logo= : Path to the logo on this server: PNG, JPG or WebP, up to 2 MB (required)}
     {--theme=classic : Website look: classic, photo or onepage (with the Website module)}
     {--appearance=light : Look of the staff app: light or dark (each person can switch it for themselves)}
+    {--branch-prices : Branches have different prices (can be changed later in Settings)}
     {--json : Print the result as one line of JSON (for the Express POS admin portal)}')]
 #[Description('Set up a fresh Express POS install for a new client: business, first branch, owner account and modules')]
 class NewClient extends Command
@@ -79,6 +80,7 @@ class NewClient extends Command
             'modules' => $this->modules(),
             'theme' => $this->option('theme') ?: WebsiteThemeService::DEFAULT,
             'appearance' => $this->option('appearance') ?: AppearanceService::LIGHT,
+            'branch_prices' => (bool) $this->option('branch-prices'),
         ];
 
         $validator = Validator::make($input, [
@@ -137,6 +139,7 @@ class NewClient extends Command
                 'modules' => $input['modules'],
                 'theme' => $input['theme'],
                 'appearance' => $input['appearance'],
+                'branch_prices' => $input['branch_prices'],
                 'accounts' => array_values(array_filter([
                     ['role' => 'owner', 'email' => $result['owner']['user']->email, 'temporary_password' => $result['owner']['temporary_password']],
                     $result['support'] ? ['role' => 'support', 'email' => $result['support']['user']->email, 'temporary_password' => $result['support']['temporary_password']] : null,

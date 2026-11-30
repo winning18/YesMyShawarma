@@ -80,6 +80,7 @@
         </div>
 
         @include('dashboard.menu-items.partials.packs')
+        @include('dashboard.menu-items.partials.branch-prices')
         @include('dashboard.menu-items.partials.variants')
 
         {{-- Combos for a restaurant's daily sales reporting; not for a pharmacy or shop (R2). --}}

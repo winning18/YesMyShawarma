@@ -5,6 +5,8 @@ namespace App\Providers;
 use App\Contracts\Notifier;
 use App\Contracts\PushNotifier;
 use App\Models\Branch;
+use App\Models\MenuItem;
+use App\Models\ProductPack;
 use App\Models\User;
 use App\Services\Branches\BranchContext;
 use App\Services\Cart\CartService;
@@ -13,6 +15,7 @@ use App\Services\Content\WebsiteThemeService;
 use App\Services\Delivery\DeliveryFeeCalculator;
 use App\Services\Freebies\FreebieService;
 use App\Services\MarketLists\MarketListService;
+use App\Services\Menu\BranchPriceService;
 use App\Services\Modules\ModuleService;
 use App\Services\Notifications\ArkeselNotifier;
 use App\Services\Notifications\LogNotifier;
@@ -47,6 +50,8 @@ class AppServiceProvider extends ServiceProvider
         // One per request (or queued job): its switches are read once and
         // reused by every check on the page.
         $this->app->scoped(ModuleService::class);
+        // Branch prices (2026-11-30): which branch and channel this request shows prices for.
+        $this->app->scoped(BranchPriceService::class);
         // Restaurant, pharmacy or shop (R1, 2026-11-25), read once per request.
         $this->app->scoped(BusinessType::class);
         // Which counter this device is, read once per request.
@@ -84,6 +89,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Branch prices (GAP 16): products and packs loaded on the website or
+        // at the till carry the price they're sold at there; the real price
+        // goes back before any save (BranchPriceService).
+        MenuItem::retrieved(fn (MenuItem $item) => app(BranchPriceService::class)->show($item));
+        ProductPack::retrieved(fn (ProductPack $pack) => app(BranchPriceService::class)->show($pack));
+        MenuItem::saving(fn (MenuItem $item) => app(BranchPriceService::class)->restore($item));
+        ProductPack::saving(fn (ProductPack $pack) => app(BranchPriceService::class)->restore($pack));
+
         // A pharmacy's or shop's managers and general managers manage stock at
         // their branch (owner, 2026-11-27); a restaurant's stay as they were.
         Gate::before(function (User $user, string $ability) {

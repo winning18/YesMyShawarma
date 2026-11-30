@@ -13,7 +13,7 @@
     $unit = $menuItem->unit_name ?: __('unit');
     $check = app(\App\Services\Menu\PackPriceCheck::class);
     // After a mistake, the rows come back as they were typed.
-    $rows = old('packs') ?? $menuItem->packs->map(fn ($p) => ['id' => $p->id, 'name' => $p->name, 'units' => $p->units, 'price' => $cedis($p->price), 'cost_price' => $cedis($p->cost_price), 'barcode' => $p->barcode])->all();
+    $rows = old('packs') ?? $menuItem->packs->map(fn ($p) => ['id' => $p->id, 'name' => $p->name, 'units' => $p->units, 'price' => $cedis($p->getRawOriginal('price')), 'online_price' => $cedis($p->getRawOriginal('online_price')), 'cost_price' => $cedis($p->cost_price), 'barcode' => $p->barcode])->all();
     $rows = array_values($rows);
     $packsById = $menuItem->packs->keyBy('id');
     $field = fn (int $i, string $f) => $errors->has("packs.$i.$f") ? 'border-red-600 ring-1 ring-red-600' : 'border-gray-300';

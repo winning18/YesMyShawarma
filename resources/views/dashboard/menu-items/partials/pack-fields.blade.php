@@ -11,7 +11,7 @@
     $bad = fn (string $f) => ! $isNew && $errors->has("packs.$i.$f") ? 'border-red-600 ring-1 ring-red-600' : 'border-gray-300';
     $val = fn (string $f) => $isNew ? '' : e((string) ($row[$f] ?? ''));
 @endphp
-<div class="grid grid-cols-2 md:grid-cols-[minmax(12rem,2fr)_minmax(6rem,1fr)_minmax(7rem,1fr)_minmax(7rem,1fr)_minmax(10rem,1.5fr)] gap-3 items-end">
+<div class="grid grid-cols-2 md:grid-cols-[minmax(12rem,2fr)_minmax(6rem,1fr)_minmax(7rem,1fr)_minmax(7rem,1fr)_minmax(7rem,1fr)_minmax(10rem,1.5fr)] gap-3 items-end">
     <div class="col-span-2 md:col-span-1">
         <label {!! $for('name') !!} class="block text-xs font-medium text-gray-500">{{ __('Pack name') }} <span class="text-red-600">*</span></label>
         <input {!! $id('name') !!} {!! $n('name') !!} value="{{ $val('name') }}" maxlength="60" placeholder="{{ __('e.g. Strip of 10') }}" class="mt-1 block w-full rounded-md text-sm {{ $bad('name') }}">
@@ -28,13 +28,19 @@
         <label {!! $for('cost_price') !!} class="block text-xs font-medium text-gray-500">{{ __('Cost (GH₵)') }}</label>
         <input {!! $id('cost_price') !!} {!! $n('cost_price') !!} type="number" step="0.01" min="0" value="{{ $val('cost_price') }}" class="mt-1 block w-full rounded-md text-sm {{ $bad('cost_price') }}">
     </div>
+    @module('website')
+    <div>
+        <label {!! $for('online_price') !!} class="block text-xs font-medium text-gray-500">{{ __('Online (GH₵)') }}</label>
+        <input {!! $id('online_price') !!} {!! $n('online_price') !!} type="number" step="0.01" min="0.01" value="{{ $val('online_price') }}" placeholder="{{ __('Same') }}" class="mt-1 block w-full rounded-md text-sm {{ $bad('online_price') }}">
+    </div>
+    @endmodule
     <div class="col-span-2 md:col-span-1">
         <label {!! $for('barcode') !!} class="block text-xs font-medium text-gray-500">{{ __('Barcode') }}</label>
         <input {!! $id('barcode') !!} {!! $n('barcode') !!} value="{{ $val('barcode') }}" maxlength="64" inputmode="numeric" class="mt-1 block w-full rounded-md text-sm font-mono {{ $bad('barcode') }}">
     </div>
 </div>
 @unless ($isNew)
-    @foreach (['name', 'units', 'price', 'cost_price', 'barcode'] as $f)
+    @foreach (['name', 'units', 'price', 'online_price', 'cost_price', 'barcode'] as $f)
         @error("packs.$i.$f")<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
     @endforeach
 @endunless

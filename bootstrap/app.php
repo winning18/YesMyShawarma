@@ -12,6 +12,7 @@ use App\Http\Middleware\PreviewWebsiteTheme;
 use App\Http\Middleware\RedirectStaffToUnacceptedWebOrders;
 use App\Http\Middleware\ResolveCurrentBranch;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\ShowPricesFor;
 use App\Http\Middleware\TrackVisitorSession;
 use App\Http\Middleware\WebsiteDomain;
 use Illuminate\Foundation\Application;
@@ -40,6 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'branch' => ResolveCurrentBranch::class,
             'track.visit' => TrackVisitorSession::class,
+            'prices' => ShowPricesFor::class,
             'password.change_required' => EnsurePasswordIsChanged::class,
             'staff.web_orders_check' => RedirectStaffToUnacceptedWebOrders::class,
             'module' => EnsureModuleEnabled::class,

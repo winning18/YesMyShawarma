@@ -157,6 +157,27 @@
             @endcan
             @endmodule
 
+            {{-- Prices per branch (owner, 2026-11-30, GAP 16): owners and general managers. --}}
+            @if ($canSetBranchPrices && $priceBranches->count() > 1)
+            <div class="border-t border-gray-100 pt-6" x-data="{ on: @js((bool) old('prices_by_branch', $pricesByBranch)), was: @js($pricesByBranch) }">
+                <h3 class="font-semibold text-gray-800">{{ __('Prices') }}</h3>
+                <label class="flex items-start gap-2 text-sm mt-2">
+                    <input type="hidden" name="prices_by_branch" value="0">
+                    <input type="checkbox" data-switch name="prices_by_branch" value="1" x-model="on" class="mt-0.5 rounded border-gray-300">
+                    <span>{{ __('Branches have different prices') }}<span class="block text-xs text-gray-500">{{ __('Set each branch\'s shop and online price on the product\'s page, under Prices at each branch. A branch with no price of its own uses the usual one.') }}</span></span>
+                </label>
+                <div x-show="was && !on" x-cloak class="mt-3 rounded-md bg-amber-50 px-3 py-2">
+                    <label for="prices_from_branch_id" class="block text-sm font-medium text-amber-800">{{ __('Which branch\'s prices should every branch use?') }}</label>
+                    <select id="prices_from_branch_id" name="prices_from_branch_id" :required="was && !on" class="mt-1 rounded-md border-gray-300 text-sm">
+                        <option value="">{{ __('Choose a branch') }}</option>
+                        @foreach ($priceBranches as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach
+                    </select>
+                    <p class="text-xs text-amber-800 mt-1">{{ __('Its prices become the usual prices, and the other branches\' own prices are removed. Open sales show the new prices before payment.') }}</p>
+                    <x-input-error class="mt-2" :messages="$errors->get('from_branch_id')" />
+                </div>
+            </div>
+            @endif
+
             {{-- A pharmacy's or shop's return window (R3, owner 2026-11-27). --}}
             @unlessrestaurant
             @can('business.manage')

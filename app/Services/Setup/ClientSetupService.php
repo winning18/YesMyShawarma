@@ -8,6 +8,7 @@ use App\Models\MenuItem;
 use App\Models\SitePage;
 use App\Models\User;
 use App\Services\Content\WebsiteThemeService;
+use App\Services\Menu\BranchPriceService;
 use App\Services\Modules\ModuleService;
 use App\Services\Settings\BusinessProfile;
 use App\Services\Settings\BusinessType;
@@ -52,7 +53,7 @@ class ClientSetupService
     }
 
     /**
-     * @param  array{business: string, brand: array{primary: string, accent: string, background: string, logo: string}, branch: array{name: string, phone: string, address: string, lat: float, lng: float, opens_at: string, closes_at: string}, owner: array{name: string, email: string, phone: ?string}, support_email: ?string, modules: list<string>, theme?: string, type?: string, appearance?: string}  $input
+     * @param  array{business: string, brand: array{primary: string, accent: string, background: string, logo: string}, branch: array{name: string, phone: string, address: string, lat: float, lng: float, opens_at: string, closes_at: string}, owner: array{name: string, email: string, phone: ?string}, support_email: ?string, modules: list<string>, theme?: string, type?: string, appearance?: string, branch_prices?: bool}  $input
      * @return array{branch: Branch, owner: array{user: User, temporary_password: string}, support: ?array{user: User, temporary_password: string}}
      */
     public function setUp(array $input): array
@@ -110,6 +111,10 @@ class ClientSetupService
             app(WebsiteThemeService::class)->set($input['theme'] ?? WebsiteThemeService::DEFAULT);
             // The staff app's look (dark mode, 2026-11-29): chosen at onboarding, light unless said otherwise.
             app(AppearanceService::class)->setBusinessDefault($input['appearance'] ?? AppearanceService::LIGHT);
+            // Whether branches have different prices (owner, 2026-11-30); changeable in Settings.
+            if ($input['branch_prices'] ?? false) {
+                app(BranchPriceService::class)->setEnabled(true);
+            }
 
             $owner = $this->users->create(['name' => $input['owner']['name'], 'email' => $input['owner']['email'], 'phone' => $input['owner']['phone'] ?? null], 'owner', $branch->id);
 

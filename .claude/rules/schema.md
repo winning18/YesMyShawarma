@@ -197,6 +197,38 @@ stock_transfer_items id, stock_transfer_id, menu_item_id, units, received_units 
   returns give their cost back), stock value at the latest cost, products in stock not sold for N
   days. Screens under Stock (`dashboard/inventory`, `retail` middleware), `stock.manage`.
 
+### Prices per branch and online prices (owner-approved 2026-11-30, GAP 16)
+
+```
+branch_prices   id, branch_id, menu_item_id, product_pack_id nullable, price, online_price nullable
+                (pesewas), timestamps; unique (branch, item, pack)   -- no row: the usual price
+menu_items      + online_price nullable   -- the website price when every branch shares prices
+product_packs   + online_price nullable
+setting         prices_by_branch (off by default: one price everywhere, as before)
+```
+
+- `BranchPriceService` is the one place a selling price is worked out; `MenuPricingService::
+  priceItem($branch, $item, $online)` asks it (orders: `$online` = channel web; the website cart
+  online, the till's `PosCartService` not). Off: the product's/pack's own price, online its
+  `online_price` if set. On: the branch's row wins (online: its online price, else its price);
+  no row, the usual price. Any business type (restaurants opt in too); options stay global.
+- **Shown where it's sold**: the `prices:online` (website, the customer's chosen branch) and
+  `prices:till` (POS) middleware set `useFor()`; products and packs loaded in that request carry
+  that price in `base_price` / `price` for display (AppServiceProvider `retrieved` listeners). The
+  real price is kept and put back before any save, and pricing reads the real one.
+- Set on the product's page, **Prices at each branch** (`BranchPriceController`): owners for
+  every branch, general managers for theirs. Product form and packs get an optional online price
+  (Website module).
+- **Open sales**: the cart remembers each line's price as last shown (`seen_price`);
+  `CartService::priceChanges()` names any that moved once ("Price of X changed to GH₵ 50.00"), on
+  the till, and placing the sale stops once (422 `price_changed`) so the cashier sees the new total
+  first. Held sales and a table's unsent items work the same; rounds already sent keep their
+  price; paid sales and existing credit never change.
+- Settings → Prices (owners and GMs, two or more branches): switch on; switching off asks which
+  branch's prices become everyone's (`setEnabled(false, $branchId)` copies them to the
+  product/pack prices and removes every row). Onboarding: `expresspos:new-client --branch-prices`
+  (provision.sh's 23rd value `different`); the admin portal doesn't ask yet.
+
 ### Pharmacy (plan step R5, owner-approved 2026-11-27)
 
 ```

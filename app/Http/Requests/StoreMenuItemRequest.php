@@ -22,6 +22,7 @@ class StoreMenuItemRequest extends FormRequest
             // GHS scale here — the controller converts to pesewas before
             // saving, same boundary pattern as PromotionManagementController.
             'base_price' => ['required', 'numeric', 'min:0.01'],
+            'online_price' => ['nullable', 'numeric', 'min:0.01'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
             // Products (pharmacies and shops, R2); uniqueness is ProductCatalogService's.

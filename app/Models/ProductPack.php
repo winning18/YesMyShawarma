@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * `cost_price` are pesewas. Its barcode is unique across every product and
  * pack (ProductCatalogService checks both tables).
  */
-#[Fillable(['menu_item_id', 'name', 'units', 'price', 'cost_price', 'barcode', 'sort_order'])]
+#[Fillable(['menu_item_id', 'name', 'units', 'price', 'online_price', 'cost_price', 'barcode', 'sort_order'])]
 class ProductPack extends Model
 {
     protected function casts(): array

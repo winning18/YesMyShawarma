@@ -254,6 +254,10 @@
                 </ul>
 
                 <div x-show="promotionBanner && paymentMethod !== 'bolt_food' && paymentMethod !== 'complimentary'" x-cloak class="text-sm text-green-700 bg-green-50 rounded-md px-3 py-2 mb-3" x-text="promotionBanner"></div>
+                {{-- A branch price changed during this sale (2026-11-30). --}}
+                <ul x-show="priceChanges.length" x-cloak role="status" class="text-sm font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-3 py-2 mb-3 space-y-0.5">
+                    <template x-for="note in priceChanges" :key="note"><li x-text="note"></li></template>
+                </ul>
 
                 <div class="flex justify-between border-t border-gray-100 pt-3">
                     <span>{{ __('Subtotal') }}</span>
@@ -570,6 +574,7 @@
                 subtotal: {{ $cart['subtotal'] }},
                 discount: {{ $cart['discount'] }},
                 promotionBanner: @json($cart['promotionBanner']),
+                priceChanges: @json($cart['priceChanges'] ?? []),
                 foodSubtotal: {{ $cart['foodSubtotal'] }},
                 whatsappReward: {{ $whatsappReward }},
                 whatsapp: false,
@@ -647,6 +652,7 @@
                         this.foodSubtotal = payload.foodSubtotal;
                         this.discount = payload.discount;
                         this.promotionBanner = payload.promotionBanner;
+                        this.priceChanges = payload.priceChanges ?? [];
                     } catch (e) {
                         this.error = window.explainError(e);
                     }
@@ -948,6 +954,7 @@
                         this.foodSubtotal = payload.foodSubtotal;
                         this.discount = payload.discount;
                         this.promotionBanner = payload.promotionBanner;
+                        this.priceChanges = payload.priceChanges ?? [];
                         this.error = null;
                         return true;
                     } catch (e) {
@@ -998,6 +1005,13 @@
 
                         if (!response.ok) {
                             this.error = window.failureMessage(response, payload, @js(__('Could not place the order.')));
+                            // A price changed while the sale was open: the new prices come back to check first.
+                            if (payload.price_changed && payload.cart) {
+                                if (typeof this.applyPayload === 'function') this.applyPayload(payload.cart);
+                                else { this.lines = payload.cart.lines; this.subtotal = payload.cart.subtotal; this.foodSubtotal = payload.cart.foodSubtotal; this.discount = payload.cart.discount; }
+                                this.priceChanges = payload.cart.priceChanges?.length ? payload.cart.priceChanges : (payload.message ? [payload.message] : []);
+                                this.error = null;
+                            }
                             return;
                         }
 
