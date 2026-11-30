@@ -84,6 +84,9 @@ class SettingsService
      */
     public const RETURNS_DAYS = 'returns_days';
 
+    /** Warn when a pack is more than this % cheaper than its units sold singly (owner, 2026-11-30; PackPriceCheck, default 30). */
+    public const PACK_DISCOUNT_WARNING_PERCENT = 'pack_discount_warning_percent';
+
     /**
      * MoMo checked by transaction ID (owner, 2026-11-20): on, a MoMo sale
      * stays "payment pending" until staff enter the ID (as Yes My Shawarma

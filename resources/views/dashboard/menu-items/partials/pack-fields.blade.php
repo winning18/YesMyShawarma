@@ -1,25 +1,40 @@
+{{--
+    One pack's boxes (packs.blade.php). $i is its row number; null for a new
+    row added in the browser, whose number is $next + n (Alpine).
+--}}
 @php
-    $id = $pack ? 'pack'.$pack->id : 'pack-new';
-    // Typed values come back after an error only on the form that was sent.
-    $old = fn (string $field, $value) => ($pack === null && old('pack_name') !== null) ? old($field) : $value;
+    $row = $row ?? [];
+    $isNew = $i === null;
+    $n = fn (string $f) => $isNew ? ':name="`packs[${'.($next ?? 0).' + n}]['.$f.']`"' : 'name="packs['.$i.']['.$f.']"';
+    $id = fn (string $f) => $isNew ? ':id="`pack-new-${n}-'.$f.'`"' : 'id="pack-'.$i.'-'.$f.'"';
+    $for = fn (string $f) => $isNew ? ':for="`pack-new-${n}-'.$f.'`"' : 'for="pack-'.$i.'-'.$f.'"';
+    $bad = fn (string $f) => ! $isNew && $errors->has("packs.$i.$f") ? 'border-red-600 ring-1 ring-red-600' : 'border-gray-300';
+    $val = fn (string $f) => $isNew ? '' : e((string) ($row[$f] ?? ''));
 @endphp
-<div class="col-span-2 md:col-span-1">
-    <label for="{{ $id }}-name" class="block text-xs font-medium text-gray-500">{{ __('Pack name') }} <span class="text-red-600">*</span></label>
-    <input id="{{ $id }}-name" name="pack_name" value="{{ $old('pack_name', $pack?->name) }}" maxlength="60" required placeholder="{{ __('e.g. Strip of 10') }}" class="mt-1 block w-full rounded-md border-gray-300 text-sm">
+<div class="grid grid-cols-2 md:grid-cols-[minmax(12rem,2fr)_minmax(6rem,1fr)_minmax(7rem,1fr)_minmax(7rem,1fr)_minmax(10rem,1.5fr)] gap-3 items-end">
+    <div class="col-span-2 md:col-span-1">
+        <label {!! $for('name') !!} class="block text-xs font-medium text-gray-500">{{ __('Pack name') }} <span class="text-red-600">*</span></label>
+        <input {!! $id('name') !!} {!! $n('name') !!} value="{{ $val('name') }}" maxlength="60" placeholder="{{ __('e.g. Strip of 10') }}" class="mt-1 block w-full rounded-md text-sm {{ $bad('name') }}">
+    </div>
+    <div>
+        <label {!! $for('units') !!} class="block text-xs font-medium text-gray-500">{{ __('Units in it') }} <span class="text-red-600">*</span></label>
+        <input {!! $id('units') !!} {!! $n('units') !!} type="number" min="1" value="{{ $val('units') }}" class="mt-1 block w-full rounded-md text-sm {{ $bad('units') }}">
+    </div>
+    <div>
+        <label {!! $for('price') !!} class="block text-xs font-medium text-gray-500">{{ __('Price (GH₵)') }} <span class="text-red-600">*</span></label>
+        <input {!! $id('price') !!} {!! $n('price') !!} type="number" step="0.01" min="0.01" value="{{ $val('price') }}" class="mt-1 block w-full rounded-md text-sm {{ $bad('price') }}">
+    </div>
+    <div>
+        <label {!! $for('cost_price') !!} class="block text-xs font-medium text-gray-500">{{ __('Cost (GH₵)') }}</label>
+        <input {!! $id('cost_price') !!} {!! $n('cost_price') !!} type="number" step="0.01" min="0" value="{{ $val('cost_price') }}" class="mt-1 block w-full rounded-md text-sm {{ $bad('cost_price') }}">
+    </div>
+    <div class="col-span-2 md:col-span-1">
+        <label {!! $for('barcode') !!} class="block text-xs font-medium text-gray-500">{{ __('Barcode') }}</label>
+        <input {!! $id('barcode') !!} {!! $n('barcode') !!} value="{{ $val('barcode') }}" maxlength="64" inputmode="numeric" class="mt-1 block w-full rounded-md text-sm font-mono {{ $bad('barcode') }}">
+    </div>
 </div>
-<div>
-    <label for="{{ $id }}-units" class="block text-xs font-medium text-gray-500">{{ __('Units in it') }} <span class="text-red-600">*</span></label>
-    <input id="{{ $id }}-units" name="pack_units" type="number" min="1" value="{{ $old('pack_units', $pack?->units) }}" required class="mt-1 block w-full rounded-md border-gray-300 text-sm">
-</div>
-<div>
-    <label for="{{ $id }}-price" class="block text-xs font-medium text-gray-500">{{ __('Price (GH₵)') }} <span class="text-red-600">*</span></label>
-    <input id="{{ $id }}-price" name="pack_price" type="number" step="0.01" min="0.01" value="{{ $old('pack_price', $pack ? $cedis($pack->price) : '') }}" required class="mt-1 block w-full rounded-md border-gray-300 text-sm">
-</div>
-<div>
-    <label for="{{ $id }}-cost" class="block text-xs font-medium text-gray-500">{{ __('Cost (GH₵)') }}</label>
-    <input id="{{ $id }}-cost" name="pack_cost_price" type="number" step="0.01" min="0" value="{{ $old('pack_cost_price', $pack ? $cedis($pack->cost_price) : '') }}" class="mt-1 block w-full rounded-md border-gray-300 text-sm">
-</div>
-<div>
-    <label for="{{ $id }}-barcode" class="block text-xs font-medium text-gray-500">{{ __('Barcode') }}</label>
-    <input id="{{ $id }}-barcode" name="pack_barcode" value="{{ $old('pack_barcode', $pack?->barcode) }}" maxlength="64" inputmode="numeric" class="mt-1 block w-full rounded-md border-gray-300 text-sm font-mono">
-</div>
+@unless ($isNew)
+    @foreach (['name', 'units', 'price', 'cost_price', 'barcode'] as $f)
+        @error("packs.$i.$f")<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+    @endforeach
+@endunless

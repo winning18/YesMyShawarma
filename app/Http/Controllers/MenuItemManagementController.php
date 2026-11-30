@@ -16,6 +16,7 @@ use App\Services\Branches\BranchContext;
 use App\Services\Media\ImageRules;
 use App\Services\Media\ImageUploadService;
 use App\Services\Menu\ProductCatalogService;
+use App\Services\Menu\VariantService;
 use App\Services\Settings\BusinessType;
 use App\Services\Stock\ProductStockService;
 use App\Services\Users\DisplayChoiceService;
@@ -281,7 +282,10 @@ class MenuItemManagementController extends Controller
         $validated = $request->validated();
         $productFields = $type->isRestaurant() ? [] : $products->productFields($validated, $menuItem);
 
-        DB::transaction(function () use ($validated, $request, $menuItem, $productFields, $products) {
+        $oldPrice = $menuItem->base_price;
+        $followed = 0;
+
+        DB::transaction(function () use ($validated, $request, $menuItem, $productFields, $products, $oldPrice, &$followed) {
             $menuItem->update([
                 ...$productFields,
                 'category_id' => $validated['category_id'],
@@ -297,11 +301,15 @@ class MenuItemManagementController extends Controller
 
             if ($productFields !== []) {
                 $products->assignSku($menuItem);
+                // Sizes and colours still at the old price follow (owner, 2026-11-30).
+                $followed = app(VariantService::class)->followParentPrice($menuItem, $oldPrice, $menuItem->base_price);
             }
         });
 
         return redirect()->route('dashboard.menu-items.edit', $menuItem)
-            ->with('status', __('Menu item updated.'));
+            ->with('status', $followed > 0
+                ? trans_choice('{1} Menu item updated, and 1 size or colour still at the old price now has the new one.|[2,*] Menu item updated, and :count sizes and colours still at the old price now have the new one.', $followed)
+                : __('Menu item updated.'));
     }
 
     public function destroy(MenuItem $menuItem): RedirectResponse

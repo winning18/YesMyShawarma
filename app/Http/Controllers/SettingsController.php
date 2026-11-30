@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateSettingsRequest;
 use App\Services\Delivery\DeliveryFeeCalculator;
+use App\Services\Menu\PackPriceCheck;
 use App\Services\Modules\ModuleService;
 use App\Services\Orders\CounterReturnService;
 use App\Services\Pos\ScaleLabelService;
@@ -46,6 +47,7 @@ class SettingsController extends Controller
             'tillOrdersOffBoard' => $settings->getBool(SettingsService::TILL_ORDERS_OFF_BOARD, false),
             'returnsDays' => app(CounterReturnService::class)->returnDays(),
             'expiryWarningDays' => app(BatchService::class)->warningDays(),
+            'packDiscountWarningPercent' => app(PackPriceCheck::class)->percent(),
             'scaleLabelMode' => app(ScaleLabelService::class)->mode(),
         ]);
     }
@@ -101,8 +103,12 @@ class SettingsController extends Controller
         if (isset($validated['returns_days']) && $request->user()->can('business.manage') && ! app(BusinessType::class)->isRestaurant()) {
             $settings->set(SettingsService::RETURNS_DAYS, (string) (int) $validated['returns_days']);
         }
-        if (isset($validated['expiry_warning_days']) && $request->user()->can('business.manage') && app(BusinessType::class)->current() === BusinessType::PHARMACY) {
+        // Expiry (pharmacies; shops too since 2026-11-30) and the pack price warning (2026-11-30).
+        if (isset($validated['expiry_warning_days']) && $request->user()->can('business.manage') && ! app(BusinessType::class)->isRestaurant()) {
             $settings->set('expiry_warning_days', (string) (int) $validated['expiry_warning_days']);
+        }
+        if (isset($validated['pack_discount_warning_percent']) && $request->user()->can('business.manage') && ! app(BusinessType::class)->isRestaurant()) {
+            $settings->set(SettingsService::PACK_DISCOUNT_WARNING_PERCENT, (string) (int) $validated['pack_discount_warning_percent']);
         }
         if (isset($validated['scale_label_mode']) && $request->user()->can('business.manage') && app(ModuleService::class)->enabled(ModuleService::WEIGHED_ITEMS)) {
             $settings->set(ScaleLabelService::SETTING, $validated['scale_label_mode']);

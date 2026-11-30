@@ -9,6 +9,7 @@ use App\Services\Modules\ModuleService;
 use App\Services\Settings\BusinessType;
 use App\Support\Money;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -141,6 +142,89 @@ class ProductCatalogService
         return $item->packs()->create($values);
     }
 
+    /**
+     * Every pack of a product saved at once (owner, 2026-11-30): existing
+     * rows by id, new rows without; a new row left empty is skipped. Every
+     * row is checked first; with any mistake nothing is saved, and each
+     * error is keyed packs.<row>.<field>.
+     *
+     * @param  list<array{id?: int|string|null, name?: ?string, units?: mixed, price?: mixed, cost_price?: mixed, barcode?: ?string}>  $rows  cedis
+     * @return list<ProductPack> the packs saved
+     */
+    public function savePacks(MenuItem $item, array $rows): array
+    {
+        $existing = $item->packs()->get()->keyBy('id');
+        $errors = [];
+        $names = [];
+        $barcodes = [];
+        $clean = [];
+        // Packs on this form are all rewritten, so their own barcodes may move between rows.
+        $resubmitted = collect($rows)->pluck('id')->filter(fn ($id) => $id !== null && $id !== '')->map(fn ($id) => (int) $id)->all();
+
+        foreach ($rows as $i => $row) {
+            $id = isset($row['id']) && $row['id'] !== '' ? (int) $row['id'] : null;
+            $name = trim((string) ($row['name'] ?? ''));
+            $units = trim((string) ($row['units'] ?? ''));
+            $price = trim((string) ($row['price'] ?? ''));
+            $cost = trim((string) ($row['cost_price'] ?? ''));
+            $barcode = $this->clean($row['barcode'] ?? null);
+            if ($id === null && $name === '' && $units === '' && $price === '' && $cost === '' && $barcode === null) {
+                continue;
+            }
+            $pack = $id !== null ? ($existing[$id] ?? null) : null;
+            if ($id !== null && ! $pack) {
+                continue; // Removed meanwhile.
+            }
+            $label = $name !== '' ? $name : __('row :n', ['n' => $i + 1]);
+
+            if ($name === '') {
+                $errors["packs.$i.name"] = __('Pack :n: give it a name, e.g. Strip of 10.', ['n' => $i + 1]);
+            } elseif (mb_strlen($name) > 60) {
+                $errors["packs.$i.name"] = __(':pack: the name is longer than 60 characters. Shorten it.', ['pack' => $label]);
+            } elseif (isset($names[mb_strtolower($name)])) {
+                $errors["packs.$i.name"] = __('Two packs are called :pack. Give each a different name.', ['pack' => $name]);
+            }
+            $names[mb_strtolower($name)] = true;
+            if (! ctype_digit($units) || (int) $units < 1 || (int) $units > 100000) {
+                $errors["packs.$i.units"] = __(':pack: enter how many units are in it, a whole number of 1 or more, e.g. 10.', ['pack' => $label]);
+            }
+            if (! is_numeric($price) || (float) $price < 0.01) {
+                $errors["packs.$i.price"] = __(':pack: enter its price in cedis, more than 0, e.g. 45.00.', ['pack' => $label]);
+            }
+            if ($cost !== '' && (! is_numeric($cost) || (float) $cost < 0)) {
+                $errors["packs.$i.cost_price"] = __(':pack: the cost must be an amount in cedis, e.g. 30.00, or left blank.', ['pack' => $label]);
+            }
+            if ($barcode !== null) {
+                if (! preg_match('/^[0-9A-Za-z-]{1,64}$/', $barcode)) {
+                    $errors["packs.$i.barcode"] = __(':pack: a barcode is letters, digits and dashes only. Scan it again or type it as printed.', ['pack' => $label]);
+                } elseif (isset($barcodes[$barcode])
+                    || MenuItem::withTrashed()->where('barcode', $barcode)->exists()
+                    || ProductPack::where('barcode', $barcode)->whereNotIn('id', $resubmitted)->exists()) {
+                    $errors["packs.$i.barcode"] = __('The barcode :barcode is already on another product or pack. Check the number, or remove it from the other one first.', ['barcode' => $barcode]);
+                }
+                $barcodes[$barcode] = true;
+            }
+            $clean[] = [$pack, ['name' => $name, 'units' => $units, 'price' => $price, 'cost_price' => $cost === '' ? null : $cost, 'barcode' => $barcode, 'sort_order' => $pack?->sort_order ?? 0]];
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        return DB::transaction(function () use ($item, $clean) {
+            // Names and barcodes may swap between rows: clear them first so no row trips another's.
+            $ids = collect($clean)->map(fn ($c) => $c[0]?->id)->filter()->all();
+            ProductPack::whereIn('id', $ids)->each(fn (ProductPack $p) => $p->update(['name' => '~'.$p->id, 'barcode' => null]));
+
+            return collect($clean)->map(function (array $c) use ($item) {
+                [$pack, $values] = $c;
+                $values = [...$values, 'units' => (int) $values['units'], 'price' => Money::toPesewas($values['price']), 'cost_price' => $values['cost_price'] === null ? null : Money::toPesewas($values['cost_price'])];
+
+                return $pack ? tap($pack->refresh())->update($values) : $item->packs()->create($values);
+            })->all();
+        });
+    }
+
     public function removePack(ProductPack $pack): void
     {
         $pack->delete();
@@ -201,7 +285,7 @@ class ProductCatalogService
             ->withQueryString();
     }
 
-    private function clean(?string $value): ?string
+    public function clean(?string $value): ?string
     {
         $value = trim((string) $value);
 

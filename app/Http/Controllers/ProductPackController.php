@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\MenuItem;
 use App\Models\ProductPack;
+use App\Services\Menu\PackPriceCheck;
 use App\Services\Menu\ProductCatalogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,6 +36,19 @@ class ProductPackController extends Controller
 
         return redirect()->to(route('dashboard.menu-items.edit', $menuItem).'#packs')
             ->with('status', __(':name saved.', ['name' => $pack->name]));
+    }
+
+    /** Every pack at once, new ones included (owner, 2026-11-30); price warnings never stop the save. */
+    public function saveAll(Request $request, MenuItem $menuItem, ProductCatalogService $products, PackPriceCheck $check): RedirectResponse
+    {
+        Gate::authorize('menu.edit_content');
+
+        $packs = $products->savePacks($menuItem, array_values((array) $request->input('packs', [])));
+        $warnings = collect($packs)->flatMap(fn (ProductPack $p) => $check->warnings($menuItem, $p->name, $p->units, $p->price, $p->cost_price))->all();
+
+        return redirect()->to(route('dashboard.menu-items.edit', $menuItem).'#packs')
+            ->with('status', trans_choice('{0} No packs to save.|{1} 1 pack saved.|[2,*] :count packs saved.', count($packs)))
+            ->with('pack_warnings', $warnings);
     }
 
     public function destroy(MenuItem $menuItem, ProductPack $pack, ProductCatalogService $products): RedirectResponse

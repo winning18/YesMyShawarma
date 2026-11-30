@@ -565,7 +565,9 @@ Route::middleware(['auth', 'verified', 'branch', 'password.change_required', 'st
     Route::post('/dashboard/menu-items/{menuItem}/packs', [ProductPackController::class, 'store'])->middleware('retail')->name('dashboard.menu-items.packs.store');
     // Sizes and colours (R7).
     Route::post('/dashboard/menu-items/{menuItem}/variants', [VariantController::class, 'options'])->middleware(['retail', 'module:variants'])->name('dashboard.menu-items.variants.options');
+    Route::put('/dashboard/menu-items/{menuItem}/variants', [VariantController::class, 'saveAll'])->middleware(['retail', 'module:variants'])->name('dashboard.menu-items.variants.save-all');
     Route::put('/dashboard/menu-items/{menuItem}/variants/{variant}', [VariantController::class, 'update'])->middleware(['retail', 'module:variants'])->name('dashboard.menu-items.variants.update');
+    Route::put('/dashboard/menu-items/{menuItem}/packs', [ProductPackController::class, 'saveAll'])->middleware('retail')->name('dashboard.menu-items.packs.save-all');
     Route::put('/dashboard/menu-items/{menuItem}/packs/{pack}', [ProductPackController::class, 'update'])->middleware('retail')->name('dashboard.menu-items.packs.update');
     Route::delete('/dashboard/menu-items/{menuItem}/packs/{pack}', [ProductPackController::class, 'destroy'])->middleware('retail')->name('dashboard.menu-items.packs.destroy');
 

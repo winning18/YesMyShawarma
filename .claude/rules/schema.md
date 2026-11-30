@@ -109,6 +109,10 @@ product_packs   id, menu_item_id (FK cascade), name varchar(60), units uint (bas
 - `App\Services\Menu\ProductCatalogService`: the fields (cedis in, pesewas out), the made-up SKU,
   packs, `findByCode()` (a scan: product barcode or SKU, else pack barcode) and the Products list
   search. **A barcode is unique across both tables**: the service checks, since the database can't.
+- **Packs** save all at once, new ones included (`ProductCatalogService::savePacks()`; an empty
+  new row is skipped; any mistake, nothing saved). `PackPriceCheck` warns, never blocks: a pack
+  dearer than its units bought singly, priced below its cost, or more than
+  `pack_discount_warning_percent` (setting, default 30, Settings) cheaper than singly.
 - `ProductImportService`: CSV or Excel (openspout), from Products → Import or
   `expresspos:import-products`. Every row checked first; any error, nothing saved. SKU (then
   barcode) matches an existing product and updates it, so a file can be imported again; extra
@@ -317,6 +321,13 @@ menu_items  + parent_id (nullable FK menu_items, cascade)  -- a variant's parent
   address redirects to the parent; sitemaps and menus list parents only.
 - Import: a "Variant of" column (the parent's SKU, earlier in the file or in Products) with Size,
   Colour or Style columns; name, category and price default to the parent's.
+- **Bulk pricing** (owner, 2026-11-30): the sizes and colours table saves every row at once
+  (`VariantService::updateVariants()`: price, cost, barcode, SKU, on sale; any mistake, nothing
+  saved). **Change prices** above it fills the boxes in the browser (price or cost; every variant
+  or one choice such as Size = XL; set to, add, or change by % rounded to the nearest 50
+  pesewas) and nothing saves until Save all. Each variant has its own cost price. When the
+  parent's price changes, only variants still at the old price follow
+  (`followParentPrice()`); one priced on purpose keeps its price.
 
 ### Weighed items (plan step R8, owner-approved 2026-11-28; the `weighed_items` module)
 

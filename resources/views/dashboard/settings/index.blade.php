@@ -178,17 +178,24 @@
                 @endforeach
             </div>
             @endmodule
-            @pharmacy
             <div class="border-t border-gray-100 pt-6">
                 <h3 class="font-semibold text-gray-800">{{ __('Expiry warning') }}</h3>
-                <label for="expiry_warning_days" class="block text-sm text-gray-500 mb-2">{{ __('Batches expiring within this many days show under Stock, Expiry, and in the Monday text to the owner.') }}</label>
+                <label for="expiry_warning_days" class="block text-sm text-gray-500 mb-2">{{ __('Batches expiring within this many days show under Stock, Expiry, on the Dashboard and in the Monday alert.') }}</label>
                 <div class="flex items-center gap-2">
                     <input id="expiry_warning_days" name="expiry_warning_days" type="number" min="1" max="730" value="{{ old('expiry_warning_days', $expiryWarningDays) }}" class="w-24 rounded-md text-sm {{ $errors->has('expiry_warning_days') ? 'border-red-600 ring-1 ring-red-600' : 'border-gray-300' }}">
                     <span class="text-sm text-gray-600">{{ __('days') }}</span>
                 </div>
                 <x-input-error class="mt-2" :messages="$errors->get('expiry_warning_days')" />
             </div>
-            @endpharmacy
+            <div class="border-t border-gray-100 pt-6">
+                <h3 class="font-semibold text-gray-800">{{ __('Pack price warning') }}</h3>
+                <label for="pack_discount_warning_percent" class="block text-sm text-gray-500 mb-2">{{ __('Warn when a pack is more than this much cheaper than buying its units one at a time. It only warns; the price still saves.') }}</label>
+                <div class="flex items-center gap-2">
+                    <input id="pack_discount_warning_percent" name="pack_discount_warning_percent" type="number" min="1" max="99" value="{{ old('pack_discount_warning_percent', $packDiscountWarningPercent) }}" class="w-24 rounded-md text-sm {{ $errors->has('pack_discount_warning_percent') ? 'border-red-600 ring-1 ring-red-600' : 'border-gray-300' }}">
+                    <span class="text-sm text-gray-600">%</span>
+                </div>
+                <x-input-error class="mt-2" :messages="$errors->get('pack_discount_warning_percent')" />
+            </div>
             @endcan
             @endrestaurant
 

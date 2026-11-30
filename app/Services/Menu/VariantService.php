@@ -3,6 +3,7 @@
 namespace App\Services\Menu;
 
 use App\Models\MenuItem;
+use App\Models\ProductPack;
 use App\Services\Modules\ModuleService;
 use App\Support\Money;
 use Illuminate\Support\Facades\DB;
@@ -119,6 +120,98 @@ class VariantService
         $this->products->assignSku($variant);
 
         return $variant;
+    }
+
+    /**
+     * Every variant row of a parent saved at once (owner, 2026-11-30): price,
+     * cost, barcode, SKU, on sale. Checked first; with any mistake nothing is
+     * saved, and each error is keyed variants.<id>.<field>.
+     *
+     * @param  array<int|string, array{price?: mixed, cost_price?: mixed, barcode?: ?string, sku?: ?string, is_active?: mixed}>  $rows  variant id => values, cedis
+     * @return int how many were saved
+     */
+    public function updateVariants(MenuItem $parent, array $rows): int
+    {
+        $variants = $parent->variants()->get()->keyBy('id');
+        $errors = [];
+        $skus = [];
+        $barcodes = [];
+        $ids = array_map('intval', array_keys($rows));
+        $clean = [];
+
+        foreach ($rows as $id => $row) {
+            $variant = $variants[(int) $id] ?? null;
+            if (! $variant) {
+                continue;
+            }
+            $label = $variant->variantLabel();
+            $price = trim((string) ($row['price'] ?? ''));
+            $cost = trim((string) ($row['cost_price'] ?? ''));
+            $barcode = $this->products->clean($row['barcode'] ?? null);
+            $sku = $this->products->clean($row['sku'] ?? null);
+
+            if (! is_numeric($price) || (float) $price < 0.01) {
+                $errors["variants.$id.price"] = __(':variant: enter its price in cedis, more than 0, e.g. 120.00.', ['variant' => $label]);
+            }
+            if ($cost !== '' && (! is_numeric($cost) || (float) $cost < 0)) {
+                $errors["variants.$id.cost_price"] = __(':variant: the cost must be an amount in cedis, e.g. 80.00, or left blank.', ['variant' => $label]);
+            }
+            if ($sku !== null) {
+                if (mb_strlen($sku) > 64) {
+                    $errors["variants.$id.sku"] = __(':variant: the SKU is longer than 64 characters. Shorten it.', ['variant' => $label]);
+                } elseif (isset($skus[$sku]) || MenuItem::withTrashed()->where('sku', $sku)->whereNotIn('id', $ids)->exists()) {
+                    $errors["variants.$id.sku"] = __('The product code :sku is already used by another product. Use a different code, or leave it blank to have one made.', ['sku' => $sku]);
+                }
+                $skus[$sku] = true;
+            }
+            if ($barcode !== null) {
+                if (! preg_match('/^[0-9A-Za-z-]{1,64}$/', $barcode)) {
+                    $errors["variants.$id.barcode"] = __(':variant: a barcode is letters, digits and dashes only. Scan it again or type it as printed.', ['variant' => $label]);
+                } elseif (isset($barcodes[$barcode]) || MenuItem::withTrashed()->where('barcode', $barcode)->whereNotIn('id', $ids)->exists() || ProductPack::where('barcode', $barcode)->exists()) {
+                    $errors["variants.$id.barcode"] = __('The barcode :barcode is already on another product or pack. Check the number, or remove it from the other one first.', ['barcode' => $barcode]);
+                }
+                $barcodes[$barcode] = true;
+            }
+            $clean[] = [$variant, [
+                'base_price' => is_numeric($price) ? Money::toPesewas($price) : 0,
+                'cost_price' => $cost === '' || ! is_numeric($cost) ? null : Money::toPesewas($cost),
+                'barcode' => $barcode,
+                'sku' => $sku,
+                'is_active' => filter_var($row['is_active'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            ]];
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        return DB::transaction(function () use ($clean) {
+            // Codes may swap between rows: clear them first.
+            foreach ($clean as [$variant]) {
+                $variant->update(['barcode' => null, 'sku' => '~'.$variant->id]);
+            }
+            foreach ($clean as [$variant, $values]) {
+                $variant->update([...$values, 'sku' => $values['sku'] ?? null]);
+                $this->products->assignSku($variant);
+            }
+
+            return count($clean);
+        });
+    }
+
+    /**
+     * The parent's price changed (owner, 2026-11-30): its variants still at
+     * the old price follow; one priced on purpose keeps its price.
+     *
+     * @return int how many followed
+     */
+    public function followParentPrice(MenuItem $parent, int $oldPrice, int $newPrice): int
+    {
+        if ($oldPrice === $newPrice) {
+            return 0;
+        }
+
+        return $parent->variants()->where('base_price', $oldPrice)->update(['base_price' => $newPrice]);
     }
 
     /** A parent with variants can't go on a sale itself: a size or colour is chosen. */

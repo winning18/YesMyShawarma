@@ -39,6 +39,7 @@ class UpdateSettingsRequest extends FormRequest
             'returns_days' => ['sometimes', 'integer', 'min:0', 'max:365'],
             // A pharmacy's expiry warning (R5).
             'expiry_warning_days' => ['sometimes', 'integer', 'min:1', 'max:730'],
+            'pack_discount_warning_percent' => ['sometimes', 'integer', 'min:1', 'max:99'],
             // Scale labels (R8).
             'scale_label_mode' => ['sometimes', 'in:weight,price'],
         ];
