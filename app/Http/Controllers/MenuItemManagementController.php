@@ -153,7 +153,9 @@ class MenuItemManagementController extends Controller
             // MenuSeeder attaches every item to every branch — a manager
             // adding an item expects it live at their branch immediately,
             // not silently unavailable until someone else opts it in.
-            $item->branches()->attach(Branch::pluck('id'), ['is_available' => true]);
+            // A pharmacy's or shop's product: only the ticked branches have it on (owner, 2026-11-30).
+            $chosen = isset($validated['branch_ids']) ? array_map('intval', $validated['branch_ids']) : null;
+            $item->branches()->attach(Branch::pluck('id')->mapWithKeys(fn (int $id) => [$id => ['is_available' => $chosen === null || in_array($id, $chosen, true)]])->all());
 
             $item->optionGroups()->sync($this->optionGroupSyncData($validated['option_group_ids'] ?? []));
 

@@ -160,6 +160,44 @@ class PurchaseOrderService
         });
     }
 
+    /**
+     * One delivery shared out between branches (owner, 2026-11-30): each line
+     * has a quantity per branch (and, for serials, each branch's serials);
+     * a batch and expiry are the same for every branch (one delivery). One
+     * receipt per branch, all with the same supplier and a shared reference
+     * in the note. All or nothing.
+     *
+     * @param  list<array<string, mixed>>  $lines  with split: branch_id => quantity, serials_by: branch_id => serials
+     * @param  list<int>  $allowedBranchIds  the branches this person may receive at
+     * @return list<PurchaseOrder>
+     */
+    public function receiveSplit(?int $supplierId, array $lines, User $by, array $allowedBranchIds, ?string $note = null): array
+    {
+        $byBranch = [];
+        foreach ($lines as $i => $line) {
+            $any = false;
+            foreach ((array) ($line['split'] ?? []) as $branchId => $quantity) {
+                $quantity = (int) $quantity;
+                if ($quantity <= 0) {
+                    continue;
+                }
+                if (! in_array((int) $branchId, $allowedBranchIds, true)) {
+                    throw ValidationException::withMessages(["lines.$i.split" => __('You can only receive stock at your own branches.')]);
+                }
+                $any = true;
+                $byBranch[(int) $branchId][] = [...$line, 'quantity' => $quantity, 'serials' => $line['serials_by'][$branchId] ?? ''];
+            }
+            if (! $any) {
+                throw ValidationException::withMessages(["lines.$i.split" => __('Line :n: enter how many went to at least one branch.', ['n' => $i + 1])]);
+            }
+        }
+
+        $reference = 'SPLIT-'.now('Africa/Accra')->format('ymd-Hi');
+        $shared = trim(__('Split delivery :ref.', ['ref' => $reference]).' '.($note ?? ''));
+
+        return DB::transaction(fn () => collect($byBranch)->map(fn (array $branchLines, int $branchId) => $this->receiveWithoutOrder($branchId, $supplierId, $branchLines, $by, $shared))->values()->all());
+    }
+
     /** @param  array{batch_number?: ?string, expiry_date?: ?string}  $batch */
     private function assertBatch(string $name, array $batch): void
     {

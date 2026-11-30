@@ -8,7 +8,10 @@
                 <p class="text-sm text-gray-500">{{ $branch->name }}</p>
                 <div class="mt-2"><x-branch-switcher /></div>
             </div>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
+                @if (app(\App\Services\Branches\BranchContext::class)->hasRoleAtAnyBranch(auth()->user(), 'owner') || app(\App\Services\Branches\BranchContext::class)->hasRoleAtAnyBranch(auth()->user(), 'general_manager'))
+                    <a href="{{ route('dashboard.inventory.all-branches') }}" class="px-3 py-1.5 border border-gray-300 text-sm font-semibold rounded-md hover:bg-gray-50">{{ __('All branches') }}</a>
+                @endif
                 <a href="{{ route('dashboard.inventory.purchase-orders.create', ['receive' => 1]) }}" class="px-3 py-1.5 bg-gray-800 text-white text-sm font-semibold rounded-md hover:bg-gray-900">{{ __('Receive stock') }}</a>
                 <a href="{{ route('dashboard.inventory.counts.index') }}" class="px-3 py-1.5 border border-gray-300 text-sm font-semibold rounded-md hover:bg-gray-50">{{ __('Count stock') }}</a>
             </div>

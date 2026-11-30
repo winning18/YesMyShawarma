@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Inventory;
 
 use App\Http\Controllers\Controller;
+use App\Models\Branch;
 use App\Models\Category;
 use App\Models\MenuItem;
 use App\Models\ProductPack;
@@ -47,6 +48,34 @@ class InventoryController extends Controller
             'branch' => $branch,
             'products' => $products,
             'items' => $items,
+            'categories' => Category::orderBy('name')->get(['id', 'name']),
+        ]);
+    }
+
+    /**
+     * Stock → All branches (owner, 2026-11-30): each product's stock at every
+     * branch side by side. The owner sees every branch, a general manager
+     * their own; a manager keeps Stock levels for their branch.
+     */
+    public function allBranches(Request $request, BranchContext $context, ProductStockService $stock): View
+    {
+        $user = $request->user();
+        $branchIds = $context->hasRoleAtAnyBranch($user, 'owner')
+            ? Branch::pluck('id')->all()
+            : $context->branchIdsForRole($user, 'general_manager')->all();
+        abort_if($branchIds === [], 403);
+
+        $q = trim((string) $request->query('q'));
+        $products = MenuItem::query()
+            ->whereDoesntHave('variants')
+            ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->where('name', 'like', '%'.addcslashes($q, '%_\\').'%')->orWhere('sku', $q)->orWhere('barcode', $q)))
+            ->when($request->integer('category'), fn ($query, $id) => $query->where('category_id', $id))
+            ->orderBy('name')->paginate(50)->withQueryString();
+
+        return view('dashboard.inventory.all-branches', [
+            'branches' => Branch::whereIn('id', $branchIds)->orderBy('name')->get(['id', 'name']),
+            'products' => $products,
+            'grid' => $stock->byBranch($branchIds, $products->pluck('id')->all()),
             'categories' => Category::orderBy('name')->get(['id', 'name']),
         ]);
     }

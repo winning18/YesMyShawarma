@@ -4,7 +4,15 @@
     lines[i][menu_item_id], [pack_id], [quantity] / [units], [unit_cost].
     $mode: 'buy' or 'send'.
 --}}
-<div x-data="productLines(@js($mode), @js(route('dashboard.inventory.products')), @js($receiving ?? false))" class="space-y-3">
+@php $splitBranches = ($splitBranches ?? collect())->map(fn ($b) => ['id' => $b->id, 'name' => $b->name])->values(); @endphp
+<div x-data="productLines(@js($mode), @js(route('dashboard.inventory.products')), @js($receiving ?? false), @js($splitBranches))" class="space-y-3">
+    {{-- One delivery for several branches (owner, 2026-11-30): a quantity per branch, one receipt each. --}}
+    @if (($receiving ?? false) && $splitBranches->count() > 1)
+        <label class="flex items-start gap-2 text-sm">
+            <input type="checkbox" data-switch name="split" value="1" x-model="split" class="mt-0.5 rounded border-gray-300">
+            <span>{{ __('Split across branches') }}<span class="block text-xs text-gray-500">{{ __('For one delivery shared between branches: enter how many went to each. Each branch gets its own receipt; the batch and expiry date are the same for all.') }}</span></span>
+        </label>
+    @endif
     <div class="relative">
         <input type="search" x-model="query" @input.debounce.250ms="search()" @keydown.enter.prevent="pickFirst()" autocomplete="off"
             placeholder="{{ __('Search or scan a product to add') }}" class="w-full rounded-md border-gray-300 text-sm">
@@ -40,13 +48,30 @@
                         <input type="hidden" :name="`lines[${i}][menu_item_id]`" :value="line.menu_item_id">
                         <input type="hidden" :name="`lines[${i}][pack_id]`" :value="line.pack_id ?? ''">
                     </td>
-                    <td class="py-2 pr-2"><input type="number" min="1" required x-model.number="line.quantity" :name="mode === 'buy' ? `lines[${i}][quantity]` : `lines[${i}][units]`" class="w-20 sm:w-24 rounded-md border-gray-300 text-sm"></td>
+                    <td class="py-2 pr-2">
+                        <input x-show="!split" type="number" min="1" :required="!split" :disabled="split" x-model.number="line.quantity" :name="mode === 'buy' ? `lines[${i}][quantity]` : `lines[${i}][units]`" class="w-20 sm:w-24 rounded-md border-gray-300 text-sm">
+                        <span x-show="split" class="text-sm tabular-nums" x-text="splitTotal(line)"></span>
+                    </td>
                     <td class="py-2 pr-2" x-show="mode === 'buy'"><input type="number" min="0" step="0.01" :required="mode === 'buy'" x-model="line.unit_cost" :name="`lines[${i}][unit_cost]`" class="w-24 sm:w-28 rounded-md border-gray-300 text-sm"></td>
                     <td class="py-2 text-right"><button type="button" @click="lines.splice(i, 1)" class="text-xs text-red-600 hover:underline">{{ __('Remove') }}</button></td>
                 </tr>
-                <tr x-show="receiving && (line.medicine || line.serials)">
+                <tr x-show="split">
                     <td colspan="4" class="pb-3 pr-2">
-                        <template x-if="receiving && line.serials">
+                        <div class="flex flex-wrap gap-3">
+                            <template x-for="b in branches" :key="b.id">
+                                <label class="block text-xs text-gray-600"><span x-text="b.name"></span>
+                                    <input type="number" min="0" x-model.number="line.splits[b.id]" :name="`lines[${i}][split][${b.id}]`" :disabled="!split" class="block w-24 rounded-md border-gray-300 text-sm">
+                                    <template x-if="line.serials && (line.splits[b.id] || 0) > 0">
+                                        <textarea :name="`lines[${i}][serials_by][${b.id}]`" rows="2" :placeholder="@js(__('Serials for this branch, one per line'))" class="mt-1 block w-48 rounded-md border-gray-300 text-xs font-mono"></textarea>
+                                    </template>
+                                </label>
+                            </template>
+                        </div>
+                    </td>
+                </tr>
+                <tr x-show="receiving && (line.medicine || (line.serials && !split))">
+                    <td colspan="4" class="pb-3 pr-2">
+                        <template x-if="receiving && line.serials && !split">
                             <label class="block text-xs text-gray-600">{{ __('Serial or IMEI of each unit, one per line') }}
                                 <textarea :name="`lines[${i}][serials]`" rows="3" required class="block w-full max-w-sm rounded-md border-gray-300 text-xs font-mono"></textarea>
                             </label>
@@ -73,9 +98,10 @@
 
 @once
 <script>
-    function productLines(mode, url, receiving) {
+    function productLines(mode, url, receiving, branches) {
         return {
-            mode, receiving, query: '', results: [], lines: [], next: 1,
+            mode, receiving, branches: branches || [], split: false, query: '', results: [], lines: [], next: 1,
+            splitTotal(line) { return Object.values(line.splits).reduce((s, q) => s + (parseInt(q) || 0), 0); },
             async search() {
                 const q = this.query.trim();
                 if (!q) { this.results = []; return; }
@@ -85,10 +111,10 @@
             pickFirst() { if (this.results.length === 1) this.add(this.results[0], null); },
             add(p, pack) {
                 const cost = pack ? pack.cost : p.cost;
-                this.lines.push({ key: this.next++, medicine: p.medicine, serials: p.serials, menu_item_id: p.id, pack_id: pack ? pack.id : null, label: p.name + (pack ? ' (' + pack.name + ')' : ' (' + p.unit + ')'), quantity: 1, unit_cost: cost === null ? '' : (cost / 100).toFixed(2) });
+                this.lines.push({ key: this.next++, medicine: p.medicine, serials: p.serials, menu_item_id: p.id, pack_id: pack ? pack.id : null, splits: {}, label: p.name + (pack ? ' (' + pack.name + ')' : ' (' + p.unit + ')'), quantity: 1, unit_cost: cost === null ? '' : (cost / 100).toFixed(2) });
                 this.query = ''; this.results = [];
             },
-            total() { return this.lines.reduce((s, l) => s + (parseFloat(l.unit_cost) || 0) * (l.quantity || 0), 0); },
+            total() { return this.lines.reduce((s, l) => s + (parseFloat(l.unit_cost) || 0) * (this.split ? this.splitTotal(l) : (l.quantity || 0)), 0); },
         };
     }
 </script>

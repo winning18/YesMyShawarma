@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Inventory;
 
 use App\Http\Controllers\Controller;
+use App\Models\Branch;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
 use App\Services\Branches\BranchContext;
@@ -44,6 +45,8 @@ class PurchaseOrderController extends Controller
         return view('dashboard.inventory.purchase-orders.create', [
             'suppliers' => Supplier::orderBy('name')->get(['id', 'name']),
             'receiveNow' => $request->boolean('receive'),
+            // Splitting a delivery (owner, 2026-11-30): owners and general managers, across their branches.
+            'splitBranches' => $request->boolean('receive') ? Branch::whereIn('id', $this->splitBranchIds($request, $context))->orderBy('name')->get(['id', 'name']) : collect(),
         ]);
     }
 
@@ -53,6 +56,14 @@ class PurchaseOrderController extends Controller
         abort_unless($branch = $context->branch(), 422, 'No branch selected.');
 
         $v = $this->validated($request);
+
+        if ($request->boolean('receive_now') && $request->boolean('split')) {
+            $received = $orders->receiveSplit($v['supplier_id'] ?? null, $v['lines'], $request->user(), $this->splitBranchIds($request, $context), $v['note'] ?? null);
+
+            return redirect()->route('dashboard.inventory.purchase-orders.index')
+                ->with('status', __('Delivery recorded at :n branches: :refs.', ['n' => count($received), 'refs' => collect($received)->map(fn ($o) => $o->branch->name.' '.$o->reference)->join(', ')]));
+        }
+
         $order = $request->boolean('receive_now')
             ? $orders->receiveWithoutOrder($branch->id, $v['supplier_id'] ?? null, $v['lines'], $request->user(), $v['note'] ?? null)
             : $orders->create($branch->id, $v['supplier_id'] ?? null, $v['lines'], $request->user(), $v['note'] ?? null);
@@ -101,16 +112,33 @@ class PurchaseOrderController extends Controller
         return back()->with('status', __('Purchase order cancelled.'));
     }
 
+    /** @return list<int> the branches this person can split a delivery across (only with two or more) */
+    private function splitBranchIds(Request $request, BranchContext $context): array
+    {
+        $user = $request->user();
+        $ids = $context->hasRoleAtAnyBranch($user, 'owner')
+            ? Branch::pluck('id')->map(fn ($id) => (int) $id)->all()
+            : $context->branchIdsForRole($user, 'general_manager')->map(fn ($id) => (int) $id)->all();
+
+        return count($ids) > 1 ? $ids : [];
+    }
+
     /** @return array{supplier_id?: ?int, note?: ?string, lines: list<array<string, mixed>>} */
     private function validated(Request $request): array
     {
+        $split = $request->boolean('receive_now') && $request->boolean('split');
+
         return $request->validate([
             'supplier_id' => ['nullable', 'integer', 'exists:suppliers,id'],
             'note' => ['nullable', 'string', 'max:2000'],
             'lines' => ['required', 'array', 'min:1'],
             'lines.*.menu_item_id' => ['required', 'integer'],
             'lines.*.pack_id' => ['nullable', 'integer'],
-            'lines.*.quantity' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'lines.*.quantity' => [$split ? 'nullable' : 'required', 'integer', 'min:1', 'max:1000000'],
+            'lines.*.split' => [$split ? 'required' : 'nullable', 'array'],
+            'lines.*.split.*' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'lines.*.serials_by' => ['nullable', 'array'],
+            'lines.*.serials_by.*' => ['nullable', 'string', 'max:20000'],
             'lines.*.unit_cost' => ['required', 'numeric', 'min:0', 'max:10000000'],
             'lines.*.batch_number' => ['nullable', 'string', 'max:60'],
             'lines.*.expiry_date' => ['nullable', 'date'],

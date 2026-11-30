@@ -61,6 +61,24 @@ class ProductStockService
         return $item;
     }
 
+    /**
+     * Every branch's stock of some products side by side (owner, 2026-11-30;
+     * Stock → All branches).
+     *
+     * @param  list<int>  $branchIds
+     * @param  list<int>  $menuItemIds
+     * @return array<int, array<int, array{quantity: float, low: bool}>> menu_item_id => branch_id => stock (missing: never stocked)
+     */
+    public function byBranch(array $branchIds, array $menuItemIds): array
+    {
+        $grid = [];
+        foreach (StockItem::withoutGlobalScopes()->whereIn('branch_id', $branchIds)->whereIn('menu_item_id', $menuItemIds)->get() as $item) {
+            $grid[$item->menu_item_id][$item->branch_id] = ['quantity' => (float) $item->quantity, 'low' => $item->isLowStock()];
+        }
+
+        return $grid;
+    }
+
     /** A new product's low-stock level at every branch (owner, 2026-11-30: chosen when it's added). */
     public function setLevelEverywhere(MenuItem $product, float $level, User $actor): void
     {

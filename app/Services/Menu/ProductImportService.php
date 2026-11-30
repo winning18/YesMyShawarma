@@ -33,6 +33,9 @@ use RuntimeException;
  *   further rows with the same SKU and only the pack columns filled. A pack
  *   whose name the product already has is updated.
  * - New products are on sale at every branch, as when added by hand.
+ * - Branches (owner, 2026-11-30): names, comma-separated, of the branches
+ *   that sell it; the rest have it switched off. Blank: every branch for a
+ *   new product, no change for one already there.
  * - Low-stock level and Has expiry date (owner, 2026-11-30) are optional:
  *   a level is set at every branch; blank leaves a product as it is (a new
  *   one never warns, has no expiry). A medicine always has an expiry date.
@@ -69,6 +72,8 @@ class ProductImportService
         'low-stock level' => 'low_stock', 'low stock level' => 'low_stock', 'low stock' => 'low_stock', 'low-stock' => 'low_stock',
         'reorder level' => 'low_stock', 'warn below' => 'low_stock',
         'has expiry date' => 'has_expiry', 'has expiry' => 'has_expiry',
+        // Where it's sold (2026-11-30): branch names, comma-separated.
+        'branches' => 'branches', 'branch' => 'branches', 'sold at' => 'branches',
     ];
 
     /** What a Has expiry date column may say => yes or no. */
@@ -85,7 +90,7 @@ class ProductImportService
         'controlled' => 'controlled', 'controlled drug' => 'controlled',
     ];
 
-    public const TEMPLATE_HEADINGS = ['Name', 'Category', 'Price', 'SKU', 'Barcode', 'Unit', 'Cost price', 'Description', 'Pack name', 'Pack units', 'Pack price', 'Pack cost price', 'Pack barcode', 'Low-stock level', 'Has expiry date'];
+    public const TEMPLATE_HEADINGS = ['Name', 'Category', 'Price', 'SKU', 'Barcode', 'Unit', 'Cost price', 'Description', 'Pack name', 'Pack units', 'Pack price', 'Pack cost price', 'Pack barcode', 'Low-stock level', 'Has expiry date', 'Branches'];
 
     public function __construct(
         private readonly ProductCatalogService $products,
@@ -157,10 +162,14 @@ class ProductImportService
                     // A blank SKU on an update keeps the product's own code.
                     $fields['sku'] ??= $item->sku;
                     $item->update($fields);
+                    // Branches given: exactly those sell it.
+                    if ($product['branch_ids'] !== null) {
+                        $item->branches()->syncWithoutDetaching($branchIds->mapWithKeys(fn (int $id) => [$id => ['is_available' => in_array($id, $product['branch_ids'], true)]])->all());
+                    }
                     $counts['updated']++;
                 } else {
                     $item = MenuItem::create([...$fields, 'slug' => $this->uniqueSlug(MenuItem::class, $product['name']), 'is_active' => true]);
-                    $item->branches()->attach($branchIds, ['is_available' => true]);
+                    $item->branches()->attach($branchIds->mapWithKeys(fn (int $id) => [$id => ['is_available' => $product['branch_ids'] === null || in_array($id, $product['branch_ids'], true)]])->all());
                     $counts['created']++;
                 }
                 $this->products->assignSku($item);
@@ -281,7 +290,7 @@ class ProductImportService
             };
             $sku = $v['sku'] ?? null;
             $pack = $this->pack($v, $fail);
-            $productColumns = array_filter(array_intersect_key($v, array_flip(['name', 'category', 'price', 'barcode', 'unit_name', 'cost_price', 'description', 'generic_name', 'strength', 'dosage_form', 'fda_number', 'medicine_class', 'low_stock', 'has_expiry'])), fn ($value) => $value !== null);
+            $productColumns = array_filter(array_intersect_key($v, array_flip(['name', 'category', 'price', 'barcode', 'unit_name', 'cost_price', 'description', 'generic_name', 'strength', 'dosage_form', 'fda_number', 'medicine_class', 'low_stock', 'has_expiry', 'branches'])), fn ($value) => $value !== null);
 
             // Another pack for a product further up the file.
             if ($sku !== null && isset($bySku[$sku])) {
@@ -382,8 +391,22 @@ class ProductImportService
                 }
             }
 
+            $branchIds = null;
+            if (($v['branches'] ?? null) !== null) {
+                $branchIds = [];
+                foreach (array_filter(array_map('trim', explode(',', $v['branches']))) as $name) {
+                    $id = $this->branchIds()[mb_strtolower($name)] ?? null;
+                    if ($id === null) {
+                        $fail(__('there\'s no branch called ":name". Use the branch names as they are in Branches, separated by commas, or leave it blank for every branch.', ['name' => $name]));
+                    } else {
+                        $branchIds[] = $id;
+                    }
+                }
+            }
+
             $products[] = [
                 'existing' => $existing,
+                'branch_ids' => $branchIds,
                 'low_stock' => $lowStock,
                 'has_expiry' => $hasExpiry,
                 'name' => $v['name'] ?? '',
@@ -475,6 +498,15 @@ class ProductImportService
         }
     }
 
+    /** @var array<string, int>|null branch name (lower case) => id */
+    private ?array $branchNames = null;
+
+    /** @return array<string, int> */
+    private function branchIds(): array
+    {
+        return $this->branchNames ??= Branch::pluck('id', 'name')->mapWithKeys(fn ($id, $name) => [mb_strtolower($name) => (int) $id])->all();
+    }
+
     /** @param  class-string<MenuItem|Category>  $model */
     private function uniqueSlug(string $model, string $name): string
     {
@@ -492,8 +524,8 @@ class ProductImportService
     {
         return [
             self::TEMPLATE_HEADINGS,
-            ['Paracetamol 500mg', 'Pain relief', '0.50', 'PARA500', '6151100000017', 'tablet', '0.30', '', 'Strip of 10', '10', '4.50', '3.00', '6151100000024', '200', 'Yes'],
-            ['', '', '', 'PARA500', '', '', '', '', 'Box of 100', '100', '40.00', '28.00', '6151100000031', '', ''],
+            ['Paracetamol 500mg', 'Pain relief', '0.50', 'PARA500', '6151100000017', 'tablet', '0.30', '', 'Strip of 10', '10', '4.50', '3.00', '6151100000024', '200', 'Yes', ''],
+            ['', '', '', 'PARA500', '', '', '', '', 'Box of 100', '100', '40.00', '28.00', '6151100000031', '', '', ''],
         ];
     }
 }

@@ -487,6 +487,7 @@ Route::middleware(['auth', 'verified', 'branch', 'password.change_required', 'st
     // A pharmacy's or shop's stock (R4): levels, suppliers, purchase orders, counts, transfers, reports.
     Route::middleware('retail')->prefix('dashboard/inventory')->name('dashboard.inventory.')->group(function () {
         Route::get('/', [InventoryController::class, 'index'])->name('index');
+        Route::get('/all-branches', [InventoryController::class, 'allBranches'])->name('all-branches');
         Route::get('/products', [InventoryController::class, 'products'])->name('products');
         Route::get('/reports', [InventoryController::class, 'reports'])->name('reports');
         Route::get('/products/{menuItem}/history', [InventoryController::class, 'history'])->name('history');

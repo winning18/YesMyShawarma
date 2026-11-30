@@ -41,6 +41,9 @@ class StoreMenuItemRequest extends FormRequest
             'dosage_form' => ['nullable', 'string', 'max:40'],
             'fda_number' => ['nullable', 'string', 'max:60'],
             'medicine_class' => ['nullable', 'in:otc,pharmacy,pom,controlled'],
+            // Where a new pharmacy or shop product is sold (2026-11-30); missing = every branch.
+            'branch_ids' => [Rule::requiredIf(! app(BusinessType::class)->isRestaurant() && $this->has('branch_ids_shown')), 'array', 'min:1'],
+            'branch_ids.*' => ['integer', 'exists:branches,id'],
             // Expiry dates (pharmacies and shops, 2026-11-30).
             'has_expiry' => ['nullable', 'boolean'],
             // A new pharmacy or shop product's low-stock level, for every branch (owner, 2026-11-30).
@@ -58,6 +61,8 @@ class StoreMenuItemRequest extends FormRequest
     {
         return [
             ...app(ImageRules::class)->messages('image', 'menu_item'),
+            'branch_ids.required' => __('Tick at least one branch that sells it.'),
+            'branch_ids.min' => __('Tick at least one branch that sells it.'),
             'low_stock_threshold.required' => __('Enter the low-stock level, e.g. 10, so you\'re warned before it runs out. Enter 0 to never warn.'),
         ];
     }

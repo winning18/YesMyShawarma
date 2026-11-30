@@ -72,6 +72,24 @@
         </div>
     </div>
 
+    {{-- Where a new product is sold (owner, 2026-11-30): every branch ticked to start; an unticked one has it switched off. --}}
+    @unless ($menuItem)
+        @php $allBranches = \App\Models\Branch::orderBy('name')->get(['id', 'name']); @endphp
+        @if ($allBranches->count() > 1)
+            <fieldset class="border-t border-gray-100 pt-4">
+                <legend class="text-sm font-medium text-gray-700">{{ __('Sold at') }}</legend>
+                <p class="text-xs text-gray-500">{{ __('Untick a branch that won\'t sell it. You can switch it on there later under Item availability.') }}</p>
+                <div class="mt-2 flex flex-wrap gap-x-5 gap-y-2">
+                    @foreach ($allBranches as $b)
+                        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="branch_ids[]" value="{{ $b->id }}" @checked(in_array($b->id, array_map('intval', old('branch_ids', $allBranches->pluck('id')->all())), true)) class="rounded border-gray-300"> {{ $b->name }}</label>
+                    @endforeach
+                </div>
+                <input type="hidden" name="branch_ids_shown" value="1">
+                <x-input-error class="mt-2" :messages="$errors->get('branch_ids')" />
+            </fieldset>
+        @endif
+    @endunless
+
     {{-- Stock: the low-stock level for a new product (owner, 2026-11-30: never left at 0 by accident) and expiry dates. --}}
     <div class="border-t border-gray-100 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
         @unless ($menuItem)

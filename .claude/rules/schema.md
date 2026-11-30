@@ -185,6 +185,14 @@ stock_transfer_items id, stock_transfer_id, menu_item_id, units, received_units 
 - **Transfers** (`StockTransferService`): out when sent, in when the receiving branch confirms what
   arrived (it may be less); cancelled before then, back to the sender.
 - **Returns**: back on the shelf unless ticked Damaged (owner).
+- **Across branches** (owner, 2026-11-30): Stock → **All branches** (`InventoryController::
+  allBranches()`, `ProductStockService::byBranch()`): every product's stock per branch and the total;
+  owners see every branch, general managers theirs, managers keep Stock levels. **Split a
+  delivery** (Receive stock, owners and GMs with two or more branches): a quantity per branch,
+  saved as one receipt per branch (`PurchaseOrderService::receiveSplit()`, all or nothing, a shared
+  `SPLIT-…` reference in each note); batch and expiry shared, serials per branch. **Where a new
+  product is sold**: Add product ticks branches (all ticked; unticked = switched off there), and
+  the import's optional Branches column (names; blank = every branch when new, unchanged when not).
 - **Reports** (`InventoryReportService`): profit by product (sales − returns − cost; restocked
   returns give their cost back), stock value at the latest cost, products in stock not sold for N
   days. Screens under Stock (`dashboard/inventory`, `retail` middleware), `stock.manage`.

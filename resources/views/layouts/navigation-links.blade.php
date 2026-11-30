@@ -348,7 +348,7 @@
         </button>
         <div x-show="inventoryOpen" x-cloak class="mt-1 ml-3 pl-3 border-l border-gray-100 space-y-1">
             @foreach ([
-                ['dashboard.inventory.index', 'dashboard.inventory.index|dashboard.inventory.history', __('Stock levels')],
+                ['dashboard.inventory.index', 'dashboard.inventory.index|dashboard.inventory.history|dashboard.inventory.all-branches', __('Stock levels')],
                 ['dashboard.inventory.purchase-orders.index', 'dashboard.inventory.purchase-orders.*', __('Purchase orders')],
                 ['dashboard.inventory.suppliers.index', 'dashboard.inventory.suppliers.*', __('Suppliers')],
                 ['dashboard.inventory.counts.index', 'dashboard.inventory.counts.*', __('Stock counts')],
