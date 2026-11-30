@@ -7,6 +7,7 @@ use App\Models\MenuItem;
 use App\Models\Order;
 use App\Models\ProductPack;
 use App\Services\Menu\ProductCatalogService;
+use App\Services\Stock\BatchService;
 use App\Services\Stock\ProductStockService;
 use App\Services\Stock\SerialService;
 use Illuminate\Validation\ValidationException;
@@ -90,6 +91,8 @@ class RetailPosService
             'by_weight' => (bool) $item->sold_by_weight,
             // Serials (R9): sold only by scanning the unit.
             'serials' => app(SerialService::class)->tracks($item),
+            // Has expiry date (2026-11-30): tagged so the cashier checks the date.
+            'expiry' => app(BatchService::class)->tracks($item),
             'packs' => $item->packs->map(fn (ProductPack $p) => ['id' => $p->id, 'name' => $p->name, 'units' => $p->units, 'price' => $p->price])->values()->all(),
         ];
     }

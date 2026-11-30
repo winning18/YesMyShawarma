@@ -9,27 +9,32 @@
         @include('dashboard.inventory.partials.flash')
         <form method="POST" action="{{ route('dashboard.inventory.purchase-orders.receive', $order) }}" class="bg-white shadow rounded-lg p-6 space-y-4">
             @csrf
+            <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead class="text-left text-gray-500 border-b border-gray-100"><tr><th class="py-2 font-medium">{{ __('Product') }}</th><th class="py-2 font-medium text-right">{{ __('Ordered') }}</th><th class="py-2 font-medium text-right">{{ __('Received') }}</th><th class="py-2 font-medium text-right">{{ __('Cost each') }}</th>@if ($order->isOpen())<th class="py-2 font-medium">{{ __('Arrived now') }}</th>@endif</tr></thead>
                 <tbody class="divide-y divide-gray-100">
                     @foreach ($order->items as $line)
                         <tr>
-                            <td class="py-2">{{ $lineName($line) }}</td>
+                            <td class="py-2">{{ $lineName($line) }}@if ($batches->tracks($line->menuItem))<x-expiry-tag />@endif</td>
                             <td class="py-2 text-right">{{ $line->quantity }}</td>
                             <td class="py-2 text-right">{{ $line->quantity_received }}</td>
                             <td class="py-2 text-right">{{ $money($line->unit_cost) }}</td>
                             @if ($order->isOpen())
                                 <td class="py-2 pl-3">
                                     <input type="number" min="0" max="{{ $line->outstanding() }}" name="received[{{ $line->id }}]" value="{{ $line->outstanding() }}" @disabled($line->outstanding() === 0) class="w-24 rounded-md border-gray-300 text-sm">
-                                    {{-- A medicine: its batch from the box (R5). --}}
+                                    {{-- A product with an expiry date: its batch from the box (R5). --}}
                                     {{-- Phones and electronics (R9): a serial per unit, scanned one per line. --}}
                                     @if (app(\App\Services\Stock\SerialService::class)->tracks($line->menuItem) && $line->outstanding() > 0)
                                         <textarea name="serials[{{ $line->id }}]" rows="3" placeholder="{{ __('Scan each unit\'s serial or IMEI, one per line') }}" class="mt-1 w-56 rounded-md border-gray-300 text-xs font-mono">{{ old('serials.'.$line->id) }}</textarea>
                                     @endif
                                     @if ($batches->tracks($line->menuItem) && $line->outstanding() > 0)
-                                        <div class="mt-1 flex gap-1">
-                                            <input name="batches[{{ $line->id }}][batch_number]" value="{{ old('batches.'.$line->id.'.batch_number') }}" placeholder="{{ __('Batch no.') }}" maxlength="60" class="w-24 rounded-md border-gray-300 text-xs">
-                                            <input type="date" name="batches[{{ $line->id }}][expiry_date]" value="{{ old('batches.'.$line->id.'.expiry_date') }}" title="{{ __('Expiry date') }}" class="rounded-md border-gray-300 text-xs">
+                                        <div class="mt-1 flex flex-wrap gap-2">
+                                            <label class="block text-xs text-gray-600">{{ __('Batch no.') }}
+                                                <input name="batches[{{ $line->id }}][batch_number]" value="{{ old('batches.'.$line->id.'.batch_number') }}" maxlength="60" class="block w-24 rounded-md border-gray-300 text-xs">
+                                            </label>
+                                            <label class="block text-xs font-semibold text-amber-800">{{ __('Expiry date') }} <span class="text-red-600">*</span>
+                                                <input type="date" name="batches[{{ $line->id }}][expiry_date]" value="{{ old('batches.'.$line->id.'.expiry_date') }}" class="block rounded-md border-gray-300 text-xs font-normal text-gray-900">
+                                            </label>
                                         </div>
                                     @endif
                                 </td>
@@ -39,6 +44,7 @@
                 </tbody>
                 <tfoot><tr class="border-t border-gray-200 font-semibold"><td class="py-2">{{ __('Total') }}</td><td></td><td></td><td class="py-2 text-right">{{ $money($order->total) }}</td>@if ($order->isOpen())<td></td>@endif</tr></tfoot>
             </table>
+            </div>
             @if ($order->note)<p class="text-sm text-gray-600">{{ $order->note }}</p>@endif
             @if ($order->isOpen())
                 <div class="flex flex-wrap items-center gap-3">

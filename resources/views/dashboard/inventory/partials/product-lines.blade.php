@@ -23,41 +23,51 @@
         </ul>
     </div>
 
-    <table class="w-full text-sm" x-show="lines.length" x-cloak>
+    <div class="overflow-x-auto" x-show="lines.length" x-cloak>
+    <table class="w-full text-sm">
         <thead class="text-left text-gray-500"><tr>
             <th class="py-1 font-medium">{{ __('Product') }}</th>
             <th class="py-1 font-medium" x-text="mode === 'buy' ? @js(__('Quantity')) : @js(__('Units to send'))"></th>
             <th class="py-1 font-medium" x-show="mode === 'buy'">{{ __('Cost each (GH₵)') }}</th>
-            <th class="py-1 font-medium" x-show="receiving && lines.some(l => l.medicine || l.serials)">{{ __('Batch, expiry or serials') }}</th>
             <th></th>
         </tr></thead>
-        <tbody>
-            <template x-for="(line, i) in lines" :key="line.key">
-                <tr class="border-t border-gray-100">
+        {{-- One tbody per product: its row, then (when receiving) its batch and expiry date or serials on a full-width row, so the date box is always in view. --}}
+        <template x-for="(line, i) in lines" :key="line.key">
+            <tbody class="border-t border-gray-100">
+                <tr>
                     <td class="py-2 pr-2">
-                        <span x-text="line.label"></span>
+                        <span x-text="line.label"></span><span x-show="line.medicine" class="inline-block align-middle ml-1 text-[11px] leading-4 font-semibold px-1.5 rounded bg-amber-100 text-amber-800" title="{{ __('Has expiry date: kept in batches with their expiry dates') }}">{{ __('Expiry') }}</span>
                         <input type="hidden" :name="`lines[${i}][menu_item_id]`" :value="line.menu_item_id">
                         <input type="hidden" :name="`lines[${i}][pack_id]`" :value="line.pack_id ?? ''">
                     </td>
-                    <td class="py-2 pr-2"><input type="number" min="1" required x-model.number="line.quantity" :name="mode === 'buy' ? `lines[${i}][quantity]` : `lines[${i}][units]`" class="w-24 rounded-md border-gray-300 text-sm"></td>
-                    <td class="py-2 pr-2" x-show="mode === 'buy'"><input type="number" min="0" step="0.01" :required="mode === 'buy'" x-model="line.unit_cost" :name="`lines[${i}][unit_cost]`" class="w-28 rounded-md border-gray-300 text-sm"></td>
-                    <td class="py-2 pr-2" x-show="receiving && lines.some(l => l.medicine || l.serials)">
+                    <td class="py-2 pr-2"><input type="number" min="1" required x-model.number="line.quantity" :name="mode === 'buy' ? `lines[${i}][quantity]` : `lines[${i}][units]`" class="w-20 sm:w-24 rounded-md border-gray-300 text-sm"></td>
+                    <td class="py-2 pr-2" x-show="mode === 'buy'"><input type="number" min="0" step="0.01" :required="mode === 'buy'" x-model="line.unit_cost" :name="`lines[${i}][unit_cost]`" class="w-24 sm:w-28 rounded-md border-gray-300 text-sm"></td>
+                    <td class="py-2 text-right"><button type="button" @click="lines.splice(i, 1)" class="text-xs text-red-600 hover:underline">{{ __('Remove') }}</button></td>
+                </tr>
+                <tr x-show="receiving && (line.medicine || line.serials)">
+                    <td colspan="4" class="pb-3 pr-2">
                         <template x-if="receiving && line.serials">
-                            <textarea :name="`lines[${i}][serials]`" rows="3" required placeholder="{{ __('Each unit\'s serial or IMEI, one per line') }}" class="w-48 rounded-md border-gray-300 text-xs font-mono"></textarea>
+                            <label class="block text-xs text-gray-600">{{ __('Serial or IMEI of each unit, one per line') }}
+                                <textarea :name="`lines[${i}][serials]`" rows="3" required class="block w-full max-w-sm rounded-md border-gray-300 text-xs font-mono"></textarea>
+                            </label>
                         </template>
                         <template x-if="receiving && line.medicine">
-                            <span class="flex gap-1">
-                                <input :name="`lines[${i}][batch_number]`" placeholder="{{ __('Batch no.') }}" maxlength="60" class="w-24 rounded-md border-gray-300 text-xs">
-                                <input type="date" :name="`lines[${i}][expiry_date]`" required title="{{ __('Expiry date') }}" class="rounded-md border-gray-300 text-xs">
+                            <span class="flex flex-wrap gap-3">
+                                <label class="block text-xs text-gray-600">{{ __('Batch no.') }}
+                                    <input :name="`lines[${i}][batch_number]`" maxlength="60" class="block w-32 rounded-md border-gray-300 text-sm">
+                                </label>
+                                <label class="block text-xs font-semibold text-amber-800">{{ __('Expiry date') }} <span class="text-red-600">*</span>
+                                    <input type="date" :name="`lines[${i}][expiry_date]`" required class="block w-44 rounded-md border-gray-300 text-sm font-normal text-gray-900">
+                                </label>
                             </span>
                         </template>
                     </td>
-                    <td class="py-2 text-right"><button type="button" @click="lines.splice(i, 1)" class="text-xs text-red-600 hover:underline">{{ __('Remove') }}</button></td>
                 </tr>
-            </template>
-        </tbody>
+            </tbody>
+        </template>
         <tfoot x-show="mode === 'buy'"><tr class="border-t border-gray-200 font-semibold"><td class="py-2">{{ __('Total') }}</td><td></td><td class="py-2" x-text="'GH₵' + total().toFixed(2)"></td><td></td></tr></tfoot>
     </table>
+    </div>
     <p x-show="!lines.length" class="text-sm text-gray-500">{{ __('No products added yet.') }}</p>
 </div>
 

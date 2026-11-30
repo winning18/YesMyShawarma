@@ -16,7 +16,7 @@
                         @php $diff = $line->counted === null ? null : (float) $line->counted - (float) $line->expected; @endphp
                         @php $dated = in_array($line->id, $withExpiry, true); @endphp
                         <tr data-count-row="{{ mb_strtolower($line->stockItem->name) }}" @if ($dated && $open) x-data="{ counted: @js($num($line->counted)), expected: {{ (float) $line->expected }} }" @endif>
-                            <td class="py-2">{{ $line->stockItem->name }} <span class="text-xs text-gray-500">{{ $line->stockItem->unit }}</span></td>
+                            <td class="py-2">{{ $line->stockItem->name }} <span class="text-xs text-gray-500">{{ $line->stockItem->unit }}</span>@if ($dated)<x-expiry-tag />@endif</td>
                             <td class="py-2 text-right tabular-nums">{{ $num($line->expected) }}</td>
                             <td class="py-2 pl-3">
                                 @if ($open)

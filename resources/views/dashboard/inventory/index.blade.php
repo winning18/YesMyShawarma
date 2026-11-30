@@ -43,7 +43,7 @@
                         @php $item = $items[$product->id] ?? null; $qty = $item?->quantity ?? 0; $low = $item && $item->isLowStock(); @endphp
                         <tr>
                             <td class="px-4 py-2">
-                                <span class="font-semibold text-gray-800">{{ $product->name }}</span>
+                                <span class="font-semibold text-gray-800">{{ $product->name }}</span>@if (app(\App\Services\Stock\BatchService::class)->tracks($product))<a href="{{ route('dashboard.inventory.expiry') }}"><x-expiry-tag /></a>@endif
                                 <span class="block text-xs text-gray-500 font-mono">{{ $product->sku }}</span>
                             </td>
                             <td class="px-4 py-2 text-right tabular-nums {{ $qty < 0 || $low ? 'text-red-700 font-semibold' : '' }}">

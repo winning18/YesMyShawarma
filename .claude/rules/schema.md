@@ -239,6 +239,10 @@ stock_count_items  + expiry_date date nullable       -- the expiry of extra unit
 - **Import** (`ProductImportService`): optional "Low-stock level" (set at every branch) and "Has
   expiry date" (Yes/No) columns; blank or missing leaves a product as it is (a new one: 0, no
   expiry). A medicine always has an expiry date; a variant row left blank follows its parent.
+- **The Expiry tag** (`components/expiry-tag`): beside every product that has expiry dates on the
+  Products list, Stock levels, the till's search, stock counts, purchase orders, transfers and
+  receiving. Receiving puts "Batch no." and "Expiry date *" (labelled) on their own row under the
+  product, so the date box is always in view on a phone.
 - **Who hears** (`StockAlertNotifier`): low stock (as it crosses the level) and the weekly expiry
   alert — an SMS to owners only (as before), and a browser push to owners and the branch's general
   managers and managers, opening the Dashboard; the branch's stock managers get it too, opening

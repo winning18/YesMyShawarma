@@ -4,6 +4,7 @@
     restaurant's menu keeps its cards (index.blade.php).
 --}}
 @php $cedis = fn (?int $pesewas) => $pesewas === null ? '—' : 'GH₵'.number_format($pesewas / 100, 2); @endphp
+@php $expiry = app(\App\Services\Stock\BatchService::class); @endphp
 <x-app-layout>
     <x-slot name="header">
         <div class="flex flex-wrap justify-between items-center gap-3">
@@ -51,6 +52,7 @@
                         @else
                             <p class="font-semibold text-gray-800 truncate" x-bind:class="format === 'small' ? 'text-xs' : 'text-sm'" title="{{ $item->name }}">{{ $item->name }}</p>
                         @endif
+                        @if ($expiry->tracks($item))<x-expiry-tag class="!ml-0" />@endif
                         <p class="text-xs text-gray-500 truncate" x-show="format === 'large'">{{ $item->sku }}@if ($item->unit_name) · {{ __('per :unit', ['unit' => $item->unit_name]) }}@endif</p>
                         <p class="flex items-baseline justify-between gap-2 text-xs mt-0.5">
                             <span class="font-semibold tabular-nums text-gray-800">{{ $cedis($item->base_price) }}</span>
@@ -93,6 +95,7 @@
                                 @else
                                     <span class="font-semibold text-gray-800">{{ $item->name }}</span>
                                 @endif
+                                @if ($expiry->tracks($item))<x-expiry-tag />@endif
                                 @unless ($item->is_active)<span class="ml-1 text-xs px-2 py-0.5 rounded-md bg-gray-100 text-gray-500">{{ __('Inactive') }}</span>@endunless
                                 <span class="block text-xs text-gray-500">{{ $item->category?->name }}@if ($item->unit_name) · {{ __('per :unit', ['unit' => $item->unit_name]) }}@endif @if ($item->variants_count) · {{ trans_choice('{1} 1 variant|[2,*] :count variants', $item->variants_count) }}@endif</span>
                             </td>

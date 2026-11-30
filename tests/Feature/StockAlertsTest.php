@@ -279,6 +279,32 @@ class StockAlertsTest extends TestCase
         $this->assertTrue(MenuItem::where('sku', 'AMOX')->first()->has_expiry);
     }
 
+    public function test_products_with_an_expiry_date_are_tagged_wherever_they_are_listed(): void
+    {
+        $dated = $this->product(['name' => 'Fresh milk', 'sku' => 'FM1', 'has_expiry' => true]);
+        $plain = $this->product(['name' => 'Bucket', 'sku' => 'BK1']);
+        $this->stocked($dated, 0, 5);
+        $this->stocked($plain, 0, 5);
+        $as = fn () => $this->actingAs($this->owner)->withSession(['current_branch_id' => $this->branch->id]);
+        $tag = '>Expiry</span>';
+
+        // Products list and Stock levels: one tag, on the milk's row.
+        foreach ([route('dashboard.menu-items.index'), route('dashboard.inventory.index')] as $url) {
+            $html = $as()->get($url)->assertOk()->getContent();
+            $this->assertMatchesRegularExpression('/Fresh milk.{0,600}'.preg_quote($tag, '/').'/s', $html, $url);
+            $this->assertDoesNotMatchRegularExpression('/Bucket.{0,300}'.preg_quote($tag, '/').'/s', $html, $url);
+        }
+
+        // The till's search.
+        $found = collect($as()->getJson(route('dashboard.pos.products', ['q' => 'F']))->json('products'))->keyBy('sku');
+        $this->assertTrue($found['FM1']['expiry']);
+
+        // A stock count.
+        $count = app(StockCountService::class)->start($this->branch->id, $this->owner);
+        $as()->get(route('dashboard.inventory.counts.show', $count))->assertOk()
+            ->assertSeeInOrder(['Fresh milk', $tag], false);
+    }
+
     private function csv(string $content): UploadedFile
     {
         $path = tempnam(sys_get_temp_dir(), 'products').'.csv';

@@ -17,7 +17,7 @@
         <template x-for="product in results" :key="product.id">
             <li class="p-3 flex flex-wrap items-center gap-3">
                 <div class="flex-1 min-w-[10rem]">
-                    <p class="text-sm font-semibold text-gray-800" x-text="product.name"></p>
+                    <p class="text-sm font-semibold text-gray-800"><span x-text="product.name"></span><span x-show="product.expiry" class="inline-block align-middle ml-1 text-[11px] leading-4 font-semibold px-1.5 rounded bg-amber-100 text-amber-800" title="{{ __('Has expiry date: kept in batches with their expiry dates') }}">{{ __('Expiry') }}</span></p>
                     <p class="text-xs text-gray-500"><span class="font-mono" x-text="product.sku"></span> · <span x-text="formatMoney(product.price) + (product.unit ? ' / ' + product.unit : '')"></span>
                         · <span :class="product.stock > 0 ? 'text-gray-500' : 'text-red-600 font-semibold'" x-text="@js(__('In stock:')) + ' ' + product.stock"></span></p>
                 </div>
