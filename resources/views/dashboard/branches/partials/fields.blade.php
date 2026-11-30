@@ -71,7 +71,7 @@
 
     <p class="text-sm text-red-600 mb-2" x-show="error" x-cloak x-text="error"></p>
 
-    <div x-ref="map" x-init="init()" class="w-full h-64 rounded-md border border-gray-300"></div>
+    <div x-ref="map" class="w-full h-64 rounded-md border border-gray-300"></div>
 
     <div class="grid grid-cols-2 gap-4 mt-4">
         <div>
