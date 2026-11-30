@@ -239,7 +239,8 @@ stock_count_items  + expiry_date date nullable       -- the expiry of extra unit
   starts at 0.
 - **Who hears** (`StockAlertNotifier`): low stock (as it crosses the level) and the weekly expiry
   alert — an SMS to owners only (as before), and a browser push to owners and the branch's general
-  managers and managers, opening the Dashboard.
+  managers and managers, opening the Dashboard; the branch's stock managers get it too, opening
+  the stock page or Expiry (they have no Dashboard).
 - **Dashboard → Stock alerts** (`StockAttentionService`, `dashboard/performance/partials/
   stock-alerts`): per branch the person sees there (owner all, GM theirs, manager their own),
   what's below its level (a restaurant's ingredients with the Stock module, a pharmacy's or shop's

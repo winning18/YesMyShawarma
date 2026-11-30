@@ -128,6 +128,30 @@ class StockAlertsTest extends TestCase
         $this->assertCount(1, $this->pushed);
     }
 
+    public function test_the_branchs_stock_managers_get_a_push_that_opens_the_stock_page(): void
+    {
+        Queue::fake();
+        $manager = $this->user('manager', $this->branch);
+        $stockManager = $this->user('staff', $this->branch);
+        $stockManager->assignRole('stock_manager');
+        $both = $this->user('manager', $this->branch);
+        $both->assignRole('stock_manager');
+        $elsewhere = $this->user('stock_manager', $this->other);
+
+        $item = $this->stocked($this->product(), 12, 10);
+        app(StockService::class)->record($item, $this->owner, StockMovement::TYPE_SALE, -3);
+
+        $this->assertCount(2, $this->pushed);
+        [$main, $stock] = $this->pushed;
+        $this->assertSame(route('dashboard.performance'), $main['data']['url']);
+        $this->assertContains($both->id, $main['users']);
+        $this->assertSame([$stockManager->id], $stock['users']);
+        $this->assertSame(route('dashboard.inventory.index'), $stock['data']['url']);
+        $this->assertNotContains($elsewhere->id, array_merge($main['users'], $stock['users']));
+        $this->assertContains($manager->id, $main['users']);
+        Queue::assertPushed(SendSms::class, 1);
+    }
+
     public function test_a_new_shop_product_needs_its_low_stock_level_which_every_branch_gets(): void
     {
         $base = ['category_id' => $this->category->id, 'name' => 'Peak Milk', 'base_price' => '12.00', 'is_active' => '1'];

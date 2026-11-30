@@ -23,7 +23,9 @@ use Illuminate\Support\Collection;
  *   (owner, 2026-11-30: owner alerts are operations, not customer texts).
  * - Browser push: owners, and the general managers and managers of the
  *   branch, on every device they've allowed notifications on. Opens the
- *   dashboard, whose Stock alerts panel lists what needs doing.
+ *   dashboard, whose Stock alerts panel lists what needs doing. The
+ *   branch's stock managers too (owner, 2026-11-30); they have no
+ *   dashboard, so theirs opens the stock page (low stock) or Expiry.
  */
 class StockAlertNotifier
 {
@@ -37,7 +39,8 @@ class StockAlertNotifier
         $message = "Low stock at {$item->branch->name}: {$item->name} is down to {$item->quantity} {$item->unit}.";
 
         $this->text($message, ['stock_item_id' => $item->id]);
-        $this->pushTo($item->branch_id, __('Low stock: :name', ['name' => $item->name]), $message, ['stock_item_id' => $item->id]);
+        $this->pushTo($item->branch_id, __('Low stock: :name', ['name' => $item->name]), $message, ['stock_item_id' => $item->id],
+            $item->menu_item_id ? route('dashboard.inventory.index') : route('dashboard.stock.index'));
     }
 
     /** A branch's batches expired or expiring within the warning days (ExpiryAlertsCommand). Returns the message. */
@@ -48,7 +51,7 @@ class StockAlertNotifier
         ]);
 
         $this->text($message, ['branch_id' => $branch->id]);
-        $this->pushTo($branch->id, __('Expiry at :branch', ['branch' => $branch->name]), $message, ['branch_id' => $branch->id]);
+        $this->pushTo($branch->id, __('Expiry at :branch', ['branch' => $branch->name]), $message, ['branch_id' => $branch->id], route('dashboard.inventory.expiry'));
 
         return $message;
     }
@@ -75,13 +78,22 @@ class StockAlertNotifier
         }
     }
 
-    /** @param  array<string, int>  $data */
-    private function pushTo(int $branchId, string $title, string $body, array $data): void
+    /** The branch's stock managers who aren't already in audience(): they get the stock page, not the dashboard. */
+    public function stockManagers(int $branchId): Collection
     {
-        $userIds = $this->audience($branchId)->map(fn (User $u) => $u->id);
-        $subscriptions = PushSubscription::whereIn('user_id', $userIds)->get();
-        if ($subscriptions->isNotEmpty()) {
-            $this->push->notify($subscriptions, $title, $body, [...$data, 'url' => route('dashboard.performance')]);
+        $already = $this->audience($branchId)->pluck('id');
+
+        return $this->branches->usersWithRole('stock_manager', $branchId)->reject(fn (User $u) => $already->contains($u->id))->values();
+    }
+
+    /** @param  array<string, int>  $data */
+    private function pushTo(int $branchId, string $title, string $body, array $data, string $stockUrl): void
+    {
+        foreach ([[$this->audience($branchId), route('dashboard.performance')], [$this->stockManagers($branchId), $stockUrl]] as [$users, $url]) {
+            $subscriptions = PushSubscription::whereIn('user_id', $users->map(fn (User $u) => $u->id))->get();
+            if ($subscriptions->isNotEmpty()) {
+                $this->push->notify($subscriptions, $title, $body, [...$data, 'url' => $url]);
+            }
         }
     }
 }

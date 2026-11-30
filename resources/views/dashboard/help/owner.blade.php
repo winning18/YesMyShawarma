@@ -74,7 +74,7 @@
             <ul>
                 <li><b>{{ __('Receive stock') }}</b>: {{ __('when a delivery comes, add what arrived and what it cost. With a purchase order, receive it from Purchase orders (in parts if it comes in parts). The latest cost becomes the cost price.') }}</li>
                 <li><b>{{ __('Stock levels') }}</b>: {{ __('what each branch has, and the level to warn at. A new product needs its level when you add it.') }}</li>
-                <li><b>{{ __('Stock alerts') }}</b>: {{ __('when something falls below its level, you get a text, and you, your general managers and the branch\'s managers get a notification. The Dashboard lists what\'s low and what\'s expiring; tap Get alerts on this device there on each phone or computer that should get them.') }}</li>
+                <li><b>{{ __('Stock alerts') }}</b>: {{ __('when something falls below its level, you get a text, and you, your general managers and the branch\'s managers and stock managers get a notification. The Dashboard lists what\'s low and what\'s expiring; tap Get alerts on this device there on each phone or computer that should get them.') }}</li>
                 <li><b>{{ __('Stock counts') }}</b>: {{ __('count the shelf and enter it; stock is put right when you finish. If you find more of a product with an expiry date than the system had, enter their expiry date.') }}</li>
                 <li><b>{{ __('Transfers') }}</b>: {{ __('send stock to another branch; it arrives when they confirm.') }}</li>
                 <li><b>{{ __('Stock reports') }}</b>: {{ __('profit by product, the value of your stock, and what isn\'t selling.') }}</li>
