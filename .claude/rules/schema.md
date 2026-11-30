@@ -235,8 +235,10 @@ stock_count_items  + expiry_date date nullable       -- the expiry of extra unit
   (`StockCountService::finish()` refuses without it); they become a batch of their own with that date.
 - **A new product's low-stock level** is required on the product form at a pharmacy or shop and set
   at every branch (`ProductStockService::setLevelEverywhere()`); a stock row made later (a new
-  branch, a variant) starts at the product's (or parent's) highest level elsewhere. Import still
-  starts at 0.
+  branch, a variant) starts at the product's (or parent's) highest level elsewhere.
+- **Import** (`ProductImportService`): optional "Low-stock level" (set at every branch) and "Has
+  expiry date" (Yes/No) columns; blank or missing leaves a product as it is (a new one: 0, no
+  expiry). A medicine always has an expiry date; a variant row left blank follows its parent.
 - **Who hears** (`StockAlertNotifier`): low stock (as it crosses the level) and the weekly expiry
   alert — an SMS to owners only (as before), and a browser push to owners and the branch's general
   managers and managers, opening the Dashboard; the branch's stock managers get it too, opening

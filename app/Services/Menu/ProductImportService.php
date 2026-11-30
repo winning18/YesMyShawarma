@@ -6,7 +6,10 @@ use App\Models\Branch;
 use App\Models\Category;
 use App\Models\MenuItem;
 use App\Models\ProductPack;
+use App\Models\User;
+use App\Services\Branches\BranchContext;
 use App\Services\Settings\BusinessType;
+use App\Services\Stock\ProductStockService;
 use App\Support\Money;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -30,6 +33,9 @@ use RuntimeException;
  *   further rows with the same SKU and only the pack columns filled. A pack
  *   whose name the product already has is updated.
  * - New products are on sale at every branch, as when added by hand.
+ * - Low-stock level and Has expiry date (owner, 2026-11-30) are optional:
+ *   a level is set at every branch; blank leaves a product as it is (a new
+ *   one never warns, has no expiry). A medicine always has an expiry date.
  */
 class ProductImportService
 {
@@ -59,6 +65,16 @@ class ProductImportService
         // Variants (R7): the parent's SKU, and the variant's values.
         'variant of' => 'variant_of', 'parent sku' => 'variant_of',
         'size' => 'opt_Size', 'colour' => 'opt_Colour', 'color' => 'opt_Colour', 'style' => 'opt_Style',
+        // Stock (2026-11-30).
+        'low-stock level' => 'low_stock', 'low stock level' => 'low_stock', 'low stock' => 'low_stock', 'low-stock' => 'low_stock',
+        'reorder level' => 'low_stock', 'warn below' => 'low_stock',
+        'has expiry date' => 'has_expiry', 'has expiry' => 'has_expiry',
+    ];
+
+    /** What a Has expiry date column may say => yes or no. */
+    private const YES_NO = [
+        'yes' => true, 'y' => true, 'true' => true, '1' => true,
+        'no' => false, 'n' => false, 'false' => false, '0' => false,
     ];
 
     /** What a Class column may say => medicine_class. */
@@ -69,14 +85,18 @@ class ProductImportService
         'controlled' => 'controlled', 'controlled drug' => 'controlled',
     ];
 
-    public const TEMPLATE_HEADINGS = ['Name', 'Category', 'Price', 'SKU', 'Barcode', 'Unit', 'Cost price', 'Description', 'Pack name', 'Pack units', 'Pack price', 'Pack cost price', 'Pack barcode'];
+    public const TEMPLATE_HEADINGS = ['Name', 'Category', 'Price', 'SKU', 'Barcode', 'Unit', 'Cost price', 'Description', 'Pack name', 'Pack units', 'Pack price', 'Pack cost price', 'Pack barcode', 'Low-stock level', 'Has expiry date'];
 
-    public function __construct(private readonly ProductCatalogService $products) {}
+    public function __construct(
+        private readonly ProductCatalogService $products,
+        private readonly ProductStockService $stock,
+        private readonly BranchContext $branches,
+    ) {}
 
     /**
      * @return array{ok: true, created: int, updated: int, packs: int}|array{ok: false, errors: list<string>}
      */
-    public function import(string $path, string $extension): array
+    public function import(string $path, string $extension, ?User $by = null): array
     {
         $rows = $this->read($path, strtolower($extension));
         $errors = [];
@@ -88,7 +108,13 @@ class ProductImportService
 
         $counts = ['created' => 0, 'updated' => 0, 'packs' => 0];
 
-        DB::transaction(function () use ($products, &$counts) {
+        // Who low-stock levels are set by: the person importing, else (at onboarding, from the console) an owner.
+        $by ??= $this->branches->usersWithRole('owner', null)->first();
+        if ($by === null && collect($products)->contains(fn ($p) => $p['low_stock'] !== null)) {
+            throw new RuntimeException(__('Low-stock levels need an owner account to set them. Make the owner\'s account first, then import again.'));
+        }
+
+        DB::transaction(function () use ($products, &$counts, $by) {
             $branchIds = Branch::pluck('id');
             $categories = Category::all()->keyBy(fn (Category $c) => mb_strtolower($c->name));
 
@@ -108,6 +134,14 @@ class ProductImportService
                 // A pharmacy's medicine details (R5); only what the file gives.
                 if (app(BusinessType::class)->current() === BusinessType::PHARMACY) {
                     $fields = [...$fields, ...$product['medicine']];
+                }
+
+                // Has expiry date: only what the file says; a medicine always has one.
+                if ($product['has_expiry'] !== null) {
+                    $fields['has_expiry'] = $product['has_expiry'];
+                }
+                if (($fields['medicine_class'] ?? $item?->medicine_class) !== null) {
+                    $fields['has_expiry'] = true;
                 }
 
                 if ($product['category'] !== null) {
@@ -140,6 +174,14 @@ class ProductImportService
                         $options[$name] = array_values(array_unique([...($options[$name] ?? []), $value]));
                     }
                     $parent->update(['variant_attributes' => $options]);
+                    // A variant of a product with an expiry date has one too, unless the row says.
+                    if ($product['has_expiry'] === null && $parent->has_expiry && ! $item->has_expiry) {
+                        $item->update(['has_expiry' => true]);
+                    }
+                }
+
+                if ($product['low_stock'] !== null) {
+                    $this->stock->setLevelEverywhere($item, $product['low_stock'], $by);
                 }
 
                 foreach ($product['packs'] as $pack) {
@@ -239,7 +281,7 @@ class ProductImportService
             };
             $sku = $v['sku'] ?? null;
             $pack = $this->pack($v, $fail);
-            $productColumns = array_filter(array_intersect_key($v, array_flip(['name', 'category', 'price', 'barcode', 'unit_name', 'cost_price', 'description', 'generic_name', 'strength', 'dosage_form', 'fda_number', 'medicine_class'])), fn ($value) => $value !== null);
+            $productColumns = array_filter(array_intersect_key($v, array_flip(['name', 'category', 'price', 'barcode', 'unit_name', 'cost_price', 'description', 'generic_name', 'strength', 'dosage_form', 'fda_number', 'medicine_class', 'low_stock', 'has_expiry'])), fn ($value) => $value !== null);
 
             // Another pack for a product further up the file.
             if ($sku !== null && isset($bySku[$sku])) {
@@ -323,8 +365,27 @@ class ProductImportService
                 }
             }
 
+            $lowStock = null;
+            if (($v['low_stock'] ?? null) !== null) {
+                $level = str_replace(',', '', $v['low_stock']);
+                if (! is_numeric($level) || $level < 0 || $level > 1000000) {
+                    $fail(__('the Low-stock level ":value" isn\'t a number. Write how many to warn below, e.g. 20, or 0 to never warn.', ['value' => $v['low_stock']]));
+                } else {
+                    $lowStock = (float) $level;
+                }
+            }
+            $hasExpiry = null;
+            if (($v['has_expiry'] ?? null) !== null) {
+                $hasExpiry = self::YES_NO[mb_strtolower(trim($v['has_expiry']))] ?? null;
+                if ($hasExpiry === null) {
+                    $fail(__('Has expiry date ":value" should be Yes or No.', ['value' => $v['has_expiry']]));
+                }
+            }
+
             $products[] = [
                 'existing' => $existing,
+                'low_stock' => $lowStock,
+                'has_expiry' => $hasExpiry,
                 'name' => $v['name'] ?? '',
                 'category' => $v['category'] ?? null,
                 'price' => $v['price'] ?? 0,
@@ -431,8 +492,8 @@ class ProductImportService
     {
         return [
             self::TEMPLATE_HEADINGS,
-            ['Paracetamol 500mg', 'Pain relief', '0.50', 'PARA500', '6151100000017', 'tablet', '0.30', '', 'Strip of 10', '10', '4.50', '3.00', '6151100000024'],
-            ['', '', '', 'PARA500', '', '', '', '', 'Box of 100', '100', '40.00', '28.00', '6151100000031'],
+            ['Paracetamol 500mg', 'Pain relief', '0.50', 'PARA500', '6151100000017', 'tablet', '0.30', '', 'Strip of 10', '10', '4.50', '3.00', '6151100000024', '200', 'Yes'],
+            ['', '', '', 'PARA500', '', '', '', '', 'Box of 100', '100', '40.00', '28.00', '6151100000031', '', ''],
         ];
     }
 }

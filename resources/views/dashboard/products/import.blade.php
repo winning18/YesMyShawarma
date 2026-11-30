@@ -11,6 +11,7 @@
                 <li>{{ __('Needed for a new product: Name, Category and Price (in cedis). Optional: SKU, Barcode, Unit, Cost price, Description.') }}</li>
                 <li>{{ __('A row with a product code (SKU) you already have updates that product, so you can import the same file again after changes. A blank SKU is made for you.') }}</li>
                 <li>{{ __('Pack sizes: fill in Pack name, Pack units, Pack price (and Pack cost price, Pack barcode). For more packs of the same product, add rows with the same SKU and only the pack columns.') }}</li>
+                <li>{{ __('Low-stock level (optional): warn when stock falls below this many, set at every branch. Has expiry date (optional): Yes for products that go off, such as food, drinks and cosmetics; medicines always have one. Leave either blank to keep what the product has.') }}</li>
                 <li>{{ __('Every row is checked first. If any row has a mistake, nothing is imported and each mistake is listed below.') }}</li>
             </ul>
             <p><a href="{{ route('dashboard.products.import.template') }}" class="font-semibold text-indigo-600 hover:underline">{{ __('Download the template (CSV)') }}</a></p>

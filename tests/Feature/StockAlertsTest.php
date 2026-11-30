@@ -23,6 +23,7 @@ use App\Services\Stock\StockCountService;
 use App\Services\Stock\StockService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
@@ -231,6 +232,59 @@ class StockAlertsTest extends TestCase
 
         $this->assertSame([false, false], $plain->variants()->pluck('has_expiry')->all());
         $this->assertSame([true], $dated->variants()->pluck('has_expiry')->all());
+    }
+
+    public function test_the_import_sets_low_stock_levels_and_expiry_and_blank_keeps_them(): void
+    {
+        $import = fn (string $csv) => $this->actingAs($this->owner)->post(route('dashboard.products.import.store'), ['file' => $this->csv($csv)]);
+
+        $import("Name,Category,Price,SKU,Low-stock level,Has expiry date\nMilk 1L,Dairy,12.00,MILK1,24,Yes\nBucket,Home,30.00,BUCK1,,\n")->assertSessionHasNoErrors();
+        $milk = MenuItem::where('sku', 'MILK1')->firstOrFail();
+        $bucket = MenuItem::where('sku', 'BUCK1')->firstOrFail();
+        $this->assertTrue($milk->has_expiry);
+        $this->assertFalse($bucket->has_expiry);
+        foreach ([$this->branch, $this->other] as $branch) {
+            $this->assertEquals(24, StockItem::withoutGlobalScopes()->where('branch_id', $branch->id)->where('menu_item_id', $milk->id)->value('low_stock_threshold'));
+        }
+        $this->assertSame(0, StockItem::withoutGlobalScopes()->where('menu_item_id', $bucket->id)->count());
+
+        // Again with the columns blank (or missing): nothing changes.
+        $import("Name,Category,Price,SKU,Low-stock level,Has expiry date\nMilk 1L,Dairy,13.00,MILK1,,\n")->assertSessionHasNoErrors();
+        $import("Name,Category,Price,SKU\nMilk 1L,Dairy,13.00,MILK1\n")->assertSessionHasNoErrors();
+        $this->assertTrue($milk->fresh()->has_expiry);
+        $this->assertEquals(24, StockItem::withoutGlobalScopes()->where('menu_item_id', $milk->id)->max('low_stock_threshold'));
+
+        // Changed: every branch follows.
+        $import("Name,Category,Price,SKU,Low-stock level,Has expiry date\nMilk 1L,Dairy,13.00,MILK1,6,No\n")->assertSessionHasNoErrors();
+        $this->assertFalse($milk->fresh()->has_expiry);
+        $this->assertEquals([6.0, 6.0], StockItem::withoutGlobalScopes()->where('menu_item_id', $milk->id)->pluck('low_stock_threshold')->map(fn ($l) => (float) $l)->all());
+
+        // Wrong values: nothing imported, each row named.
+        $import("Name,Category,Price,SKU,Low-stock level,Has expiry date\nSoap,Home,5.00,SOAP1,lots,Maybe\n")
+            ->assertSessionHas('import_errors', fn ($errors) => count($errors) === 2 && str_contains($errors[0], 'Row 2') && str_contains($errors[1], 'Yes or No'));
+        $this->assertDatabaseMissing('menu_items', ['sku' => 'SOAP1']);
+
+        // The template has both columns.
+        $template = $this->actingAs($this->owner)->get(route('dashboard.products.import.template'))->streamedContent();
+        $this->assertStringContainsString('"Low-stock level","Has expiry date"', $template);
+    }
+
+    public function test_an_imported_medicine_always_has_an_expiry_date(): void
+    {
+        app(BusinessType::class)->set(BusinessType::PHARMACY);
+
+        $this->actingAs($this->owner)->post(route('dashboard.products.import.store'), ['file' => $this->csv("Name,Category,Price,SKU,Class,Has expiry date\nAmoxicillin,Antibiotics,20.00,AMOX,POM,No\n")])
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue(MenuItem::where('sku', 'AMOX')->first()->has_expiry);
+    }
+
+    private function csv(string $content): UploadedFile
+    {
+        $path = tempnam(sys_get_temp_dir(), 'products').'.csv';
+        file_put_contents($path, $content);
+
+        return new UploadedFile($path, 'products.csv', 'text/csv', null, true);
     }
 
     public function test_extra_units_found_in_a_count_need_their_expiry_date(): void

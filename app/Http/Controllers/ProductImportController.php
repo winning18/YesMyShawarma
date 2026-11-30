@@ -40,7 +40,7 @@ class ProductImportController extends Controller
         $file = $request->file('file');
 
         try {
-            $result = $import->import($file->getRealPath(), $file->getClientOriginalExtension() ?: $file->extension());
+            $result = $import->import($file->getRealPath(), $file->getClientOriginalExtension() ?: $file->extension(), $request->user());
         } catch (RuntimeException|ValidationException $e) {
             return back()->withErrors(['file' => $e instanceof ValidationException ? collect($e->errors())->flatten()->first() : $e->getMessage()]);
         }
