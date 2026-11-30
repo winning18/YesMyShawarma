@@ -1054,6 +1054,18 @@ layouts put `class="dark"` on `<html>`; app.css's "Dark mode" block turns the st
 colour classes charcoal (screen only). Receipts, printouts, PDFs, the customer site and the
 sign-in page stay light. A new colour class on a staff screen needs its line in that block.
 
+## Display choices (owner, 2026-11-30)
+
+```
+users.display_choices  json nullable: {"availability": "small", "products": "list", "till": "large"}
+```
+
+Large tiles, small tiles or a list on Item availability, the Menu Editor / Products list and a
+restaurant's till, per person, on every device (`DisplayChoiceService`, `components/display-choice`,
+`PUT /display-choices`). A screen missing means today's display: large tiles, or a shop's or
+pharmacy's product table for "products". Choosing a screen's usual display removes its key.
+Switching never reloads the page (the till keeps its order); the save goes in the background.
+
 ## Settings
 
 ```

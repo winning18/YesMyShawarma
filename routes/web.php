@@ -24,6 +24,7 @@ use App\Http\Controllers\CustomerImportController;
 use App\Http\Controllers\CustomerManagementController;
 use App\Http\Controllers\DamageReportController;
 use App\Http\Controllers\DeliveryFeesReportController;
+use App\Http\Controllers\DisplayChoiceController;
 use App\Http\Controllers\ExpenseKindController;
 use App\Http\Controllers\ExpensesReportController;
 use App\Http\Controllers\FaqController;
@@ -620,6 +621,8 @@ Route::middleware('auth:web,rider')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     // Each person's own Dark mode switch (2026-11-29), staff and riders alike.
     Route::put('/appearance', [AppearanceController::class, 'update'])->name('appearance.update');
+    // Each person's display choice per screen: large tiles, small tiles or a list (2026-11-30).
+    Route::put('/display-choices', [DisplayChoiceController::class, 'update'])->name('display-choices.update');
 
     Route::get('/branches/select', [BranchSelectionController::class, 'show'])->name('branches.select');
     Route::post('/branches/select', [BranchSelectionController::class, 'store'])->name('branches.select.store');

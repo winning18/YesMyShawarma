@@ -82,10 +82,13 @@
 
                 <div x-show="view === 'menu'" class="space-y-8">
                 @restaurant
+                {{-- Large tiles, small tiles or a list (owner, 2026-11-30): switching never reloads, so the order stays. --}}
+                <div x-data="displayChoice('till', @js($display))" x-bind:data-display="format" class="space-y-8">
+                <div class="flex justify-end"><x-display-choice /></div>
                 @forelse ($categories as $group)
                     <section>
                         <h3 class="font-semibold text-gray-800 mb-3">{{ $group['category']->name }}</h3>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div class="grid" x-cloak x-bind:class="format === 'large' ? 'grid-cols-2 sm:grid-cols-3 gap-3' : (format === 'small' ? 'grid-cols-3 sm:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-2' : 'grid-cols-1 xl:grid-cols-2 gap-2')">
                             @foreach ($group['items'] as $item)
                                 <button
                                     type="button"
@@ -104,12 +107,13 @@
                                             ])->values(),
                                         ])->values(),
                                     ]))"
-                                    class="bg-white border border-gray-200 rounded-lg p-3 text-left hover:border-gray-400 flex flex-col gap-2"
+                                    class="bg-white border border-gray-200 rounded-lg text-left hover:border-gray-400 flex"
+                                    x-bind:class="format === 'list' ? 'flex-row items-center gap-3 p-2' : (format === 'small' ? 'flex-col gap-1.5 p-2' : 'flex-col gap-2 p-3')"
                                 >
-                                    <x-product-image :item="$item" class="w-full" />
-                                    <div>
-                                        <p class="text-sm font-semibold text-gray-800 truncate">{{ $item->name }}</p>
-                                        <p class="text-sm text-gray-500">GH₵{{ number_format($item->base_price / 100, 2) }}</p>
+                                    <x-product-image :item="$item" x-bind:class="format === 'list' ? 'w-12 h-12 shrink-0' : 'w-full'" />
+                                    <div class="min-w-0" x-bind:class="format === 'list' ? 'flex-1 flex items-center justify-between gap-3' : ''">
+                                        <p class="font-semibold text-gray-800 truncate" x-bind:class="format === 'small' ? 'text-xs' : 'text-sm'" title="{{ $item->name }}">{{ $item->name }}</p>
+                                        <p class="text-gray-500 tabular-nums shrink-0" x-bind:class="format === 'small' ? 'text-xs' : 'text-sm'">GH₵{{ number_format($item->base_price / 100, 2) }}</p>
                                     </div>
                                 </button>
                             @endforeach
@@ -118,6 +122,7 @@
                 @empty
                     <p class="text-sm text-gray-500">{{ __('Nothing available to sell at this branch right now.') }}</p>
                 @endforelse
+                </div>
                 @endrestaurant
                 </div>
             </div>

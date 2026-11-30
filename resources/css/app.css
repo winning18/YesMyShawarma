@@ -399,6 +399,15 @@ fieldset.xpos-invalid,
 }
 
 /*
+ * Display choices (owner, 2026-11-30; components/display-choice): in small
+ * tiles there's only room for the switch itself, not the word beside it.
+ */
+[data-display="small"] .avail-word { display: none; }
+@media (max-width: 639px) {
+    [data-display="list"] .avail-word { display: none; }
+}
+
+/*
  * The switch (owner, 2026-11-29): every yes/no setting is a sliding switch,
  * green when on, with the On/Off word beside it (resources/js/switch-labels.js).
  * A tick box opts in with data-switch; tick boxes that pick from a list stay

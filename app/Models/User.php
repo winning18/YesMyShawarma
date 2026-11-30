@@ -60,6 +60,7 @@ class User extends Authenticatable
             'must_change_password' => 'boolean',
             'suspended_at' => 'datetime',
             'rider_last_seen_at' => 'datetime',
+            'display_choices' => 'array',
         ];
     }
 }

@@ -32,6 +32,7 @@ use App\Services\Shifts\CounterService;
 use App\Services\Shifts\ShiftService;
 use App\Services\Tables\TableTabService;
 use App\Services\Tax\TaxService;
+use App\Services\Users\DisplayChoiceService;
 use App\Services\Users\PinService;
 use App\Support\CustomerUrl;
 use Closure;
@@ -127,6 +128,8 @@ class PosController extends Controller
 
         return view('pos.index', [
             'branch' => $branch,
+            // Large tiles, small tiles or a list (2026-11-30): a restaurant's till menu.
+            'display' => app(DisplayChoiceService::class)->for($user, 'till'),
             'categories' => $categories,
             'deliveryAreas' => $deliveryAreas,
             'deliveryAvailable' => $deliveryAreas->isNotEmpty(),

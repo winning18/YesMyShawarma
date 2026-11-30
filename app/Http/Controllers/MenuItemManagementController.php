@@ -18,6 +18,7 @@ use App\Services\Media\ImageUploadService;
 use App\Services\Menu\ProductCatalogService;
 use App\Services\Settings\BusinessType;
 use App\Services\Stock\ProductStockService;
+use App\Services\Users\DisplayChoiceService;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -60,6 +61,7 @@ class MenuItemManagementController extends Controller
                 'categories' => Category::orderBy('name')->get(['id', 'name']),
                 'canToggleAvailability' => Gate::allows('menu.toggle_availability'),
                 'canEditContent' => Gate::allows('menu.edit_content'),
+                'display' => app(DisplayChoiceService::class)->for($request->user(), 'products'),
             ]);
         }
 
@@ -68,6 +70,7 @@ class MenuItemManagementController extends Controller
             'categories' => $this->categoriesWithItems($branch),
             'canToggleAvailability' => Gate::allows('menu.toggle_availability'),
             'canEditContent' => Gate::allows('menu.edit_content'),
+            'display' => app(DisplayChoiceService::class)->for($request->user(), 'products'),
         ]);
     }
 
@@ -77,7 +80,7 @@ class MenuItemManagementController extends Controller
      * a plain-staff account can't use anyway. Same branch-resolution
      * requirement and redirect-back-here behaviour as index().
      */
-    public function availability(BranchContext $context): View|RedirectResponse
+    public function availability(Request $request, BranchContext $context): View|RedirectResponse
     {
         Gate::authorize('menu.toggle_availability');
 
@@ -91,6 +94,7 @@ class MenuItemManagementController extends Controller
         return view('dashboard.menu-items.availability', [
             'branch' => $branch,
             'categories' => $this->categoriesWithItems($branch),
+            'display' => app(DisplayChoiceService::class)->for($request->user(), 'availability'),
         ]);
     }
 

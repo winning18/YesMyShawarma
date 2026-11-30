@@ -21,7 +21,7 @@
         </div>
     </x-slot>
 
-    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-4" x-data="displayChoice('products', @js($display))" x-bind:data-display="format">
         @if (session('status'))
             <div class="rounded-md bg-green-50 text-green-700 text-sm px-4 py-2">{{ session('status') }}</div>
         @endif
@@ -35,9 +35,41 @@
                 @endforeach
             </select>
             <button class="px-3 py-1.5 bg-gray-800 text-white text-sm font-semibold rounded-md hover:bg-gray-900">{{ __('Search') }}</button>
+            <x-display-choice class="ml-auto" />
         </form>
 
-        <div class="bg-white shadow rounded-lg overflow-x-auto">
+        {{-- Large or small tiles (owner, 2026-11-30); List is the table below. --}}
+        <div x-show="format !== 'list'" class="grid"
+            x-cloak x-bind:class="format === 'small' ? 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 2xl:grid-cols-10 gap-2' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3'">
+            @foreach ($products as $item)
+                @php $available = $item->branches->first()?->pivot?->is_available ?? true; $onHand = $stock[$item->id] ?? 0; @endphp
+                <div class="bg-white shadow rounded-lg flex flex-col {{ $available ? '' : 'opacity-75' }}" x-bind:class="format === 'small' ? 'gap-1.5 p-2' : 'gap-2 p-3'">
+                    <x-product-image :item="$item" class="w-full" />
+                    <div class="min-w-0">
+                        @if ($canEditContent)
+                            <a href="{{ route('dashboard.menu-items.edit', $item) }}" class="block font-semibold text-gray-800 hover:underline truncate" x-bind:class="format === 'small' ? 'text-xs' : 'text-sm'" title="{{ $item->name }}">{{ $item->name }}</a>
+                        @else
+                            <p class="font-semibold text-gray-800 truncate" x-bind:class="format === 'small' ? 'text-xs' : 'text-sm'" title="{{ $item->name }}">{{ $item->name }}</p>
+                        @endif
+                        <p class="text-xs text-gray-500 truncate" x-show="format === 'large'">{{ $item->sku }}@if ($item->unit_name) · {{ __('per :unit', ['unit' => $item->unit_name]) }}@endif</p>
+                        <p class="flex items-baseline justify-between gap-2 text-xs mt-0.5">
+                            <span class="font-semibold tabular-nums text-gray-800">{{ $cedis($item->base_price) }}</span>
+                            <span class="tabular-nums {{ $onHand <= 0 ? 'text-red-700' : 'text-gray-500' }}"><span x-show="format === 'large'">{{ __('In stock') }}: </span>{{ rtrim(rtrim(number_format($onHand, 2, '.', ''), '0'), '.') }}</span>
+                        </p>
+                    </div>
+                    @if ($canToggleAvailability)
+                        <x-availability-switch :item="$item" :available="$available" :full="true" class="mt-auto" />
+                    @else
+                        <p class="mt-auto text-xs text-gray-500">{{ $available ? __('On') : __('Off') }}</p>
+                    @endif
+                </div>
+            @endforeach
+        </div>
+        @if ($products->isEmpty())
+            <p x-show="format !== 'list'" x-cloak class="py-10 text-center text-sm text-gray-500">{{ request('q') || request('category') ? __('No menu items match your search.') : __('No menu items yet.') }}</p>
+        @endif
+
+        <div class="bg-white shadow rounded-lg overflow-x-auto" x-cloak x-show="format === 'list'">
             <table class="w-full text-sm">
                 <thead class="text-left text-gray-500 border-b border-gray-100">
                     <tr>
