@@ -10,7 +10,7 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             @php $money = fn (int $pesewas) => 'GH₵'.number_format($pesewas / 100, 2); @endphp
 
             @if (session('status'))

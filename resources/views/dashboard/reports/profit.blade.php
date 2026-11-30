@@ -3,7 +3,7 @@
         @include('dashboard.reports._tabs', ['active' => 'profit'])
     </x-slot>
 
-    <div class="max-w-6xl mx-auto py-8 px-4 space-y-6">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-6">
         @php
             $money = fn (int $pesewas) => 'GH₵'.number_format($pesewas / 100, 2);
             $branchParam = $branchFilterId ? ['branch' => $branchFilterId] : [];

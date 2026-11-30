@@ -1,7 +1,7 @@
 {{-- Warranty look-up (R9): a serial or IMEI's sale and warranty, any branch. --}}
 <x-app-layout>
     <x-slot name="header"><h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Warranty look-up') }}</h2></x-slot>
-    <div class="max-w-4xl mx-auto py-8 px-4 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-4">
         <form method="GET" class="flex gap-2">
             <input type="search" name="q" value="{{ $q }}" autofocus placeholder="{{ __('Scan or type the serial or IMEI (at least 4 characters)') }}" class="flex-1 rounded-md border-gray-300 text-sm font-mono">
             <button class="px-3 py-1.5 bg-gray-800 text-white text-sm font-semibold rounded-md">{{ __('Look up') }}</button>

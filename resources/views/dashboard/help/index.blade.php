@@ -3,7 +3,7 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Help') }}</h2>
     </x-slot>
 
-    <div class="max-w-3xl mx-auto py-8 px-4 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-4">
         <p class="text-sm text-gray-500">{{ __('Short guides for this system. Each one can be printed and kept at the counter.') }}</p>
 
         @foreach ($guides as $key => $guide)

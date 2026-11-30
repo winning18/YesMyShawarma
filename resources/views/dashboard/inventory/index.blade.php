@@ -15,7 +15,7 @@
         </div>
     </x-slot>
 
-    <div class="max-w-6xl mx-auto py-8 px-4 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-4">
         @include('dashboard.inventory.partials.flash')
         <form method="GET" class="flex flex-wrap gap-2">
             <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Search by name, product code or barcode (or scan)') }}" class="flex-1 min-w-[16rem] rounded-md border-gray-300 text-sm">

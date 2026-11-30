@@ -6,7 +6,7 @@
             <a href="{{ route('dashboard.inventory.suppliers.create') }}" class="px-3 py-1.5 bg-gray-800 text-white text-sm font-semibold rounded-md hover:bg-gray-900">{{ __('Add supplier') }}</a>
         </div>
     </x-slot>
-    <div class="max-w-4xl mx-auto py-8 px-4 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-4">
         @include('dashboard.inventory.partials.flash')
         <div class="bg-white shadow rounded-lg divide-y divide-gray-100">
             @forelse ($suppliers as $supplier)

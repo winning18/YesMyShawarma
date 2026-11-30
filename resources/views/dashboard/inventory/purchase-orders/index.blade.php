@@ -12,7 +12,7 @@
             </div>
         </div>
     </x-slot>
-    <div class="max-w-5xl mx-auto py-8 px-4 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-4">
         @include('dashboard.inventory.partials.flash')
         <div class="bg-white shadow rounded-lg overflow-x-auto">
             <table class="w-full text-sm">

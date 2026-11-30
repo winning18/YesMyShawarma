@@ -7,7 +7,7 @@
     :title="$meta['title']"
     :og-description="$meta['description']"
     body-class="bg-brand-white"
-    main-class="max-w-6xl"
+    main-class="max-w-screen-2xl"
 >
     <script type="application/ld+json">{!! json_encode($menuSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 
@@ -23,7 +23,7 @@
     @foreach ($categories as $group)
         <section id="cat-{{ $group['category']->slug }}" class="scroll-mt-36 py-6">
             <h2 class="font-heading text-3xl text-brand-black mb-6">{{ $group['category']->name }}</h2>
-            <div class="grid grid-cols-2 lg:grid-cols-3 gap-x-4 sm:gap-x-6 gap-y-8">
+            <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-8">
                 @foreach ($group['items'] as $item)
                     @include('themes.partials.dish-card', [
                         'item' => $item,

@@ -124,7 +124,7 @@
                         --}}
                         <div class="absolute inset-0 bg-gradient-to-r from-brand-surface/60 via-brand-surface/60 to-brand-surface/60 sm:from-brand-surface/85 sm:via-brand-surface/50 sm:to-brand-surface/10"></div>
 
-                        <div class="relative h-full max-w-5xl mx-auto px-4 flex items-center">
+                        <div class="relative h-full max-w-screen-2xl mx-auto px-4 lg:px-8 flex items-center">
                             <div class="max-w-md text-left">
                                 <p class="text-brand-highlight uppercase tracking-wide text-sm font-semibold mb-2" x-text="slide.name"></p>
                                 <p class="text-3xl sm:text-4xl font-bold text-brand-on-surface mb-6" x-text="slide.tagline"></p>

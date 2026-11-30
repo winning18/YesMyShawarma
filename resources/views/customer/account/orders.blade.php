@@ -1,5 +1,5 @@
 <x-customer-layout title="My orders · {{ config('app.name') }}">
-    <div class="max-w-2xl mx-auto">
+    <div class="max-w-5xl mx-auto">
         <h1 class="text-2xl font-bold mb-4">{{ __('My account') }}</h1>
         @include('customer.account._nav', ['active' => 'orders'])
 

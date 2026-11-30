@@ -4,7 +4,7 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Import products') }}</h2>
     </x-slot>
 
-    <div class="max-w-3xl mx-auto py-8 px-4 space-y-6">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-6">
         <div class="bg-white shadow rounded-lg p-6 space-y-3 text-sm text-gray-700">
             <p>{{ __('Add or update many products at once from a spreadsheet: CSV or Excel (.xlsx), one product per row, up to :max rows.', ['max' => number_format($maxRows)]) }}</p>
             <ul class="list-disc pl-5 space-y-1">

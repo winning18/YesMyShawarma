@@ -3,7 +3,7 @@
         @include('dashboard.reports._tabs', ['active' => 'detailed'])
     </x-slot>
 
-    <div class="max-w-5xl mx-auto py-8 px-4 space-y-8">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-8">
         @php
             $rangePresets = [
                 'today' => __('Today'),

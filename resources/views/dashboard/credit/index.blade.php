@@ -10,7 +10,7 @@
             <a href="{{ route('dashboard.credit.create') }}" class="px-3 py-1.5 bg-gray-800 text-white text-sm font-semibold rounded-md hover:bg-gray-900">{{ __('Open an account') }}</a>
         </div>
     </x-slot>
-    <div class="max-w-6xl mx-auto py-8 px-4 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-4">
         @include('dashboard.inventory.partials.flash')
         <form method="GET" class="flex gap-2"><input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Search by name, company or phone') }}" class="flex-1 rounded-md border-gray-300 text-sm"><button class="px-3 py-1.5 border border-gray-300 text-sm rounded-md">{{ __('Search') }}</button></form>
         <div class="bg-white shadow rounded-lg overflow-x-auto">

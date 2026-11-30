@@ -13,7 +13,7 @@
         isAutomatic: @js((bool) $value('is_automatic', false)),
         recurringDays: @js(array_values(array_map('intval', $selectedDays))),
     }"
-    class="space-y-6"
+    class="space-y-6 form-cols"
 >
     <div>
         <x-input-label for="code" :value="__('Code')" required />

@@ -3,7 +3,7 @@
         @include('dashboard.customers._tabs', ['active' => 'import'])
     </x-slot>
 
-    <div class="max-w-3xl mx-auto py-8 px-4 space-y-6">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-6">
         <a href="{{ route('dashboard.customers.index') }}" class="text-sm underline text-gray-500">&larr; {{ __('Customer list') }}</a>
 
         @if ($result = session('importResult'))

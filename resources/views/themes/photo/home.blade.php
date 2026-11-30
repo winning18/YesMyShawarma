@@ -7,7 +7,7 @@
 <x-customer-layout
     :title="$meta['title']"
     body-class="bg-brand-white"
-    main-class="max-w-6xl"
+    main-class="max-w-screen-2xl"
     :og-image="$hero['imageUrl']"
     :og-description="$meta['description']"
 >
@@ -24,7 +24,7 @@
                 <div class="absolute inset-0 bg-gradient-to-t from-brand-black/80 via-brand-black/30 to-brand-black/10"></div>
             @endif
 
-            <div class="relative h-full max-w-6xl mx-auto px-4 pb-12 sm:pb-16 flex flex-col justify-end">
+            <div class="relative h-full max-w-screen-2xl mx-auto px-4 lg:px-8 pb-12 sm:pb-16 flex flex-col justify-end">
                 <p class="uppercase tracking-[0.2em] text-xs sm:text-sm font-semibold mb-3 {{ $hero['imageUrl'] ? 'text-brand-white/80' : 'text-brand-on-primary/80' }}">{{ $hero['eyebrow'] }}</p>
                 <h1 class="font-heading text-4xl sm:text-6xl leading-[1.05] max-w-3xl {{ $hero['imageUrl'] ? 'text-brand-white' : 'text-brand-on-primary' }}">{{ $hero['headline'] }}</h1>
                 <div class="mt-8 flex flex-wrap gap-3">
@@ -43,7 +43,7 @@
                 <h2 class="font-heading text-3xl text-brand-black">{{ $popularItems->isNotEmpty() ? __('Most ordered this month') : __('Our favourites') }}</h2>
                 <a href="{{ route('menu.index') }}" class="text-sm font-semibold underline underline-offset-4 shrink-0">{{ __('Full menu') }}</a>
             </div>
-            <div class="grid grid-cols-2 lg:grid-cols-3 gap-x-4 sm:gap-x-6 gap-y-8">
+            <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-8">
                 @foreach ($featured as $item)
                     @include('themes.partials.dish-card', ['item' => $item, 'branch' => null, 'isPopular' => false])
                 @endforeach

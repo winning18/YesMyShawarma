@@ -3,7 +3,7 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Performance') }}</h2>
     </x-slot>
 
-    <div class="max-w-6xl mx-auto py-8 px-4 space-y-6">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-6">
         {{--
             Always "right now", independent of the Sales/Operations/Traffic
             tab and the date-range filter below — a glance at every branch

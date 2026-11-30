@@ -3,7 +3,7 @@
     // Typed values come back after an error only on the form that was sent.
     $old = fn (string $field, $value) => ($pack === null && old('pack_name') !== null) ? old($field) : $value;
 @endphp
-<div class="col-span-2 sm:col-span-1">
+<div class="col-span-2 md:col-span-1">
     <label for="{{ $id }}-name" class="block text-xs font-medium text-gray-500">{{ __('Pack name') }} <span class="text-red-600">*</span></label>
     <input id="{{ $id }}-name" name="pack_name" value="{{ $old('pack_name', $pack?->name) }}" maxlength="60" required placeholder="{{ __('e.g. Strip of 10') }}" class="mt-1 block w-full rounded-md border-gray-300 text-sm">
 </div>

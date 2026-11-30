@@ -10,7 +10,7 @@ class CustomerLayout extends Component
     public function __construct(
         public ?string $title = null,
         public string $bodyClass = 'bg-brand-white',
-        public string $mainClass = 'max-w-5xl',
+        public string $mainClass = 'max-w-screen-2xl',
         // Link-preview thumbnail (WhatsApp/Facebook/iMessage/etc) and
         // description — per-page, so a shared product link shows that
         // product's own photo rather than the site logo every crawler

@@ -5,7 +5,7 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Controlled drugs register') }}</h2>
         <p class="text-sm text-gray-500">{{ config('app.name') }} · {{ $branch->name }}</p>
     </x-slot>
-    <div class="max-w-6xl mx-auto py-8 px-4 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-4">
         @if ($medicines->isEmpty())
             <p class="bg-white shadow rounded-lg px-4 py-10 text-center text-sm text-gray-500">{{ __('No medicine is marked as a controlled drug. Set Medicine class to Controlled on the product to keep its register.') }}</p>
         @else

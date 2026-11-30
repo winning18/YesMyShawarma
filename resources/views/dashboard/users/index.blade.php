@@ -10,14 +10,14 @@
         </div>
     </x-slot>
 
-    <div class="max-w-5xl mx-auto py-8 px-4 space-y-6">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-6">
         @if (session('status'))
             <div class="rounded-md bg-green-50 text-green-700 text-sm px-4 py-2">{{ session('status') }}</div>
         @endif
 
         {{-- Cards and a search (owner, 2026-11-28). The search filters the cards already on the page. --}}
         <x-list-search :placeholder="__('Search by name, email, Staff ID, role or branch')" :empty="__('No users match. Check the spelling, or search by email or Staff ID.')">
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                 @foreach ($users as $row)
                     @php
                         $user = $row['user'];

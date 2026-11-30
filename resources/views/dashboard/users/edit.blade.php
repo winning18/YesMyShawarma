@@ -3,7 +3,7 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ $targetUser->name }}</h2>
     </x-slot>
 
-    <div class="max-w-xl mx-auto py-8 px-4 space-y-6">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-6">
         @if (session('status'))
             <div class="rounded-md bg-green-50 text-green-700 text-sm px-4 py-2">{{ session('status') }}</div>
         @endif
@@ -184,7 +184,7 @@
                 <form method="POST" action="{{ route('dashboard.users.pages.update', $targetUser) }}" class="space-y-4">
                     @csrf
                     @method('PUT')
-                    <div class="grid gap-2 sm:grid-cols-2">
+                    <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                         @foreach ($pageTicks as $tick)
                             <label class="flex items-start gap-3 rounded-md border border-gray-200 p-3 {{ ! $tick['on'] && ! $tick['can_add'] ? 'opacity-60' : '' }}">
                                 <input type="hidden" name="pages[{{ $tick['key'] }}]" value="0">

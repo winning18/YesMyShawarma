@@ -1,6 +1,6 @@
 <x-customer-layout :title="'Track order '.$order->reference.' · '.config('app.name')" realtime>
     @if ($branchWasClosed)
-        <div class="max-w-5xl mx-auto mb-6 rounded-lg bg-brand-yellow-light border border-brand-yellow text-brand-black text-sm px-4 py-3">
+        <div class="max-w-screen-2xl mx-auto mb-6 rounded-lg bg-brand-yellow-light border border-brand-yellow text-brand-black text-sm px-4 lg:px-8 py-3">
             <p class="font-semibold">{{ __("We're currently closed.") }}</p>
             <p>
                 @if ($nextOpeningLabel)

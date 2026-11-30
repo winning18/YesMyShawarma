@@ -103,7 +103,7 @@
             @include('themes.'.$theme.'.header')
         @else
         <header class="bg-brand-surface sticky top-0 z-40">
-            <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="max-w-screen-2xl mx-auto px-4 lg:px-8 py-4 flex items-center justify-between">
                 <a href="{{ route('home') }}">
                     <x-brand-logo class="h-11 md:h-14 w-auto max-w-[11rem] md:max-w-[15rem] object-contain" text-class="font-bold text-xl text-brand-on-surface" />
                 </a>
@@ -270,13 +270,13 @@
         @isset($pageHeader)
             @if ($theme === 'classic')
             <div class="bg-brand-surface py-10 border-t border-brand-highlight">
-                <div class="max-w-5xl mx-auto px-4">
+                <div class="max-w-screen-2xl mx-auto px-4 lg:px-8">
                     <h1 class="text-2xl font-bold text-brand-on-surface text-center">{{ $pageHeader }}</h1>
                 </div>
             </div>
             @else
             <div class="bg-brand-yellow-light py-12">
-                <div class="max-w-5xl mx-auto px-4">
+                <div class="max-w-screen-2xl mx-auto px-4 lg:px-8">
                     <h1 class="font-heading text-3xl sm:text-4xl text-brand-black text-center">{{ $pageHeader }}</h1>
                 </div>
             </div>
@@ -284,7 +284,7 @@
         @endisset
 
         @if (session('status'))
-            <div class="max-w-5xl mx-auto px-4 pt-4">
+            <div class="max-w-screen-2xl mx-auto px-4 lg:px-8 pt-4">
                 <div class="rounded-lg bg-brand-yellow-light border border-brand-yellow text-brand-black text-sm px-4 py-2">
                     {{ session('status') }}
                 </div>
@@ -309,7 +309,7 @@
             </div>
         @endif
 
-        <main class="{{ $mainClass }} w-full mx-auto px-4 py-8 flex-1">
+        <main class="{{ $mainClass }} w-full mx-auto px-4 lg:px-8 py-8 flex-1">
             {{ $slot }}
         </main>
 
@@ -353,7 +353,7 @@
         @endif
 
         <footer class="mt-12 bg-brand-surface border-t border-brand-highlight">
-            <div class="max-w-5xl mx-auto px-4 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 text-sm text-brand-on-surface/70">
+            <div class="max-w-screen-2xl mx-auto px-4 lg:px-8 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 text-sm text-brand-on-surface/70">
                 <div>
                     <x-brand-logo class="h-12 w-auto max-w-[12rem] object-contain mb-4" text-class="block font-bold text-lg text-brand-on-surface mb-4" />
                     @if ($footerTagline)
@@ -418,7 +418,7 @@
                     </div>
                 @endif
             </div>
-            <div class="max-w-5xl mx-auto px-4 py-4 border-t border-brand-on-surface/15 text-sm text-brand-on-surface/70 text-center">
+            <div class="max-w-screen-2xl mx-auto px-4 lg:px-8 py-4 border-t border-brand-on-surface/15 text-sm text-brand-on-surface/70 text-center">
                 &copy; {{ now()->year }} {{ config('app.name') }}
                 &middot;
                 {{ __('Designed by') }} <a href="tel:+233263702929" class="hover:text-brand-highlight transition">Solusys Digital: 026 370 2929</a>

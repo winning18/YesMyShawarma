@@ -8,7 +8,7 @@
         x-data="riderDashboard({{ $branchId ?? 'null' }}, {{ auth()->id() }})"
         x-init="init()"
     >
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
             {{--
                 Two separate fields on purpose, not one shared "error" —

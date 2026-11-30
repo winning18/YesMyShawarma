@@ -4,7 +4,7 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ $transfer->fromBranch->name }} → {{ $transfer->toBranch->name }}</h2>
         <p class="text-sm text-gray-500">{{ __('Sent :date by :name', ['date' => $transfer->sent_at?->timezone('Africa/Accra')->format('j M Y, H:i'), 'name' => $transfer->sender?->name]) }}@if ($transfer->received_at) · {{ __('received :date by :name', ['date' => $transfer->received_at->timezone('Africa/Accra')->format('j M Y, H:i'), 'name' => $transfer->receiver?->name]) }}@endif @if ($transfer->status === 'cancelled') · {{ __('Cancelled') }}@endif</p>
     </x-slot>
-    <div class="max-w-3xl mx-auto py-8 px-4 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-4">
         @include('dashboard.inventory.partials.flash')
         <form method="POST" action="{{ route('dashboard.inventory.transfers.receive', $transfer) }}" class="bg-white shadow rounded-lg p-6 space-y-4">
             @csrf

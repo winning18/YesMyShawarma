@@ -1,7 +1,7 @@
 {{-- Send stock to another branch (R4). --}}
 <x-app-layout>
     <x-slot name="header"><h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Send stock from :branch', ['branch' => $branch->name]) }}</h2></x-slot>
-    <div class="max-w-3xl mx-auto py-8 px-4 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-4">
         @include('dashboard.inventory.partials.flash')
         <form method="POST" action="{{ route('dashboard.inventory.transfers.store') }}" class="bg-white shadow rounded-lg p-6 space-y-5">
             @csrf

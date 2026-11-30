@@ -17,7 +17,7 @@
             (cramming two independent scroll regions into a phone-width
             screen is worse, not better).
         --}}
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-3 gap-8 lg:h-[calc(100vh-6rem)]">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-3 gap-8 lg:h-[calc(100vh-6rem)]">
             {{-- Menu picker --}}
             <div class="lg:col-span-2 lg:h-full lg:overflow-y-auto lg:pr-2 space-y-8">
                 {{-- One line: branch, the Tables / Quick sale switch, and Add table (owner's "How the POS works" setting). --}}
@@ -42,7 +42,7 @@
                 {{-- Tables (2026-11-20): square cards, free or in use with what's not yet paid. --}}
                 <section x-show="view === 'tables'" x-cloak class="space-y-4">
                     <div x-show="tableError" x-cloak class="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3" x-text="tableError"></div>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3">
                         <template x-for="t in tables" :key="t.id">
                             <div class="aspect-square rounded-xl border-2 p-3 flex flex-col" :class="inUse(t) ? 'bg-amber-50 border-amber-400' : 'bg-white border-gray-200'">
                                 <div class="flex items-start justify-between gap-1">

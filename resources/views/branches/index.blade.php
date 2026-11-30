@@ -1,7 +1,7 @@
 <x-customer-layout
     :title="$meta['title']"
     :og-description="$meta['description']"
-    main-class="max-w-7xl"
+    main-class="max-w-screen-2xl"
 >
     <x-slot name="pageHeader">{{ __('Our branches') }}</x-slot>
 
@@ -23,7 +23,7 @@
             >{{ __('No branches match your search.') }}</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
             @foreach ($branches as $branch)
                 <x-branch-card
                     :branch="$branch"

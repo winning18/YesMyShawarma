@@ -6,7 +6,7 @@
         <p class="text-sm text-gray-500">{{ $branch->name }}</p>
         <div class="mt-2"><x-branch-switcher /></div>
     </x-slot>
-    <div class="max-w-5xl mx-auto py-8 px-4 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-4">
         @include('dashboard.inventory.partials.flash')
         <form method="GET" class="flex items-end gap-2 text-sm">
             <label>{{ __('Expiring within (days)') }} <input type="number" name="days" min="1" max="730" value="{{ $days }}" class="block w-24 rounded-md border-gray-300 text-sm"></label>

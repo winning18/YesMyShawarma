@@ -39,7 +39,7 @@
         section shown is in the address (#part-3) so it can be shared.
         Printing always prints the whole guide.
     --}}
-    <div class="max-w-3xl mx-auto py-8 px-4" x-data="helpSections()" x-init="start($refs.guide)">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8" x-data="helpSections()" x-init="start($refs.guide)">
         <nav x-show="titles.length > 1" x-cloak class="flex flex-wrap gap-2 mb-4 print:hidden" aria-label="{{ __('Sections') }}">
             <template x-for="(title, i) in titles" :key="i">
                 <button type="button" @click="show(i)" x-text="title" :aria-current="current === i ? 'true' : 'false'"

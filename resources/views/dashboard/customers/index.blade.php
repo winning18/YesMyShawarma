@@ -3,7 +3,7 @@
         @include('dashboard.customers._tabs', ['active' => 'customers'])
     </x-slot>
 
-    <div class="max-w-5xl mx-auto py-8 px-4 space-y-6">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-6">
         <form method="GET" action="{{ route('dashboard.customers.index') }}">
             <input
                 type="text" name="search" value="{{ $search }}"

@@ -3,7 +3,7 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Website content') }}</h2>
     </x-slot>
 
-    <div class="max-w-2xl mx-auto py-8 px-4 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-4">
         <p class="text-sm text-gray-500">{{ __('The words on the customer website: each page\'s text, and the title and description Google and WhatsApp show for it. About us, the FAQ and the policies only appear on the site once something is written on them.') }}</p>
 
         <div class="bg-white shadow rounded-lg flex items-center justify-between gap-4 px-5 py-4">

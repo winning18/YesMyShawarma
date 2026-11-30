@@ -14,7 +14,7 @@
         ])->filter()->join(' · ');
     @endphp
 
-    <div class="max-w-3xl mx-auto py-8 px-4 space-y-6">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-6">
         @if (session('status'))
             <div class="rounded-md bg-green-50 text-green-700 text-sm px-4 py-2">{{ session('status') }}</div>
         @endif

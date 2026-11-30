@@ -4,7 +4,7 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <a href="{{ route('dashboard.market-lists.index') }}" class="text-sm text-gray-500 hover:underline">&larr; {{ __('Market list') }}</a>
 
             <x-error-summary />

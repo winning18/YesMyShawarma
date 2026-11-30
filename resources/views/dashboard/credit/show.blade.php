@@ -5,7 +5,7 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ $account->displayName() }}</h2>
         <p class="text-sm text-gray-500">{{ $account->customer?->name }} · {{ $account->customer?->phone }} · {{ __('owes :owes of a :limit limit', ['owes' => $money($account->balance), 'limit' => $money($account->credit_limit)]) }}@unless ($account->is_active) · {{ __('closed') }}@endunless</p>
     </x-slot>
-    <div class="max-w-5xl mx-auto py-8 px-4 space-y-6">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-6">
         @include('dashboard.inventory.partials.flash')
         <div class="grid sm:grid-cols-2 gap-4">
             <form method="POST" action="{{ route('dashboard.credit.payment', $account) }}" class="bg-white shadow rounded-lg p-4 space-y-2">

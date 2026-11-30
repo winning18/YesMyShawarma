@@ -6,7 +6,7 @@
     </x-slot>
 
     <div class="py-12">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     <x-auth-session-status class="mb-4" :status="session('status')" />
@@ -19,7 +19,7 @@
                         @csrf
 
                         {{-- Tiles (owner, 2026-11-28): the branch's photo and name; tap one, then Continue. --}}
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3">
                             @foreach ($branches as $branch)
                                 <label class="relative bg-white border border-gray-200 rounded-lg p-3 flex flex-col gap-2 cursor-pointer hover:border-gray-400 has-[:checked]:border-gray-800 has-[:checked]:ring-2 has-[:checked]:ring-gray-800">
                                     <input type="radio" name="branch_id" value="{{ $branch->id }}" @checked($branch->id === $currentBranchId) required class="absolute top-3 right-3">

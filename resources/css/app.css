@@ -365,6 +365,40 @@ fieldset.xpos-invalid,
 }
 
 /*
+ * Wide pages (owner, 2026-11-30): staff pages use most of the screen, up to
+ * 1536px (max-w-screen-2xl). Two rules keep that readable:
+ *
+ * 1. Long sentences stop at a reading width (about 90 characters a line);
+ *    boxes, tables and tiles still use the full width.
+ * 2. .form-cols on a form (or a form section) puts its fields side by side
+ *    from 1024px wide, two to a row, so boxes are long enough for their
+ *    text without one field stretching across the whole screen. Headings,
+ *    paragraphs, text areas, groups that are already laid out in a grid,
+ *    sections and buttons take the whole row.
+ */
+.staff-main p:not(.text-center),
+.staff-main li { max-width: 90ch; }
+
+@media (min-width: 1024px) {
+    .form-cols {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 1.5rem;
+        row-gap: 1.25rem;
+        align-items: start;
+    }
+    .form-cols > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+    .form-cols > :is(h2, h3, h4, p, hr, ul, ol, section, fieldset, table, button, a, nav, .form-full),
+    .form-cols > :has(textarea),
+    .form-cols > :has(> table),
+    .form-cols > [class*="grid"],
+    .form-cols > [class*="border-t"],
+    .form-cols > [class*="flex"]:not(:has(> input:not([type=hidden]))),
+    .form-cols > [x-data] { grid-column: 1 / -1; }
+    .form-cols > :is(button, a) { justify-self: start; }
+}
+
+/*
  * The switch (owner, 2026-11-29): every yes/no setting is a sliding switch,
  * green when on, with the On/Off word beside it (resources/js/switch-labels.js).
  * A tick box opts in with data-switch; tick boxes that pick from a list stay

@@ -9,7 +9,7 @@
         <p class="text-sm text-gray-500">{{ $branch->name }}</p>
         <div class="mt-2"><x-branch-switcher /></div>
     </x-slot>
-    <div class="max-w-6xl mx-auto py-8 px-4 space-y-8">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-8">
         <form method="GET" class="flex flex-wrap items-end gap-3 text-sm">
             <label>{{ __('From') }} <input type="date" name="from" value="{{ $from->format('Y-m-d') }}" class="block rounded-md border-gray-300 text-sm"></label>
             <label>{{ __('To') }} <input type="date" name="to" value="{{ $to->format('Y-m-d') }}" class="block rounded-md border-gray-300 text-sm"></label>

@@ -16,7 +16,7 @@
     --}}
     @if ($forceShiftStart)
         <div class="py-12">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
                 <p class="text-center text-gray-500">{{ __('Start your shift to access the dashboard.') }}</p>
             </div>
         </div>
@@ -26,7 +26,7 @@
         x-data="orderDashboard({{ $branchId ?? 'null' }}, {{ Js::from($canTransfer) }}, {{ Js::from($transferBranches) }}, {{ Js::from($canAdjustFee) }})"
         x-init="init()"
     >
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
             @if (session('status'))
                 <div class="rounded-md bg-green-50 text-green-700 text-sm px-4 py-2">{{ session('status') }}</div>

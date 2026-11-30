@@ -4,7 +4,7 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ $product->name }}: {{ __('serial numbers') }}</h2>
         <p class="text-sm text-gray-500">{{ $branch->name }} · {{ trans_choice('{0} none in stock|{1} 1 in stock|[2,*] :count in stock', $inStock) }}</p>
     </x-slot>
-    <div class="max-w-3xl mx-auto py-8 px-4 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-4">
         @include('dashboard.inventory.partials.flash')
         <form method="POST" action="{{ route('dashboard.inventory.serials.store', $product) }}" class="bg-white shadow rounded-lg p-4 space-y-2">
             @csrf

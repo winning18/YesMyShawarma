@@ -1,7 +1,7 @@
 {{-- A new purchase order, or a delivery recorded without one (R4). --}}
 <x-app-layout>
     <x-slot name="header"><h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ $receiveNow ? __('Receive stock') : __('New purchase order') }}</h2></x-slot>
-    <div class="max-w-4xl mx-auto py-8 px-4 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-4">
         @include('dashboard.inventory.partials.flash')
         <form method="POST" action="{{ route('dashboard.inventory.purchase-orders.store') }}" class="bg-white shadow rounded-lg p-6 space-y-5">
             @csrf

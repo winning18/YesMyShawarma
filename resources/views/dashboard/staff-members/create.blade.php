@@ -3,8 +3,8 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Add staff member') }}</h2>
     </x-slot>
 
-    <div class="max-w-xl mx-auto py-8 px-4">
-        <form method="POST" action="{{ route('dashboard.staff-members.store') }}" class="bg-white shadow rounded-lg p-6 space-y-6">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8">
+        <form method="POST" action="{{ route('dashboard.staff-members.store') }}" class="bg-white shadow rounded-lg p-6 space-y-6 form-cols">
             @csrf
 
             @include('dashboard.staff-members.partials.fields', ['staffMember' => null])

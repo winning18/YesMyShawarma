@@ -7,7 +7,7 @@
     :title="$meta['title']"
     :og-image="$branch->imageUrl()"
     :og-description="$meta['description']"
-    main-class="max-w-5xl"
+    main-class="max-w-screen-2xl"
 >
     {{-- JSON_HEX_TAG/JSON_HEX_AMP: admin-editable branch name/address are
          embedded verbatim — see menu/show.blade.php for why. --}}

@@ -1,8 +1,8 @@
 {{-- Add or change a supplier (R4). --}}
 <x-app-layout>
     <x-slot name="header"><h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ $supplier ? $supplier->name : __('Add supplier') }}</h2></x-slot>
-    <div class="max-w-2xl mx-auto py-8 px-4">
-        <form method="POST" action="{{ $supplier ? route('dashboard.inventory.suppliers.update', $supplier) : route('dashboard.inventory.suppliers.store') }}" class="bg-white shadow rounded-lg p-6 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8">
+        <form method="POST" action="{{ $supplier ? route('dashboard.inventory.suppliers.update', $supplier) : route('dashboard.inventory.suppliers.store') }}" class="bg-white shadow rounded-lg p-6 space-y-4 form-cols">
             @csrf
             @if ($supplier) @method('PUT') @endif
             @foreach (['name' => [__('Name'), true], 'phone' => [__('Phone (optional)'), false], 'email' => [__('Email (optional)'), false], 'address' => [__('Address (optional)'), false]] as $field => [$label, $required])

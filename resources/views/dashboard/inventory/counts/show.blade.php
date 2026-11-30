@@ -2,7 +2,7 @@
 @php $num = fn ($q) => $q === null ? '' : rtrim(rtrim(number_format((float) $q, 2, '.', ''), '0'), '.'); $open = $count->status === 'open'; @endphp
 <x-app-layout>
     <x-slot name="header"><h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Stock count') }} · {{ $count->created_at->timezone('Africa/Accra')->format('j M Y') }}</h2></x-slot>
-    <div class="max-w-4xl mx-auto py-8 px-4 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-4">
         @include('dashboard.inventory.partials.flash')
         @if ($open)<p class="text-sm text-gray-600">{{ __('Type what\'s on the shelf for each product you count. Leave a product blank to leave it as it is. Sales made while you count are allowed for.') }}</p>@endif
         <form method="POST" action="{{ route('dashboard.inventory.counts.update', $count) }}" class="bg-white shadow rounded-lg p-4 space-y-4">

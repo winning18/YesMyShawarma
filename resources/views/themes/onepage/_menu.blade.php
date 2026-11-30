@@ -23,7 +23,7 @@
                 {{ $group['category']->name }}
                 <span class="text-sm font-customer font-medium text-brand-gray-500">{{ trans_choice(':count dish|:count dishes', $group['items']->count()) }}</span>
             </h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                 @foreach ($group['items'] as $item)
                     @php $quickAdd = $item->optionGroups->isEmpty() && ! $item->needsPrescription() && ! $item->hasVariants() && ! $item->sold_by_weight; @endphp
                     <div class="flex gap-4 rounded-2xl border border-brand-gray-100 bg-brand-white p-3 sm:p-4">

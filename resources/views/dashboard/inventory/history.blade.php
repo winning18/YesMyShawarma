@@ -8,7 +8,7 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ $product->name }}</h2>
         <p class="text-sm text-gray-500">{{ __('In stock: :qty :unit', ['qty' => $num($item->quantity), 'unit' => $item->unit]) }}</p>
     </x-slot>
-    <div class="max-w-4xl mx-auto py-8 px-4 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-4">
         <div class="bg-white shadow rounded-lg overflow-x-auto">
             <table class="w-full text-sm">
                 <thead class="text-left text-gray-500 border-b border-gray-100">

@@ -4,7 +4,7 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-screen-2xl mx-auto sm:px-6 lg:px-8 space-y-6">
             <a href="{{ route('dashboard.stock.index') }}" class="text-sm text-gray-600 hover:underline">
                 &larr; {{ __('Back to stock') }}
             </a>

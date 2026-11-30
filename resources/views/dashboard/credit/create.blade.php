@@ -1,8 +1,8 @@
 {{-- Open a credit account (R10). --}}
 <x-app-layout>
     <x-slot name="header"><h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Open an account') }}</h2></x-slot>
-    <div class="max-w-2xl mx-auto py-8 px-4">
-        <form method="POST" action="{{ route('dashboard.credit.store') }}" class="bg-white shadow rounded-lg p-6 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8">
+        <form method="POST" action="{{ route('dashboard.credit.store') }}" class="bg-white shadow rounded-lg p-6 space-y-4 form-cols">
             @csrf
             @foreach (['phone' => [__('Customer\'s phone'), true, '024-123-4567'], 'name' => [__('Customer\'s name'), true, ''], 'account_name' => [__('Company or account name (optional)'), false, __('e.g. Mensah Builders Ltd')]] as $field => [$label, $required, $hint])
                 <div>

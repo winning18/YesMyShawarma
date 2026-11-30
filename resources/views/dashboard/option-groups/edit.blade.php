@@ -3,12 +3,12 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ $optionGroup->name }}</h2>
     </x-slot>
 
-    <div class="max-w-xl mx-auto py-8 px-4 space-y-6">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-6">
         @if (session('status'))
             <div class="rounded-md bg-green-50 text-green-700 text-sm px-4 py-2">{{ session('status') }}</div>
         @endif
 
-        <form method="POST" action="{{ route('dashboard.option-groups.update', $optionGroup) }}" class="bg-white shadow rounded-lg p-6 space-y-6">
+        <form method="POST" action="{{ route('dashboard.option-groups.update', $optionGroup) }}" class="bg-white shadow rounded-lg p-6 space-y-6 form-cols">
             @csrf
             @method('PUT')
 

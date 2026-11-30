@@ -8,7 +8,7 @@
         $initial = array_values(array_map(fn ($strip) => ['title' => $strip['title'] ?? '', 'slugs' => array_values($strip['slugs'] ?? [])], $initial));
     @endphp
 
-    <div class="max-w-3xl mx-auto py-8 px-4 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-4">
         <a href="{{ route('dashboard.site-pages.index') }}" class="text-sm text-gray-500 underline">&larr; {{ __('All pages') }}</a>
 
         @if (session('status'))

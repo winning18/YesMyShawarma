@@ -3,7 +3,7 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Business profile') }}</h2>
     </x-slot>
 
-    <div class="max-w-2xl mx-auto py-8 px-4 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-4">
         @if (session('status'))
             <div class="rounded-md bg-green-50 text-green-700 text-sm px-4 py-2">{{ session('status') }}</div>
         @endif
@@ -14,7 +14,7 @@
             @csrf
             @method('PUT')
 
-            <section class="space-y-4">
+            <section class="form-cols space-y-4">
                 <h3 class="font-semibold text-gray-800">{{ __('Name and wording') }}</h3>
                 <div>
                     <x-input-label for="name" :value="__('Business name')" required />
@@ -45,7 +45,7 @@
                 </div>
             </section>
 
-            <section class="space-y-4 border-t border-gray-100 pt-6">
+            <section class="form-cols space-y-4 border-t border-gray-100 pt-6">
                 <h3 class="font-semibold text-gray-800">{{ __('Location and food') }}</h3>
                 <p class="text-xs text-gray-500">{{ __('Used in search results and the information Google shows about each branch. Page titles can use :city.') }}</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -70,7 +70,7 @@
                 @endrestaurant
             </section>
 
-            <section class="space-y-4 border-t border-gray-100 pt-6">
+            <section class="form-cols space-y-4 border-t border-gray-100 pt-6">
                 <h3 class="font-semibold text-gray-800">{{ __('Contact') }}</h3>
                 <p class="text-xs text-gray-500">{{ __('Branch phone numbers come from each branch. Separate several email addresses with commas.') }}</p>
                 <div>
@@ -93,7 +93,7 @@
                 @endforeach
             </section>
 
-            <section class="space-y-4 border-t border-gray-100 pt-6">
+            <section class="form-cols space-y-4 border-t border-gray-100 pt-6">
                 <h3 class="font-semibold text-gray-800">{{ __('Logo, icon and colours') }}</h3>
                 <div>
                     <x-input-label for="logo" :value="__('Logo')" />
@@ -147,7 +147,7 @@
                 <x-input-error class="mt-2" :messages="$errors->get('appearance')" />
             </section>
 
-            <section class="space-y-4 border-t border-gray-100 pt-6">
+            <section class="form-cols space-y-4 border-t border-gray-100 pt-6">
                 <h3 class="font-semibold text-gray-800">{{ __('Main branch') }}</h3>
                 <div>
                     <x-input-label for="main_branch_id" :value="__('Its address heads reports covering every branch')" />

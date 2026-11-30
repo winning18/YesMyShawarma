@@ -8,7 +8,7 @@
     :og-image="$item->imageUrl()"
     :og-description="$metaDescription"
     body-class="bg-brand-white"
-    main-class="max-w-6xl"
+    main-class="max-w-screen-2xl"
 >
     <script type="application/ld+json">{!! json_encode($productSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 

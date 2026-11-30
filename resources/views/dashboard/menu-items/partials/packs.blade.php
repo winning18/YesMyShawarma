@@ -16,7 +16,7 @@
 
     @foreach ($menuItem->packs as $pack)
         <div class="border-b border-gray-100 pb-3 last:border-0">
-            <form method="POST" action="{{ route('dashboard.menu-items.packs.update', [$menuItem, $pack]) }}" class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
+            <form method="POST" action="{{ route('dashboard.menu-items.packs.update', [$menuItem, $pack]) }}" class="grid grid-cols-2 md:grid-cols-[minmax(12rem,2fr)_minmax(6rem,1fr)_minmax(7rem,1fr)_minmax(7rem,1fr)_minmax(10rem,1.5fr)_auto] gap-3 items-end">
                 @csrf
                 @method('PUT')
                 @include('dashboard.menu-items.partials.pack-fields', ['pack' => $pack])
@@ -30,7 +30,7 @@
         </div>
     @endforeach
 
-    <form method="POST" action="{{ route('dashboard.menu-items.packs.store', $menuItem) }}" class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end">
+    <form method="POST" action="{{ route('dashboard.menu-items.packs.store', $menuItem) }}" class="grid grid-cols-2 md:grid-cols-[minmax(12rem,2fr)_minmax(6rem,1fr)_minmax(7rem,1fr)_minmax(7rem,1fr)_minmax(10rem,1.5fr)_auto] gap-3 items-end">
         @csrf
         @include('dashboard.menu-items.partials.pack-fields', ['pack' => null])
         <button type="submit" class="px-3 py-2 bg-gray-800 text-white text-xs font-semibold rounded-md hover:bg-gray-900">{{ __('Add pack') }}</button>

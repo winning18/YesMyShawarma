@@ -1,12 +1,12 @@
 {{-- A scheme, and its price list (R6). --}}
 <x-app-layout>
     <x-slot name="header"><h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ $payer?->name ?? __('Add scheme') }}</h2></x-slot>
-    <div class="max-w-4xl mx-auto py-8 px-4 space-y-6">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-6">
         @include('dashboard.inventory.partials.flash')
         @if (session('import_errors'))
             <ul class="rounded-md bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-2 space-y-1 max-h-72 overflow-y-auto">@foreach (session('import_errors') as $e)<li>{{ $e }}</li>@endforeach</ul>
         @endif
-        <form method="POST" action="{{ $payer ? route('dashboard.insurance.payers.update', $payer) : route('dashboard.insurance.payers.store') }}" class="bg-white shadow rounded-lg p-6 space-y-4" x-data="{ kind: @js(old('kind', $payer?->kind ?? 'nhis')) }">
+        <form method="POST" action="{{ $payer ? route('dashboard.insurance.payers.update', $payer) : route('dashboard.insurance.payers.store') }}" class="bg-white shadow rounded-lg p-6 space-y-4 form-cols" x-data="{ kind: @js(old('kind', $payer?->kind ?? 'nhis')) }">
             @csrf @if ($payer) @method('PUT') @endif
             <div>
                 <x-input-label for="name" :value="__('Name')" required />

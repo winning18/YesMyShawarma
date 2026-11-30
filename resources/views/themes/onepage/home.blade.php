@@ -16,7 +16,7 @@
 <x-customer-layout
     :title="$meta['title']"
     body-class="bg-brand-gray-50"
-    main-class="max-w-6xl"
+    main-class="max-w-screen-2xl"
     :og-image="$hero['imageUrl']"
     :og-description="$meta['description']"
 >
@@ -28,7 +28,7 @@
         @include('themes.partials.promotion-banner')
 
         <section class="bg-brand-yellow-light overflow-hidden">
-            <div class="max-w-6xl mx-auto px-4 py-12 sm:py-16 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+            <div class="max-w-screen-2xl mx-auto px-4 lg:px-8 py-12 sm:py-16 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
                 <div>
                     <p class="inline-block mb-5 px-3 py-1 rounded-full bg-brand-surface text-brand-on-surface text-xs font-semibold uppercase tracking-wider">{{ $hero['eyebrow'] }}</p>
                     <h1 class="font-heading text-5xl sm:text-6xl lg:text-7xl leading-[0.95] text-brand-black">{{ $hero['headline'] }}</h1>

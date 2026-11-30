@@ -5,7 +5,7 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ $claim->payer->name }} · {{ __(\App\Models\Claim::STATUSES[$claim->status]) }}</h2>
         <p class="text-sm text-gray-500"><a href="{{ route('dashboard.orders.show', $claim->order) }}" class="underline">{{ $claim->order->reference }}</a> · {{ $claim->created_at->timezone('Africa/Accra')->format('j M Y, H:i') }} · {{ __('by :name', ['name' => $claim->creator?->name]) }}</p>
     </x-slot>
-    <div class="max-w-3xl mx-auto py-8 px-4 space-y-4">
+    <div class="max-w-screen-2xl mx-auto py-8 px-4 lg:px-8 space-y-4">
         @include('dashboard.inventory.partials.flash')
         <div class="bg-white shadow rounded-lg p-6 space-y-3 text-sm">
             <p>{{ __('Member') }}: <span class="font-semibold">{{ $claim->member_name }}</span> · {{ $claim->member_number }}@if ($claim->ccc_code) · CCC {{ $claim->ccc_code }}@endif</p>

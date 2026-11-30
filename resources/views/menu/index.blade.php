@@ -2,7 +2,7 @@
     :title="$meta['title']"
     :og-description="$meta['description']"
     body-class="menu-hero-bg"
-    main-class="max-w-7xl"
+    main-class="max-w-screen-2xl"
 >
     {{-- JSON_HEX_TAG/JSON_HEX_AMP: $menuSchema embeds every item's
          staff-editable name/description verbatim (aeo.md) — without these,
@@ -91,7 +91,7 @@
                 x-show="sectionVisible('{{ $group['category']->slug }}', @js($group['items']->pluck('name')))"
             >
                 <h2 class="text-lg font-bold mb-4">{{ $group['category']->name }}</h2>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
                     @foreach ($group['items'] as $item)
                         <div x-show="itemMatches(@js($item->name))">
                             @if (in_array($group['category']->slug, $sideBySideCategories, true))
