@@ -6,7 +6,6 @@
     <div
         class="py-8"
         x-data="posTerminal()"
-        x-init="init()"
     >
         {{--
             lg+ only: each column scrolls independently within its own fixed

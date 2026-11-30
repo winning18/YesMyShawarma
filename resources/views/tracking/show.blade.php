@@ -14,7 +14,6 @@
 
     <div
         x-data="orderTracker(@js($order->track_token), '{{ route('tracking.data', $order) }}', '{{ route('tracking.review.store', $order) }}')"
-        x-init="init()"
     >
         <template x-if="!loaded">
             <p class="text-brand-gray-500">{{ __('Loading…') }}</p>

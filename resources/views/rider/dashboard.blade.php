@@ -6,7 +6,6 @@
     <div
         class="py-12"
         x-data="riderDashboard({{ $branchId ?? 'null' }}, {{ auth()->id() }})"
-        x-init="init()"
     >
         <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 

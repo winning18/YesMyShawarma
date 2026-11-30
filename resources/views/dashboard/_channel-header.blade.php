@@ -37,7 +37,7 @@
     board" for whoever's looking at it.
 --}}
 @unless ($hideOperationalControls ?? false)
-    <div x-data="orderAlertWidget({{ $branchId ?? 'null' }})" x-init="init()">
+    <div x-data="orderAlertWidget({{ $branchId ?? 'null' }})">
         <div
             x-show="pendingCount > 0"
             x-cloak
@@ -56,7 +56,6 @@
 <div
     class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center"
     x-data="shiftWidget({{ $isStaff ? 'true' : 'false' }}, {{ $forceShiftStart ? 'true' : 'false' }})"
-    x-init="init()"
 >
     <h2 class="font-semibold text-xl text-gray-800 leading-tight">
         {{ $title }}
