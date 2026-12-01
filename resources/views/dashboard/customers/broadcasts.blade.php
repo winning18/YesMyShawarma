@@ -94,7 +94,7 @@
                 </p>
                 <x-primary-button
                     x-bind:disabled="message.trim() === '' || ! ticked || audience.recipients === 0 || counting"
-                    x-on:click="if (! confirm(@js(__('Send this SMS to')) + ' ' + audience.recipients + ' ' + @js(__('people?')))) $event.preventDefault()"
+                    x-on:click="if (! confirm({{ \Illuminate\Support\Js::from(__('Send this SMS to')) }} + ' ' + audience.recipients + ' ' + {{ \Illuminate\Support\Js::from(__('people?')) }})) $event.preventDefault()"
                 >
                     <span x-text="mode === 'later' ? @js(__('Schedule broadcast')) : @js(__('Send broadcast'))"></span>
                 </x-primary-button>

@@ -18,7 +18,8 @@
         @endif
     </button>
     <div x-show="open" x-cloak x-transition.opacity
-        class="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] z-50 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden">
+        {{-- Phone: pinned under the top bar across the screen (the bell isn't at the edge); larger screens: under the bell. --}}
+        class="fixed inset-x-4 top-16 md:absolute md:inset-x-auto md:top-auto md:right-0 md:mt-2 md:w-80 z-50 max-h-[70vh] overflow-y-auto bg-white border border-gray-200 rounded-lg shadow-lg">
         <p class="px-4 py-2.5 text-sm font-semibold text-gray-800 border-b border-gray-100">{{ __('Needs attention') }}</p>
         @forelse (collect($items)->groupBy('group') as $group => $lines)
             <p class="px-4 pt-2 text-[11px] font-semibold uppercase tracking-wide text-gray-500">{{ $group }}</p>

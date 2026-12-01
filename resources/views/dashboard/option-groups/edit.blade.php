@@ -29,11 +29,11 @@
                 <div class="border-b border-gray-100 pb-4 last:border-0 last:pb-0" x-data="{ recipeOpen: false }">
                     <form
                         method="POST" action="{{ route('dashboard.option-groups.options.update', [$optionGroup, $option]) }}"
-                        class="flex items-center gap-3"
+                        class="flex flex-wrap items-center gap-3"
                     >
                         @csrf
                         @method('PUT')
-                        <input type="text" name="name" value="{{ old('name', $option->name) }}" class="flex-1 rounded-md border-gray-300 text-sm" required>
+                        <input type="text" name="name" value="{{ old('name', $option->name) }}" class="flex-1 min-w-[10rem] rounded-md border-gray-300 text-sm" required>
                         <input
                             type="number" step="0.01" min="0" name="price_delta"
                             value="{{ old('price_delta', number_format($option->price_delta / 100, 2, '.', '')) }}"
@@ -88,9 +88,9 @@
                             @endforelse
 
                             @if ($stockItemChoices->isNotEmpty())
-                                <form method="POST" action="{{ route('dashboard.options.recipe.store', $option) }}" class="flex items-center gap-2">
+                                <form method="POST" action="{{ route('dashboard.options.recipe.store', $option) }}" class="flex flex-wrap items-center gap-2">
                                     @csrf
-                                    <select name="stock_item_id" class="flex-1 rounded-md border-gray-300 text-xs" required>
+                                    <select name="stock_item_id" class="flex-1 min-w-[10rem] rounded-md border-gray-300 text-xs" required>
                                         <option value="">{{ __('Select stock item… *') }}</option>
                                         @foreach ($stockItemChoices as $choice)
                                             <option value="{{ $choice->id }}">{{ $choice->name }} ({{ $choice->unit }})</option>
@@ -110,9 +110,9 @@
                 <p class="text-sm text-gray-500">{{ __('No options in this group yet.') }}</p>
             @endforelse
 
-            <form method="POST" action="{{ route('dashboard.option-groups.options.store', $optionGroup) }}" class="flex items-center gap-3 border-t border-gray-100 pt-4">
+            <form method="POST" action="{{ route('dashboard.option-groups.options.store', $optionGroup) }}" class="flex flex-wrap items-center gap-3 border-t border-gray-100 pt-4">
                 @csrf
-                <input type="text" name="name" placeholder="{{ __('New option name *') }}" class="flex-1 rounded-md border-gray-300 text-sm" required>
+                <input type="text" name="name" placeholder="{{ __('New option name *') }}" class="flex-1 min-w-[10rem] rounded-md border-gray-300 text-sm" required>
                 <input type="number" step="0.01" min="0" name="price_delta" placeholder="0.00 *" class="w-24 rounded-md border-gray-300 text-sm" required>
                 <button type="submit" class="shrink-0 px-3 py-1.5 bg-gray-800 text-white text-xs font-semibold rounded-md hover:bg-gray-900">
                     {{ __('Add') }}
