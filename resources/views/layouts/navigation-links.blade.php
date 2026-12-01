@@ -127,61 +127,13 @@
     than one branch to pick from, and branch selection isn't a menu-editor
     concern specifically now that any branch-gated page can trigger it.
 --}}
-@haspage('menu', 'availability')
-    @php
-        $onMenuEditorSection = request()->routeIs('dashboard.menu-items.*', 'dashboard.categories.*', 'dashboard.option-groups.*');
-    @endphp
-    <div x-data="{ menuEditorOpen: {{ $onMenuEditorSection ? 'true' : 'false' }} }">
-        <button
-            type="button"
-            @click="menuEditorOpen = ! menuEditorOpen"
-            class="w-full flex items-center justify-between px-3 py-2 rounded-md rounded-l-none border-l-4 text-sm font-medium transition duration-150 ease-in-out {{ $onMenuEditorSection ? 'border-indigo-400 bg-indigo-50 text-indigo-700 font-semibold' : 'border-transparent text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}"
-        >
-            <span>{{ __('Menu Editor') }}</span>
-            <svg class="w-4 h-4 shrink-0 transition-transform" :class="{ 'rotate-180': menuEditorOpen }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-            </svg>
-        </button>
-
-        <div x-show="menuEditorOpen" x-cloak class="mt-1 ml-3 pl-3 border-l border-gray-100 space-y-1">
-            @haspage('menu')
-                <a
-                    href="{{ route('dashboard.menu-items.index') }}"
-                    class="block px-3 py-1.5 rounded-md text-sm transition duration-150 ease-in-out {{ request()->routeIs('dashboard.menu-items.index') || request()->routeIs('dashboard.menu-items.create') || request()->routeIs('dashboard.menu-items.edit') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}"
-                >{{ __('Menu') }}</a>
-            @endhaspage
-
-            @haspage('menu')
-                <a
-                    href="{{ route('dashboard.categories.index') }}"
-                    class="block px-3 py-1.5 rounded-md text-sm transition duration-150 ease-in-out {{ request()->routeIs('dashboard.categories.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}"
-                >{{ __('Categories') }}</a>
-                @restaurant
-                <a
-                    href="{{ route('dashboard.option-groups.index') }}"
-                    class="block px-3 py-1.5 rounded-md text-sm transition duration-150 ease-in-out {{ request()->routeIs('dashboard.option-groups.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}"
-                >{{ __('Modifiers') }}</a>
-                @endrestaurant
-            @endhaspage
-
-            @haspage('availability')
-                <a
-                    href="{{ route('dashboard.menu-items.availability') }}"
-                    class="block px-3 py-1.5 rounded-md text-sm transition duration-150 ease-in-out {{ request()->routeIs('dashboard.menu-items.availability') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}"
-                >{{ __('Item availability') }}</a>
-            @endhaspage
-
-            @restaurant
-            @haspage('menu')
-                <a
-                    href="{{ route('dashboard.menu-items.timetable') }}"
-                    class="block px-3 py-1.5 rounded-md text-sm transition duration-150 ease-in-out {{ request()->routeIs('dashboard.menu-items.timetable') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}"
-                >{{ __('Time table') }}</a>
-            @endhaspage
-            @endrestaurant
-        </div>
-    </div>
-@endhaspage
+{{-- Products / Menu Editor (owner, 2026-11-30): one link to its first tab; the tabs are on its pages (SectionTabs). --}}
+@php $sectionTabs = app(\App\Services\Navigation\SectionTabs::class); $productsUrl = $sectionTabs->firstUrl('products', auth()->user()); @endphp
+@if ($productsUrl)
+    <x-sidebar-link :href="$productsUrl" :active="$sectionTabs->current(request()->route()?->getName(), auth()->user()) === 'products'">
+        {{ $sectionTabs->sections(auth()->user())['products']['label'] }}
+    </x-sidebar-link>
+@endif
 
 @module('website')
 @haspage('hero_slider')
@@ -338,32 +290,12 @@
 
 {{-- A pharmacy's or shop's stock (R4): levels, buying, counts, transfers, reports. --}}
 @unlessrestaurant
-@haspage('stock')
-    @php $onInventory = request()->routeIs('dashboard.inventory.*'); @endphp
-    <div x-data="{ inventoryOpen: {{ $onInventory ? 'true' : 'false' }} }">
-        <button type="button" @click="inventoryOpen = ! inventoryOpen"
-            class="w-full flex items-center justify-between px-3 py-2 rounded-md rounded-l-none border-l-4 text-sm font-medium transition duration-150 ease-in-out {{ $onInventory ? 'border-indigo-400 bg-indigo-50 text-indigo-700 font-semibold' : 'border-transparent text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
-            <span>{{ __('Stock') }}</span>
-            <svg class="w-4 h-4 shrink-0 transition-transform" :class="{ 'rotate-180': inventoryOpen }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
-        </button>
-        <div x-show="inventoryOpen" x-cloak class="mt-1 ml-3 pl-3 border-l border-gray-100 space-y-1">
-            @foreach ([
-                ['dashboard.inventory.index', 'dashboard.inventory.index|dashboard.inventory.history|dashboard.inventory.all-branches', __('Stock levels')],
-                ['dashboard.inventory.purchase-orders.index', 'dashboard.inventory.purchase-orders.*', __('Purchase orders')],
-                ['dashboard.inventory.suppliers.index', 'dashboard.inventory.suppliers.*', __('Suppliers')],
-                ['dashboard.inventory.counts.index', 'dashboard.inventory.counts.*', __('Stock counts')],
-                ['dashboard.inventory.transfers.index', 'dashboard.inventory.transfers.*', __('Transfers')],
-                ['dashboard.inventory.reports', 'dashboard.inventory.reports', __('Stock reports')],
-                ['dashboard.inventory.expiry', 'dashboard.inventory.expiry', __('Expiry')],
-                ...(app(\App\Services\Settings\BusinessType::class)->current() === 'pharmacy' ? [
-                    ['dashboard.inventory.register', 'dashboard.inventory.register', __('Controlled drugs register')],
-                ] : []),
-            ] as [$route, $active, $label])
-                <a href="{{ route($route) }}" class="block px-3 py-1.5 rounded-md text-sm transition duration-150 ease-in-out {{ request()->routeIs(...explode('|', $active)) ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">{{ $label }}</a>
-            @endforeach
-        </div>
-    </div>
-@endhaspage
+@php $stockUrl = $sectionTabs->firstUrl('stock', auth()->user()); @endphp
+@if ($stockUrl)
+    <x-sidebar-link :href="$stockUrl" :active="$sectionTabs->current(request()->route()?->getName(), auth()->user()) === 'stock'">
+        {{ __('Stock') }}
+    </x-sidebar-link>
+@endif
 @endrestaurant
 
 @module('stock')
@@ -396,68 +328,12 @@
     resource — same audience (settings.manage: owner/manager/
     general_manager) as the existing order-reference-prefix settings.
 --}}
-@can('settings.manage')
-    @php
-        $onSettingsSection = request()->routeIs('dashboard.settings.*', 'dashboard.staff-members.*', 'dashboard.business-profile.*', 'dashboard.site-pages.*', 'dashboard.faq-items.*', 'dashboard.home-strips.*', 'dashboard.modules.*', 'dashboard.counters.*', 'dashboard.printers.*', 'dashboard.tax.*');
-    @endphp
-    <div x-data="{ settingsOpen: {{ $onSettingsSection ? 'true' : 'false' }} }">
-        <button
-            type="button"
-            @click="settingsOpen = ! settingsOpen"
-            class="w-full flex items-center justify-between px-3 py-2 rounded-md rounded-l-none border-l-4 text-sm font-medium transition duration-150 ease-in-out {{ $onSettingsSection ? 'border-indigo-400 bg-indigo-50 text-indigo-700 font-semibold' : 'border-transparent text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}"
-        >
-            <span>{{ __('Settings') }}</span>
-            <svg class="w-4 h-4 shrink-0 transition-transform" :class="{ 'rotate-180': settingsOpen }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-            </svg>
-        </button>
-
-        <div x-show="settingsOpen" x-cloak class="mt-1 ml-3 pl-3 border-l border-gray-100 space-y-1">
-            @can('business.manage')
-                <a
-                    href="{{ route('dashboard.business-profile.edit') }}"
-                    class="block px-3 py-1.5 rounded-md text-sm transition duration-150 ease-in-out {{ request()->routeIs('dashboard.business-profile.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}"
-                >{{ __('Business profile') }}</a>
-                <a
-                    href="{{ route('dashboard.modules.edit') }}"
-                    class="block px-3 py-1.5 rounded-md text-sm transition duration-150 ease-in-out {{ request()->routeIs('dashboard.modules.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}"
-                >{{ __('Modules') }}</a>
-                @module('tax')
-                <a
-                    href="{{ route('dashboard.tax.edit') }}"
-                    class="block px-3 py-1.5 rounded-md text-sm transition duration-150 ease-in-out {{ request()->routeIs('dashboard.tax.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}"
-                >{{ __('Tax') }}</a>
-                @endmodule
-            @endcan
-            @module('website')
-            @can('content.manage')
-                <a
-                    href="{{ route('dashboard.site-pages.index') }}"
-                    class="block px-3 py-1.5 rounded-md text-sm transition duration-150 ease-in-out {{ request()->routeIs('dashboard.site-pages.*', 'dashboard.faq-items.*', 'dashboard.home-strips.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}"
-                >{{ __('Website content') }}</a>
-            @endcan
-            @endmodule
-            <a
-                href="{{ route('dashboard.counters.index') }}"
-                class="block px-3 py-1.5 rounded-md text-sm transition duration-150 ease-in-out {{ request()->routeIs('dashboard.counters.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}"
-            >{{ __('Counters') }}</a>
-            <a
-                href="{{ route('dashboard.printers.index') }}"
-                class="block px-3 py-1.5 rounded-md text-sm transition duration-150 ease-in-out {{ request()->routeIs('dashboard.printers.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}"
-            >{{ __('Printers') }}</a>
-            <a
-                href="{{ route('dashboard.settings.index') }}"
-                class="block px-3 py-1.5 rounded-md text-sm transition duration-150 ease-in-out {{ request()->routeIs('dashboard.settings.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}"
-            >{{ __('General') }}</a>
-            @module('website')
-            <a
-                href="{{ route('dashboard.staff-members.index') }}"
-                class="block px-3 py-1.5 rounded-md text-sm transition duration-150 ease-in-out {{ request()->routeIs('dashboard.staff-members.*') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}"
-            >{{ __('Staff members') }}</a>
-            @endmodule
-        </div>
-    </div>
-@endcan
+@php $settingsUrl = $sectionTabs->firstUrl('settings', auth()->user()); @endphp
+@if ($settingsUrl)
+    <x-sidebar-link :href="$settingsUrl" :active="$sectionTabs->current(request()->route()?->getName(), auth()->user()) === 'settings'">
+        {{ __('Settings') }}
+    </x-sidebar-link>
+@endif
 
 {{-- Help (step 10): the guides, for everyone signed in. --}}
 <a

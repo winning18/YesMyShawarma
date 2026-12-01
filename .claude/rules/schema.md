@@ -1152,6 +1152,25 @@ restaurant's till, per person, on every device (`DisplayChoiceService`, `compone
 pharmacy's product table for "products". Choosing a screen's usual display removes its key.
 Switching never reloads the page (the till keeps its order); the save goes in the background.
 
+## Navigation (owner, 2026-11-30)
+
+- **Products / Menu Editor, Stock (a pharmacy's or shop's) and Settings** are one sidebar link each,
+  like Reports and invoices: it opens the first tab this person may see, and the app layout draws the
+  tab strip on every page of the section (`App\Services\Navigation\SectionTabs`, one list per
+  section in the old sidebar order, each tab with its old permission/module check;
+  `components/section-tabs`). A new page in a section: add its route to that section's tab `active`.
+- **"← Back to …"** on inner pages (create, edit, show, history…): `BackLinks` maps the route to its
+  list; the layout draws it above the heading (`components/back-link`). Website content's pages,
+  the market list and an order keep their own.
+- **Top bar** (staff and rider layouts, phone and desktop, `components/topbar-tools`): the dark mode
+  sun/moon button (`appearance-toggle`; no longer in the user card) and, with the **Alert bell**
+  module (`alert_bell`, any business; on for Yes My Shawarma by its migration), the bell.
+- **Needs attention** (`AttentionService`; the Dashboard panel and the bell's list, cached a minute
+  per person for the bell): refunds, market lists, freebies and damage reports to approve; website
+  orders not accepted; failed prints; insurance claims to submit; credit owed over 30 days; tills
+  left open from an earlier day. Each person sees what they can act on, at their branches (an
+  owner every branch). Stock and expiry keep their own panel.
+
 ## Settings
 
 ```

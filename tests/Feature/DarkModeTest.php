@@ -62,7 +62,7 @@ class DarkModeTest extends TestCase
     {
         $this->assertFalse($this->isDark($this->page($this->cashier)));
         $this->assertNull(app(SettingsService::class)->get(SettingsService::APPEARANCE));
-        $this->page($this->cashier)->assertSee(route('appearance.update'), false)->assertSee('Dark mode');
+        $this->page($this->cashier)->assertSee(route('appearance.update'), false)->assertSee('Switch to dark mode');
     }
 
     public function test_a_person_switches_dark_mode_for_themselves_only(): void

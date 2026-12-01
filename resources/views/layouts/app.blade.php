@@ -38,12 +38,23 @@
                     <a href="{{ route('dashboard') }}">
                         <x-application-logo class="block h-12 w-auto max-w-[11rem] object-contain" />
                     </a>
+                    <x-topbar-tools class="ms-auto me-1" :dark-mode="$darkMode ?? false" />
                     <button @click="sidebarOpen = true" aria-label="{{ __('Open menu') }}" class="p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none">
                         <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         </svg>
                     </button>
                 </div>
+
+                <!-- Desktop top bar (2026-11-30): the alert bell and dark mode, on every page. -->
+                <div class="hidden md:flex items-center justify-end h-14 px-4 sm:px-6 lg:px-8 bg-white border-b border-gray-100 shrink-0">
+                    <x-topbar-tools :dark-mode="$darkMode ?? false" />
+                </div>
+
+                {{-- Products, Stock and Settings: their tabs (SectionTabs). --}}
+                <x-section-tabs />
+                {{-- Inner pages: back to their list (BackLinks). --}}
+                <x-back-link />
 
                 <!-- Page Heading -->
                 @isset($header)

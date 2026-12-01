@@ -50,6 +50,8 @@
             </div>
         @endif
 
+        @include('dashboard.performance.partials.needs-attention')
+
         @if ($stockWatch)
             @include('dashboard.performance.partials.stock-alerts')
         @endif

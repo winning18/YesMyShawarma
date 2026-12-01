@@ -46,7 +46,6 @@
                 --}}
                 <div class="border-t border-gray-100 p-4 shrink-0 text-sm">
                     <div class="text-gray-800 font-medium truncate">{{ Auth::user()?->name }}</div>
-                    <x-appearance-switch :dark="$darkMode ?? false" class="my-2" />
                     <form method="POST" action="{{ route('rider.logout') }}">
                         @csrf
                         <button type="submit" class="text-gray-500 hover:text-gray-800">{{ __('Log out') }}</button>
@@ -100,7 +99,6 @@
 
                     <div class="border-t border-gray-100 p-4 shrink-0 text-sm">
                         <div class="text-gray-800 font-medium">{{ Auth::user()?->name }}</div>
-                        <x-appearance-switch :dark="$darkMode ?? false" class="mt-2" />
                         <form method="POST" action="{{ route('rider.logout') }}">
                             @csrf
                             <button type="submit" class="text-gray-500 hover:text-gray-800 mt-2">{{ __('Log out') }}</button>
@@ -122,6 +120,10 @@
                             <x-application-logo class="block h-12 w-auto max-w-[11rem] object-contain" />
                         </a>
                     </div>
+                    <x-topbar-tools :rider="true" :dark-mode="$darkMode ?? false" />
+                </div>
+                <div class="hidden md:flex items-center justify-end h-14 px-4 sm:px-6 lg:px-8 bg-white border-b border-gray-100 shrink-0">
+                    <x-topbar-tools :rider="true" :dark-mode="$darkMode ?? false" />
                 </div>
 
                 @isset($header)
