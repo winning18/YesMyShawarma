@@ -177,6 +177,10 @@ class OrderStateMachine
             if ($to === 'delivered' && ($order->payment_method === 'cash'
                 || ($order->payment_method === Order::COMPLIMENTARY && $order->delivery_fee_paid_by === 'rider_cash'))) {
                 $order->payment_status = 'paid';
+                // The cash row too, or the order page keeps showing "pending".
+                $order->payments()->where('provider', $order->payment_method)
+                    ->where('status', 'pending')
+                    ->update(['status' => 'paid', 'verified_at' => now()]);
             }
 
             $order->save();

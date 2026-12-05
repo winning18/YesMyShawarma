@@ -141,6 +141,21 @@ class OrderStateMachineTest extends TestCase
         $this->assertSame('paid', $result->payment_status);
     }
 
+    public function test_delivered_transition_marks_the_cash_payment_row_paid_too(): void
+    {
+        // Regression: the order read 'paid' but its cash row stayed 'pending',
+        // so the order page's payments list kept showing "pending".
+        $order = $this->makeOrder('dispatched');
+        $order->update(['payment_method' => 'cash']);
+        $order->payments()->create(['provider' => 'cash', 'amount' => $order->total, 'currency' => 'GHS', 'status' => 'pending']);
+
+        $this->machine->transition($order, 'delivered', 'rider', actorId: 1);
+
+        $payment = $order->payments()->first();
+        $this->assertSame('paid', $payment->status);
+        $this->assertNotNull($payment->verified_at);
+    }
+
     public function test_delivered_transition_does_not_touch_payment_status_for_paystack_orders(): void
     {
         $order = $this->makeOrder('dispatched');
