@@ -89,6 +89,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Every install reports to one Sentry project: tag each event with this
+        // install's address so errors show which client they hit.
+        if ($host = parse_url((string) config('app.url'), PHP_URL_HOST)) {
+            \Sentry\configureScope(fn (\Sentry\State\Scope $scope) => $scope->setTag('install', $host));
+        }
+
         // Branch prices (GAP 16): products and packs loaded on the website or
         // at the till carry the price they're sold at there; the real price
         // goes back before any save (BranchPriceService).
