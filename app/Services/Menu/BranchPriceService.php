@@ -51,9 +51,12 @@ class BranchPriceService
         $this->shown = new WeakMap;
     }
 
+    /** Read once per request: show() asks for every product loaded (Sentry PHP-LARAVEL-13). */
+    private ?bool $enabled = null;
+
     public function enabled(): bool
     {
-        return $this->settings->getBool(self::SETTING);
+        return $this->enabled ??= $this->settings->getBool(self::SETTING);
     }
 
     /** A product's price, per unit (per kg for a weighed item), at a branch, at the counter or online. */
@@ -224,6 +227,7 @@ class BranchPriceService
     {
         if ($on) {
             $this->settings->setBool(self::SETTING, true);
+            $this->enabled = true;
 
             return 0;
         }
@@ -244,6 +248,7 @@ class BranchPriceService
             }
             BranchPrice::query()->delete();
             $this->settings->setBool(self::SETTING, false);
+            $this->enabled = false;
 
             return $copied;
         });
