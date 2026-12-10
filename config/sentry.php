@@ -8,7 +8,9 @@
 return [
 
     // @see https://docs.sentry.io/concepts/key-terms/dsn-explainer/
-    'dsn' => env('SENTRY_LARAVEL_DSN', env('SENTRY_DSN')),
+    // Staging and client sandboxes (APP_ENV=staging) never report: testing there
+    // must not raise Sentry issues or alerts, whatever key their .env carries.
+    'dsn' => env('APP_ENV') === 'staging' ? null : env('SENTRY_LARAVEL_DSN', env('SENTRY_DSN')),
 
     // @see https://spotlightjs.com/
     // 'spotlight' => env('SENTRY_SPOTLIGHT', false),
