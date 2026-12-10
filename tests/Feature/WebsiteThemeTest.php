@@ -97,6 +97,20 @@ class WebsiteThemeTest extends TestCase
         $home->assertSee(route('home').'#branches', false);
     }
 
+    public function test_photo_led_banner_slides_through_featured_categories(): void
+    {
+        $this->useTheme('photo');
+
+        // One featured category: the single big photo, no slider controls.
+        Category::where('slug', 'wraps')->update(['hero_image_path' => 'categories/wraps.jpg', 'tagline' => 'Wrapped fresh']);
+        $this->get(route('home'))->assertSee('Wrapped fresh')->assertDontSee('Next slide');
+
+        // Two: they take turns, each with its own line.
+        Category::where('slug', 'drinks')->update(['hero_image_path' => 'categories/drinks.jpg', 'tagline' => 'Ice cold']);
+        $this->get(route('home'))->assertSee('Next slide')->assertSee('Go to slide 2')
+            ->assertSee('Wrapped fresh')->assertSee('Ice cold');
+    }
+
     public function test_quick_add_only_for_items_without_options_and_it_returns_to_the_category(): void
     {
         $this->useTheme('photo');
