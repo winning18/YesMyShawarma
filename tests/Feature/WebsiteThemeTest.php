@@ -109,6 +109,10 @@ class WebsiteThemeTest extends TestCase
         Category::where('slug', 'drinks')->update(['hero_image_path' => 'categories/drinks.jpg', 'tagline' => 'Ice cold']);
         $this->get(route('home'))->assertSee('Next slide')->assertSee('Go to slide 2')
             ->assertSee('Wrapped fresh')->assertSee('Ice cold');
+
+        // A slide with no tagline shows its own name, never another slide's tagline.
+        Category::where('slug', 'drinks')->update(['tagline' => null]);
+        $this->assertSame(1, substr_count($this->get(route('home'))->getContent(), 'Wrapped fresh'));
     }
 
     public function test_quick_add_only_for_items_without_options_and_it_returns_to_the_category(): void
