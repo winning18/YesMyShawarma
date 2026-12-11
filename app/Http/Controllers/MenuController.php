@@ -84,6 +84,11 @@ class MenuController extends Controller
                 ->get()
             : collect();
 
+        app(\App\Services\Marketing\FacebookPixel::class)->track(request(), 'ViewContent', [
+            'content_ids' => [(string) $item->id], 'content_name' => $item->name, 'content_type' => 'product',
+            'value' => round($item->base_price / 100, 2), 'currency' => 'GHS',
+        ]);
+
         return view($themes->view('menu.show'), [
             'metaTitle' => $pages->meta('menu-item', [':item' => $item->name])['title'],
             'branch' => $branch,

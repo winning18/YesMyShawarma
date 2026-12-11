@@ -33,6 +33,7 @@ class UpdateBusinessProfileRequest extends FormRequest
             'instagram_url' => ['nullable', 'url:https', 'max:255'],
             'facebook_url' => ['nullable', 'url:https', 'max:255'],
             'tiktok_url' => ['nullable', 'url:https', 'max:255'],
+            'facebook_pixel_id' => ['nullable', 'regex:/^\d{5,20}$/'],
             'main_branch_id' => ['nullable', 'integer', 'exists:branches,id'],
             'city' => ['nullable', 'string', 'max:80'],
             'region' => ['nullable', 'string', 'max:80'],
@@ -60,6 +61,7 @@ class UpdateBusinessProfileRequest extends FormRequest
         return [
             ...app(ImageRules::class)->messages('logo', 'logo'),
             ...app(ImageRules::class)->messages('icon', 'icon'),
+            'facebook_pixel_id.regex' => __('The Pixel ID is a number of 5 to 20 digits. Copy it from Facebook Events Manager → Data sources.'),
         ];
     }
 }

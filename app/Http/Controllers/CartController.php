@@ -72,6 +72,14 @@ class CartController extends Controller
             $validated['weight_grams'] ?? null,
         );
 
+        // Shown by the pixel on the page this redirects to.
+        if ($added = MenuItem::find($validated['menu_item_id'])) {
+            app(\App\Services\Marketing\FacebookPixel::class)->track($request, 'AddToCart', [
+                'content_ids' => [(string) $added->id], 'content_name' => $added->name, 'content_type' => 'product',
+                'value' => round($added->base_price * $validated['quantity'] / 100, 2), 'currency' => 'GHS',
+            ], next: true);
+        }
+
         $back = isset($validated['return_anchor'])
             ? redirect()->to(url()->previous().'#'.$validated['return_anchor'])
             : back();

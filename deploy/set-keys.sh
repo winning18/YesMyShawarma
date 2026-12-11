@@ -9,7 +9,8 @@
 #
 # The keys arrive as JSON on standard input, never as arguments, so they
 # never show in the process list or a log. Only these names are accepted:
-# PAYSTACK_PUBLIC_KEY, PAYSTACK_SECRET_KEY, ARKESEL_API_KEY, ARKESEL_SENDER_ID.
+# PAYSTACK_PUBLIC_KEY, PAYSTACK_SECRET_KEY, ARKESEL_API_KEY, ARKESEL_SENDER_ID,
+# FACEBOOK_CAPI_TOKEN.
 # A key given as "" is removed. Each value must be one line of plain
 # characters (no quotes, spaces or line breaks). The install's .env is
 # updated in place, its settings cache refreshed and its worker restarted.
@@ -30,11 +31,11 @@ INPUT="$(head -c 8192)"
 
 # PHP does the careful part: parse, check, and rewrite the .env lines.
 CHANGES="$(EXPRESSPOS_KEYS_INPUT="$INPUT" php -r '
-    $allowed = ["PAYSTACK_PUBLIC_KEY", "PAYSTACK_SECRET_KEY", "ARKESEL_API_KEY", "ARKESEL_SENDER_ID"];
+    $allowed = ["PAYSTACK_PUBLIC_KEY", "PAYSTACK_SECRET_KEY", "ARKESEL_API_KEY", "ARKESEL_SENDER_ID", "FACEBOOK_CAPI_TOKEN"];
     $keys = json_decode(getenv("EXPRESSPOS_KEYS_INPUT"), true);
     if (! is_array($keys) || $keys === []) { fwrite(STDERR, "Nothing to set."); exit(2); }
     foreach ($keys as $name => $value) {
-        if (! in_array($name, $allowed, true) || ! is_string($value) || ! preg_match("/^[A-Za-z0-9_\\-.]{0,200}$/", $value)) {
+        if (! in_array($name, $allowed, true) || ! is_string($value) || ! preg_match("/^[A-Za-z0-9_\\-.]{0,400}$/", $value)) {
             fwrite(STDERR, "Rejected: $name"); exit(2);
         }
     }

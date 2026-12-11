@@ -91,6 +91,14 @@
                         <x-input-error class="mt-2" :messages="$errors->get($network.'_url')" />
                     </div>
                 @endforeach
+                @module('facebook_pixel')
+                    <div>
+                        <x-input-label for="facebook_pixel_id" :value="__('Facebook Pixel ID')" />
+                        <x-text-input id="facebook_pixel_id" name="facebook_pixel_id" inputmode="numeric" class="mt-1 block w-full" :value="old('facebook_pixel_id', app(\App\Services\Marketing\FacebookPixel::class)->pixelId())" placeholder="1234567890123456" />
+                        <p class="mt-1 text-xs text-gray-500">{{ __('The number in Facebook Events Manager → Data sources. Only customers who accept cookies are tracked. Leave blank to stop tracking.') }}</p>
+                        <x-input-error class="mt-2" :messages="$errors->get('facebook_pixel_id')" />
+                    </div>
+                @endmodule
             </section>
 
             <section class="form-cols space-y-4 border-t border-gray-100 pt-6">

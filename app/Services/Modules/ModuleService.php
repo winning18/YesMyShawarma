@@ -70,6 +70,9 @@ class ModuleService
     /** The alert bell in the top bar (owner, 2026-11-30): any business. */
     public const ALERT_BELL = 'alert_bell';
 
+    /** Facebook Pixel and Conversions API on the website (owner, 2026-12-11): any business. */
+    public const FACEBOOK_PIXEL = 'facebook_pixel';
+
     /**
      * label/description: shown on the Modules page. requires: modules
      * that must be on for this one to work. ready: false while its switch
@@ -97,6 +100,7 @@ class ModuleService
         self::SERIALS => ['label' => 'Serial numbers and warranty', 'description' => 'Phones and electronics: each unit\'s serial or IMEI from receiving to sale, warranty on the receipt, warranty look-up.', 'requires' => [], 'ready' => true],
         self::CUSTOMER_CREDIT => ['label' => 'Customer credit', 'description' => 'Accounts for regular customers and companies: sell on account up to a limit, take payments, statements and who owes what.', 'requires' => [], 'ready' => true],
         self::ALERT_BELL => ['label' => 'Alert bell', 'description' => 'A bell at the top of every staff page with a count of what needs attention (approvals, orders, money), each person seeing only what they can act on.', 'requires' => [], 'ready' => true],
+        self::FACEBOOK_PIXEL => ['label' => 'Facebook Pixel', 'description' => 'Measure Facebook and Instagram ads: website visits and orders go to your Facebook Pixel, only from customers who accept cookies.', 'requires' => [self::WEBSITE], 'ready' => true],
         self::TAX => ['label' => 'VAT and levies', 'description' => 'Charge VAT, NHIL, GETFund or other levies on sales, shown on receipts, with a tax report for filing.', 'requires' => [], 'ready' => true],
     ];
 
@@ -141,6 +145,9 @@ class ModuleService
             self::SMS => config('services.arkesel.api_key')
                 ? null
                 : __('Not working yet: the SMS key hasn\'t been added, so no texts are sent. Ask Solusys Digital (026 370 2929) to add it.'),
+            self::FACEBOOK_PIXEL => app(\App\Services\Marketing\FacebookPixel::class)->pixelId()
+                ? null
+                : __('Not working yet: add your Pixel ID under Business profile → Facebook Pixel.'),
             default => null,
         };
     }

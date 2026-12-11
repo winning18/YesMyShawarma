@@ -58,6 +58,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(CounterService::class);
         // Each person's page ticks (2026-11-28), read once per request: every permission check asks.
         $this->app->scoped(PageAccessService::class);
+        // Facebook Pixel (2026-12-11): this page's events, gathered per request.
+        $this->app->scoped(\App\Services\Marketing\FacebookPixel::class);
 
         // Its settings are optional only so unit tests can build it bare;
         // the app always gives it the business's delivery fee settings.

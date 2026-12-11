@@ -463,5 +463,7 @@
                 })();
             </script>
         @endif
+
+        @include('partials.facebook-pixel')
     </body>
 </html>

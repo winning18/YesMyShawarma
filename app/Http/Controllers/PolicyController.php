@@ -46,6 +46,9 @@ class PolicyController extends Controller
             'meta' => $pages->meta($slug),
             'heading' => $pages->heading($slug),
             'body' => $body,
+            // The Facebook Pixel module adds its own line to the cookie and privacy policies (2026-12-11).
+            'facebookNotice' => in_array($slug, ['cookies', 'privacy'], true)
+                && app(\App\Services\Modules\ModuleService::class)->enabled(\App\Services\Modules\ModuleService::FACEBOOK_PIXEL),
         ]);
     }
 

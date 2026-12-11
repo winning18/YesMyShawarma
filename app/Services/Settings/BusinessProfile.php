@@ -388,6 +388,11 @@ class BusinessProfile
             $this->store($key, $value === '' ? null : $value);
         }
 
+        // Only sent while the Facebook Pixel module is on: left alone otherwise.
+        if (array_key_exists('facebook_pixel_id', $values)) {
+            app(\App\Services\Marketing\FacebookPixel::class)->setPixelId($values['facebook_pixel_id']);
+        }
+
         foreach (['primary', 'accent', 'background'] as $colour) {
             $this->setColour($colour, $values[$colour.'_colour'] ?? null);
         }

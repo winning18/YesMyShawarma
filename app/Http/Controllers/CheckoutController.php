@@ -48,6 +48,11 @@ class CheckoutController extends Controller
         // passing here for the exclusion to apply correctly.
         $automaticPromotion = $promotions->findActiveAutomatic($summary['branch']);
 
+        app(\App\Services\Marketing\FacebookPixel::class)->track(request(), 'InitiateCheckout', [
+            'value' => round($summary['subtotal'] / 100, 2), 'currency' => 'GHS',
+            'num_items' => (int) collect($summary['lines'])->sum('quantity'),
+        ]);
+
         return view('checkout.show', [
             ...$summary,
             'automaticPromotion' => $automaticPromotion,
@@ -309,6 +314,7 @@ class CheckoutController extends Controller
 
         $order->load(['items.options', 'items.menuItem', 'branch', 'customer']);
         $branchWasClosed = ! $workingHours->isOpenAt($order->branch, $order->placed_at);
+        app(\App\Services\Marketing\FacebookPixel::class)->trackPurchase(request(), $order);
 
         return view('checkout.confirmation', [
             'order' => $order,

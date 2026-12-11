@@ -35,6 +35,14 @@ return [
         ],
     ],
 
+    // Facebook Conversions API (the facebook_pixel module): the access token is
+    // added by Solusys Digital (expresspos-set-keys), never typed into the app.
+    'facebook' => [
+        'capi_token' => env('FACEBOOK_CAPI_TOKEN'),
+        'graph_version' => env('FACEBOOK_GRAPH_VERSION', 'v21.0'),
+        'test_event_code' => env('FACEBOOK_TEST_EVENT_CODE'),
+    ],
+
     'paystack' => [
         'secret_key' => env('PAYSTACK_SECRET_KEY'),
         'public_key' => env('PAYSTACK_PUBLIC_KEY'),
