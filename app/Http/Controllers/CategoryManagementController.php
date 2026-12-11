@@ -83,10 +83,14 @@ class CategoryManagementController extends Controller
 
         $request->validateWithBag('category-'.$category->id, [
             'image' => app(ImageRules::class)->rules('category_hero', true),
+            'tagline' => ['nullable', 'string', 'max:255'],
         ], app(ImageRules::class)->messages('image', 'category_hero'));
 
+        // The tagline belongs to this photo (owner, 2026-12-11): set with each
+        // upload, blank means none, never carried over from an earlier photo.
         $category->update([
             'hero_image_path' => $images->store('category-hero', $category->id, $request->file('image'), $category->hero_image_path, 'category_hero'),
+            'tagline' => $request->input('tagline') ?: null,
         ]);
 
         return back()->with('status', __(':category hero image updated.', ['category' => $category->name]));
@@ -97,7 +101,7 @@ class CategoryManagementController extends Controller
         Gate::authorize('menu.edit_content');
 
         $images->delete($category->hero_image_path);
-        $category->update(['hero_image_path' => null]);
+        $category->update(['hero_image_path' => null, 'tagline' => null]);
 
         return back()->with('status', __(':category hero image removed.', ['category' => $category->name]));
     }

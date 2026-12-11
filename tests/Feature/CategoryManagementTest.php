@@ -117,28 +117,37 @@ class CategoryManagementTest extends TestCase
         $this->assertSame('Fresh Salads', $category->fresh()->name);
     }
 
-    public function test_manager_can_set_a_category_tagline(): void
+    public function test_the_tagline_is_set_with_each_hero_upload_and_never_carried_over(): void
+    {
+        $manager = $this->makeManager();
+        $category = Category::create(['name' => 'Shawarma', 'slug' => 'shawarma']);
+        $upload = fn (array $extra = []) => $this->actingAs($manager)->post(route('dashboard.categories.image.update', $category), [
+            'image' => UploadedFile::fake()->image('hero.jpg', 1280, 720), ...$extra,
+        ]);
+
+        $upload(['tagline' => 'Wrapped fresh.'])->assertRedirect();
+        $this->assertSame('Wrapped fresh.', $category->fresh()->tagline);
+
+        // A new photo with no tagline has none, not the last photo's.
+        $upload()->assertRedirect();
+        $this->assertNull($category->fresh()->tagline);
+
+        // Removing the photo clears its tagline too.
+        $upload(['tagline' => 'Hot and fresh.']);
+        $this->actingAs($manager)->delete(route('dashboard.categories.image.destroy', $category));
+        $this->assertNull($category->fresh()->tagline);
+    }
+
+    public function test_a_new_category_never_gets_a_tagline_from_its_form(): void
     {
         $manager = $this->makeManager();
 
         $this->actingAs($manager)->post(route('dashboard.categories.store'), [
-            'name' => 'Shawarma',
-            'tagline' => 'Wrapped fresh, packed with flavour.',
-            'is_active' => '1',
+            'name' => 'Promo', 'tagline' => 'Sneaked in', 'is_active' => '1',
         ]);
 
-        $this->assertDatabaseHas('categories', [
-            'name' => 'Shawarma', 'tagline' => 'Wrapped fresh, packed with flavour.',
-        ]);
-
-        $category = Category::where('name', 'Shawarma')->first();
-
-        $this->actingAs($manager)->put(route('dashboard.categories.update', $category), [
-            'name' => 'Shawarma', 'slug' => $category->slug,
-            'tagline' => 'Updated tagline.', 'is_active' => '1',
-        ]);
-
-        $this->assertSame('Updated tagline.', $category->fresh()->tagline);
+        $this->assertNull(Category::where('name', 'Promo')->first()->tagline);
+        $this->actingAs($manager)->get(route('dashboard.categories.create'))->assertDontSee('name="tagline"', false);
     }
 
     public function test_manager_can_upload_and_remove_a_hero_slide_categorys_image(): void

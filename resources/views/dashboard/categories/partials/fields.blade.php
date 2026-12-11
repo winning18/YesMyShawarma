@@ -9,13 +9,6 @@
     <x-input-error class="mt-2" :messages="$errors->get('name')" />
 </div>
 
-<div>
-    <x-input-label for="tagline" :value="__('Tagline (optional)')" />
-    <x-text-input id="tagline" name="tagline" type="text" class="mt-1 block w-full" :value="$value('tagline')" />
-    <p class="mt-1 text-xs text-gray-500">{{ __('Shown on the home page hero slide, if this category has a hero photo.') }}</p>
-    <x-input-error class="mt-2" :messages="$errors->get('tagline')" />
-</div>
-
 @isset($category)
     <div>
         <x-input-label for="slug" :value="__('Slug')" required />

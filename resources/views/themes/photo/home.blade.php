@@ -67,8 +67,11 @@
                     <div class="absolute inset-0 bg-gradient-to-t from-brand-black/80 via-brand-black/30 to-brand-black/10"></div>
 
                     <div class="relative h-full max-w-screen-2xl mx-auto px-4 lg:px-8 pb-20 sm:pb-24 flex flex-col justify-end">
-                        <p class="uppercase tracking-[0.2em] text-xs sm:text-sm font-semibold mb-3 text-brand-white/80">{{ $slide['name'] }}</p>
-                        <p class="font-heading text-4xl sm:text-6xl leading-[1.05] max-w-3xl text-brand-white">{{ $slide['tagline'] ?: $hero['headline'] }}</p>
+                        {{-- No tagline: the category's name is the heading, never another slide's words. --}}
+                        @if ($slide['tagline'])
+                            <p class="uppercase tracking-[0.2em] text-xs sm:text-sm font-semibold mb-3 text-brand-white/80">{{ $slide['name'] }}</p>
+                        @endif
+                        <p class="font-heading text-4xl sm:text-6xl leading-[1.05] max-w-3xl text-brand-white">{{ $slide['tagline'] ?: $slide['name'] }}</p>
                         <div class="mt-8 flex flex-wrap gap-3">
                             <a href="{{ route('menu.index') }}" class="inline-flex items-center px-7 py-3 rounded-full font-semibold transition bg-brand-yellow text-brand-on-primary hover:bg-brand-yellow-dark">{{ __('Order now') }}</a>
                             <a href="{{ route('branches.index') }}" class="inline-flex items-center px-7 py-3 rounded-full border font-semibold transition border-brand-white/70 text-brand-white hover:bg-brand-white hover:text-brand-black">{{ __('Find a branch') }}</a>

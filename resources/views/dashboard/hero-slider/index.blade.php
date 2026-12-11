@@ -32,7 +32,6 @@
                         </p>
                         <p class="text-xs text-gray-500">
                             {{ $category->tagline ?: __('No tagline set.') }}
-                            <a href="{{ route('dashboard.categories.edit', $category) }}" class="text-gray-400 hover:underline">{{ __('Edit') }}</a>
                         </p>
                     </div>
 
@@ -45,6 +44,14 @@
                         >
                             @csrf
                             <x-image-upload rule="category_hero" name="image" :id="'image-'.$category->id" :label="__('Photo')" required :error-bag="'category-'.$category->id" input-class="block w-full text-xs" />
+                            <div>
+                                <label for="tagline-{{ $category->id }}" class="block text-xs font-medium text-gray-700">{{ __('Tagline (optional)') }}</label>
+                                <input id="tagline-{{ $category->id }}" name="tagline" type="text" maxlength="255" autocomplete="off" value="{{ $errors->getBag('category-'.$category->id)->any() ? old('tagline') : '' }}" class="mt-1 block w-full text-xs rounded-md border-gray-300 @if ($errors->getBag('category-'.$category->id)->has('tagline')) border-red-600 @endif">
+                                <p class="mt-1 text-xs text-gray-500">{{ __('Shown on this slide. Each upload sets its own; leave blank for none.') }}</p>
+                                @if ($errors->getBag('category-'.$category->id)->has('tagline'))
+                                    <p class="mt-1 text-xs text-red-600">{{ $errors->getBag('category-'.$category->id)->first('tagline') }}</p>
+                                @endif
+                            </div>
                             <div class="flex flex-wrap items-center gap-3">
                                 <button type="submit" class="shrink-0 px-3 py-1.5 bg-gray-800 text-white text-xs font-semibold rounded-md hover:bg-gray-900">
                                     {{ __('Upload') }}
