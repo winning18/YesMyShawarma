@@ -26,9 +26,32 @@
             noExpenses: false,
             systemSales: null,
             error: null,
+            // The end-of-shift form kept on this device while it's filled in
+            // (owner, 2026-12-11), one draft per person per shift, 7 days.
+            draft: null,
+            draftRestored: false,
 
             init() {
                 this.refresh();
+                for (const field of ['totalSales', 'closingNote', 'expenses', 'noExpenses']) {
+                    this.$watch(field, () => this.saveDraft(), { deep: true });
+                }
+            },
+
+            loadDraft(shiftId) {
+                if (!shiftId || this.draft) return;
+                this.draft = window.formDraft('shift-end:{{ auth()->id() }}:' + shiftId);
+                const stored = this.draft.load()?.data;
+                if (!stored || !(stored.totalSales || stored.closingNote || stored.noExpenses || stored.expenses?.length)) return;
+                this.totalSales = stored.totalSales ?? '';
+                this.closingNote = stored.closingNote ?? '';
+                this.expenses = stored.expenses ?? [];
+                this.noExpenses = !!stored.noExpenses;
+                this.draftRestored = true;
+            },
+
+            saveDraft() {
+                this.draft?.save({ totalSales: this.totalSales, closingNote: this.closingNote, expenses: this.expenses, noExpenses: this.noExpenses });
             },
 
             async refresh() {
@@ -37,6 +60,7 @@
                 this.active = data.active;
                 this.branch = data.branch;
                 this.systemSales = data.system_sales;
+                this.loadDraft(data.shift_id);
 
                 // Runs after every refresh, not just on init — a shift
                 // ending mid-session (e.g. staff clocks out, then the
@@ -138,6 +162,9 @@
                 });
 
                 if (ok) {
+                    this.draft?.clear();
+                    this.draft = null;
+                    this.draftRestored = false;
                     this.endModalOpen = false;
                     this.totalSales = '';
                     this.closingNote = '';

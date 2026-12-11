@@ -91,7 +91,7 @@ class MarketListController extends Controller
             return back()->withInput()->withErrors(['market_list' => $e->getMessage()]);
         }
 
-        return redirect()->route('dashboard.market-lists.index')->with('status', $list->status === MarketList::STATUS_APPROVED
+        return redirect()->route('dashboard.market-lists.index')->with('market_list_saved', true)->with('status', $list->status === MarketList::STATUS_APPROVED
             ? __('Market list recorded and approved.')
             : __('Market list submitted for approval.'));
     }

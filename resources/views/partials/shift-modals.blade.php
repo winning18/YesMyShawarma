@@ -70,6 +70,7 @@
 
         <div x-show="error" x-cloak class="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3 mb-3" x-text="error"></div>
 
+        <p class="text-sm rounded-md bg-amber-50 text-amber-800 px-3 py-2 mb-3" x-show="draftRestored" x-cloak>{{ __('Your unsaved entries were restored.') }}</p>
         <p class="text-sm text-gray-600 mb-3" x-show="systemSales !== null">
             {{ $tillCounter ? __("This till's recorded sales:") : __("This shift's recorded sales:") }} <span class="font-semibold" x-text="formatMoney(systemSales)"></span>
         </p>

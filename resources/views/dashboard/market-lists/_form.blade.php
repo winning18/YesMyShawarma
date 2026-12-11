@@ -10,11 +10,21 @@
 @endphp
 
 <form method="POST" action="{{ $action }}" enctype="multipart/form-data" class="space-y-4"
-    x-data="marketListForm(@js($rows), @js($kindData))">
+    x-data="marketListForm(@js($rows), @js($kindData), @js(isset($list) ? null : 'market-list:'.auth()->id()), @js($errors->any()), @js(session()->has('market_list_saved')))"
+    x-init="initDraft()" @input="saveDraft()" @change="saveDraft()">
     @csrf
     @isset($list)
         @method('PUT')
     @endisset
+
+    {{-- A draft kept on this device (owner, 2026-12-11): typed rows come back after a reload. --}}
+    <template x-if="restoredAt">
+        <div class="flex flex-wrap items-center gap-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            <span x-text="@js(__('Draft restored from')) + ' ' + restoredAt + '.'"></span>
+            <button type="button" @click="discardDraft()" class="font-semibold underline">{{ __('Discard') }}</button>
+            <span class="text-xs text-amber-700">{{ __('Attach the receipt photo again before saving.') }}</span>
+        </div>
+    </template>
 
     <div class="flex flex-wrap gap-4">
         @if (! isset($list) && $branchOptions->isNotEmpty())
@@ -104,7 +114,7 @@
 
 @once
     <script>
-        function marketListForm(rows, kinds) {
+        function marketListForm(rows, kinds, draftName = null, hasErrors = false, justSaved = false) {
             let nextKey = 0;
             const others = kinds.find((kind) => kind.name === 'Others') ?? kinds[kinds.length - 1];
             const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -113,6 +123,46 @@
 
             return {
                 kinds,
+                draft: draftName ? window.formDraft(draftName) : null,
+                restoredAt: null,
+
+                // Plain fields kept with the rows (the photo can't be).
+                fields: ['branch_id', 'purchased_on', 'note'],
+
+                initDraft() {
+                    if (!this.draft) return;
+                    // The list was just saved: its draft is done with.
+                    if (justSaved) { this.draft.clear(); return; }
+                    // The page came back with mistakes: what's on it is newest.
+                    if (hasErrors) { this.saveDraft(); return; }
+
+                    const stored = this.draft.load();
+                    const filled = stored?.data?.rows?.some((row) => row.description || row.amount);
+                    if (!filled) return;
+
+                    this.rows = stored.data.rows.map((row) => ({ ...blank(), ...row, key: nextKey++ }));
+                    for (const name of this.fields) {
+                        const input = this.$el.querySelector(`[name="${name}"]`);
+                        if (input && stored.data[name] !== undefined) input.value = stored.data[name];
+                    }
+                    this.restoredAt = new Date(stored.savedAt).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+                },
+                saveDraft() {
+                    if (!this.draft) return;
+                    this.$nextTick(() => {
+                        const data = { rows: this.rows.map(({ key, ...row }) => row) };
+                        for (const name of this.fields) {
+                            const input = this.$el.querySelector(`[name="${name}"]`);
+                            if (input) data[name] = input.value;
+                        }
+                        this.draft.save(data);
+                    });
+                },
+                discardDraft() {
+                    this.draft?.clear();
+                    window.location.reload();
+                },
+
                 rows: rows.length ? rows.map((row) => ({ ...blank(), ...row, key: nextKey++, kindTouched: !!row.kind })) : [blank()],
 
                 match(description) {
@@ -136,9 +186,11 @@
                 },
                 add() {
                     this.rows.push(blank());
+                    this.saveDraft();
                 },
                 remove(index) {
                     this.rows.splice(index, 1);
+                    this.saveDraft();
                 },
                 total() {
                     return this.rows.reduce((sum, row) => sum + (parseFloat(row.amount) || 0), 0).toFixed(2);

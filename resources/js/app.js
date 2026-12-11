@@ -3,6 +3,7 @@ import './form-feedback';
 import './password-reveal';
 import './switch-labels';
 import './image-upload';
+import './form-draft';
 
 window.Alpine = Alpine;
 

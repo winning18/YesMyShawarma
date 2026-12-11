@@ -23,6 +23,8 @@ class ShiftController extends Controller
 
         return response()->json([
             'active' => (bool) $shift,
+            // Keys the end-of-shift draft kept on the device (2026-12-11).
+            'shift_id' => $shift?->id,
             'started_at' => $shift?->started_at?->toIso8601String(),
             'branch' => $shift ? $shift->branch?->name.($shift->terminal ? ' · '.$shift->terminal->name : '') : null,
             // Shown in the end-shift modal so whoever's about to end a

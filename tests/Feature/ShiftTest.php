@@ -67,7 +67,9 @@ class ShiftTest extends TestCase
 
         $this->actingAs($staff)->postJson(route('shift.start'))->assertOk();
 
-        $this->actingAs($staff)->getJson(route('shift.show'))->assertJsonPath('active', true);
+        $this->actingAs($staff)->getJson(route('shift.show'))->assertJsonPath('active', true)
+            // Keys the end-of-shift draft on the device: one per shift.
+            ->assertJsonPath('shift_id', \App\Models\Shift::first()->id);
 
         $this->assertDatabaseHas('shifts', [
             'user_id' => $staff->id, 'branch_id' => $this->branch->id, 'ended_at' => null,

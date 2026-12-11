@@ -90,6 +90,22 @@ class MarketListTest extends TestCase
         $this->assertSame('Others', $kinds->match('Rice')->name);
     }
 
+    public function test_a_new_list_keeps_a_draft_on_the_device_until_it_is_saved(): void
+    {
+        $staff = $this->userWithRole('staff');
+
+        // The record form keeps a draft, one per person; the edit page doesn't.
+        $this->as($staff)->get(route('dashboard.market-lists.index'))
+            ->assertSee('market-list:'.$staff->id, false)->assertSee('initDraft()', false);
+
+        // Saved: the next page tells the form to drop its draft (a flag only
+        // saving a new list sets, so an approval's message never does).
+        $this->as($staff)->post(route('dashboard.market-lists.store'), [
+            'purchased_on' => now('Africa/Accra')->toDateString(),
+            'items' => [['description' => 'Gas', 'amount' => '50.00']],
+        ])->assertSessionHas('market_list_saved', true);
+    }
+
     public function test_staff_record_a_list_that_waits_for_approval(): void
     {
         $staff = $this->userWithRole('staff');
