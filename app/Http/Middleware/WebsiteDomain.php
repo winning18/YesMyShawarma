@@ -26,6 +26,9 @@ class WebsiteDomain
     private const STAFF = [
         'dashboard', 'login', 'logout', 'rider', 'forgot-password', 'reset-password', 'verify-email',
         'email', 'confirm-password', 'password', 'profile', 'print',
+        // A new user's first sign-in: without it the POS sent this page to
+        // the website, which sent it back to /dashboard, round and round.
+        'force-password-change',
     ];
 
     /** First path segments that answer on both addresses. */

@@ -47,6 +47,21 @@ class WebsiteDomainTest extends TestCase
         $this->get('http://deboyeskitchen.com/branches/select')->assertRedirect('https://deboyes.pos.solusysdigital.com/branches/select');
     }
 
+    public function test_every_staff_page_stays_on_the_pos_address(): void
+    {
+        // Regression: a new user's force-password-change page was sent to the
+        // website, which sent it back to /dashboard: an endless redirect.
+        $this->ownDomain();
+
+        $this->get('http://deboyes.pos.solusysdigital.com/force-password-change')
+            ->assertRedirect('/login'); // signed out: the app's own login, not the website
+
+        $user = \App\Models\User::factory()->create(['must_change_password' => true]);
+        $this->actingAs($user)->get('http://deboyes.pos.solusysdigital.com/force-password-change')->assertOk();
+        $this->get('http://deboyeskitchen.com/force-password-change')
+            ->assertRedirect('https://deboyes.pos.solusysdigital.com/force-password-change');
+    }
+
     public function test_the_branch_finder_stays_on_the_website(): void
     {
         $this->ownDomain();
