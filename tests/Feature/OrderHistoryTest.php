@@ -294,6 +294,9 @@ class OrderHistoryTest extends TestCase
 
     public function test_range_today_excludes_orders_from_other_days(): void
     {
+        // Midday, so "5 minutes ago" is today even when the suite runs just after midnight.
+        $this->travelTo(now('Africa/Accra')->setTime(12, 0));
+
         $staff = User::factory()->create();
         $this->assignRoleAt($staff, 'staff', $this->branch);
 
@@ -308,6 +311,9 @@ class OrderHistoryTest extends TestCase
 
     public function test_range_yesterday_excludes_today_and_older_orders(): void
     {
+        // Midday, so "5 minutes ago" is today even when the suite runs just after midnight.
+        $this->travelTo(now('Africa/Accra')->setTime(12, 0));
+
         $staff = User::factory()->create();
         $this->assignRoleAt($staff, 'staff', $this->branch);
 
